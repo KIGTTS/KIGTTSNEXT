@@ -1,6 +1,6 @@
-# 1.0.0 发布准备
+# 1.0.0 发布与兼容
 
-收到明确的正式上线指令前，KIGTTS、官方插件、资源包和模板的版本固定为 `1.0.0`，构建号固定为 `10000`，插件 API 固定为 `1`。Android 安装包公开预发布并沿用固定下载地址。
+Android 安装包以 `v1.0.0` 在 GitHub 正式发行。继续发布 1.0.0 的同版本修订时，沿用版本 `1.0.0`、构建号 `10000` 和插件 API `1`，在原位替换安装包。
 
 后续变更继续向下兼容。更新接口和数据格式时，验证旧插件、资源包、备份和已有安装数据仍能正常加载，并为需要转换的数据保留迁移路径。
 
@@ -14,18 +14,20 @@
 
 主程序统一使用 `com.lhtstudio.kigtts.app`。原先装在 `com.kigtts.next` 里的测试数据可以先导出备份，再导入正式包。
 
-## 公开预发布与覆盖更新
+## 最新版下载与覆盖更新
 
-- [GitHub APK](https://github.com/KIGTTS/KIGTTSNEXT/releases/download/v1.0.0/KIGTTS-1.0.0.apk) 使用 `v1.0.0` 预发布的同名附件。
-- [魔搭 APK](https://modelscope.cn/datasets/LHTSTUDIO/KIGTTS-Official-Plugins/resolve/master/android/KIGTTS-1.0.0.apk?view=false) 使用 `LHTSTUDIO/KIGTTS-Official-Plugins` 的 `master` 分支和 `android/KIGTTS-1.0.0.apk` 路径。用 Git LFS 提交该路径的替换文件。
+- [GitHub 最新正式版 APK](https://github.com/KIGTTS/KIGTTSNEXT/releases/latest/download/KIGTTS.apk) 指向最新正式 Release 中的 `KIGTTS.apk`。跨版本发布时继续使用这个附件名。
+- [魔搭最新版 APK](https://modelscope.cn/datasets/LHTSTUDIO/KIGTTS-Official-Plugins/resolve/master/android/KIGTTS.apk?view=false) 使用 `LHTSTUDIO/KIGTTS-Official-Plugins` 的 `master` 分支和 `android/KIGTTS.apk` 路径。每次发布用 Git LFS 覆盖该文件。
 
-核对本地 APK 的包名、版本和签名后，上传同一份文件。GitHub 在现有 Release 替换附件。
+核对本地 APK 的包名、版本和签名后，复制为 `KIGTTS.apk` 并上传到两个平台。GitHub 的 1.0.0 同版修订直接更新现有 Release。
 
 ```powershell
-gh release upload v1.0.0 app/build/outputs/apk/official/KIGTTS-1.0.0.apk --clobber --repo KIGTTS/KIGTTSNEXT
+gh release upload v1.0.0 KIGTTS.apk --clobber --repo KIGTTS/KIGTTSNEXT
 ```
 
-每次替换都更新 Release 的构建说明和对应源码提交，并从两个公开链接匿名下载，核对大小及 SHA-256。正式上线指令到达后，沿用 `v1.0.0` 转为正式发布，同步魔搭 `android/latest.json` 和市场目录。预发布期间 `android/latest.json` 的 `release` 保持为 `null`。
+同版修订时同步更新两处的 `KIGTTS-1.0.0.apk`，使已分享的地址仍可获取当前 1.0.0 构建。每次替换都更新 Release 的构建说明和对应源码提交，并从两个最新版链接匿名下载，核对大小及 SHA-256。
+
+魔搭 `android/latest.json` 的 `release` 为 `null` 时，客户端读取 GitHub 最新正式 Release。更新公告与市场目录各自按发布计划同步，详见 [Android 更新检查](app-updates.md)。
 
 ## 升级和资源
 
