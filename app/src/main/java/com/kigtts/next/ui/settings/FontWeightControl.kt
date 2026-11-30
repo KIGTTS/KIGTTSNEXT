@@ -15,7 +15,7 @@ import com.kigtts.next.ui.components.feedbackClick
 import com.kigtts.next.ui.components.rememberDragFeedback
 import kotlin.math.roundToInt
 
-@Composable internal fun FontWeightControl(axis: FontWeightAxis, weight: Int, change: (Int) -> Unit) {
+@Composable internal fun FontWeightControl(axis: FontWeightAxis, weight: Int, step: Int = 10, change: (Int) -> Unit) {
     val description = uiText("fonts.weight")
     val feedback = rememberDragFeedback()
     DisposableEffect(feedback) { onDispose { feedback.finish(cancelled = true) } }
@@ -28,7 +28,7 @@ import kotlin.math.roundToInt
                 TextButton(feedbackClick { change(axis.default.roundToInt()) }, enabled = selected != axis.default.roundToInt()) { Text(uiText("camera.reset_default")) }
             }
             Slider(selected.toFloat(), { value ->
-                val next = axis.clamp((value / 10).roundToInt() * 10)
+                val next = axis.clamp((value / step).roundToInt() * step)
                 if (next != selected) { feedback.start(selected.toFloat()); feedback.move(next.toFloat()); change(next) }
             }, valueRange = axis.min..axis.max, onValueChangeFinished = { feedback.finish() },
                 modifier = Modifier.fillMaxWidth().semantics { contentDescription = description; stateDescription = selected.toString() })

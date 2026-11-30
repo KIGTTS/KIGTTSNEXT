@@ -5,7 +5,7 @@ import androidx.core.content.edit
 
 /** Display preferences are independent of the text and its per-range formatting. */
 data class SubtitleAppearance(
-    val bold: Boolean = false,
+    val fontWeight: Int = 400,
     val alignment: SubtitleAlignment = SubtitleAlignment.CENTER,
     val richTextEditing: Boolean = true,
     val reducedMotion: Boolean = false,
@@ -20,12 +20,18 @@ enum class SubtitleAlignment(val label: String, val row: Int, val column: Int) {
 
 internal class SubtitleAppearanceStore(context: Context) {
     private val preferences = context.getSharedPreferences("subtitle-appearance", Context.MODE_PRIVATE)
-    fun load() = SubtitleAppearance(preferences.getBoolean("bold", false),
-        runCatching { SubtitleAlignment.valueOf(preferences.getString("alignment", null).orEmpty()) }.getOrDefault(SubtitleAlignment.CENTER),
-        preferences.getBoolean("rich-text-editing", true),
-        preferences.getBoolean("reduced-motion", false), preferences.getBoolean("display-reflow", true))
+    fun load(): SubtitleAppearance {
+        if (!preferences.contains("fontWeight") && preferences.contains("bold")) preferences.edit {
+            putInt("fontWeight", if (preferences.getBoolean("bold", false)) 700 else 400)
+            remove("bold")
+        }
+        return SubtitleAppearance(preferences.getInt("fontWeight", 400),
+            runCatching { SubtitleAlignment.valueOf(preferences.getString("alignment", null).orEmpty()) }.getOrDefault(SubtitleAlignment.CENTER),
+            preferences.getBoolean("rich-text-editing", true),
+            preferences.getBoolean("reduced-motion", false), preferences.getBoolean("display-reflow", true))
+    }
     fun save(value: SubtitleAppearance) { preferences.edit {
-        putBoolean("bold", value.bold); putString("alignment", value.alignment.name)
+        putInt("fontWeight", value.fontWeight); remove("bold"); putString("alignment", value.alignment.name)
         putBoolean("rich-text-editing", value.richTextEditing)
         putBoolean("reduced-motion", value.reducedMotion); putBoolean("display-reflow", value.displayReflow)
     } }

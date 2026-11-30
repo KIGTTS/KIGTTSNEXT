@@ -65,7 +65,7 @@ private fun SubtitleText(state: AppState, model: AppViewModel, modifier: Modifie
         easing = FastOutSlowInEasing), label = "subtitle-flip")
     val hintOpacity = animateFloatAsState(if (state.editing) .28f else 1f, tween(180), label = "subtitle-hint-focus")
     val style = com.kigtts.next.theme.LocalAppearanceFont.current.apply(TextStyle(color = MaterialTheme.colorScheme.onSurface, fontSize = preferredSubtitleFontSize(state.subtitleSizePercent),
-        lineHeight = 1.25.em, fontWeight = if (state.subtitleAppearance.bold) FontWeight.Bold else FontWeight.Normal,
+        lineHeight = 1.25.em, fontWeight = FontWeight(state.subtitleAppearance.fontWeight),
         textAlign = state.subtitleAppearance.alignment.textAlignment))
     val density = LocalDensity.current
     val text = state.editorText

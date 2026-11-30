@@ -24,6 +24,7 @@ fun EditorToolbar(state: AppState, model: AppViewModel, onFontAdjustment: (Boole
     val copy = rememberUiCopy()
     var menu by remember { mutableStateOf(false) }
     var alignmentDialog by remember { mutableStateOf(false) }
+    var weightDialog by remember { mutableStateOf(false) }
     var fontBar by remember { mutableStateOf(false) }
     var listeningSettings by remember { mutableStateOf(false) }
     val reportFontAdjustment by rememberUpdatedState(onFontAdjustment)
@@ -70,11 +71,11 @@ fun EditorToolbar(state: AppState, model: AppViewModel, onFontAdjustment: (Boole
                     onClick = feedbackClick { model.mediaScale(mode); menu = false }, modifier = Modifier.testTag("media-scale-" + mode.name.lowercase()))
             }
             val appearance = state.subtitleAppearance
-            DropdownMenuItem(text = { Text(if (appearance.bold) copy("subtitle.bold_off") else copy("subtitle.bold_on")) },
+            DropdownMenuItem(text = { Text(copy("subtitle.font_weight")) },
                 leadingIcon = { Icon(Icons.Default.FormatBold, null) },
-                trailingIcon = { if (appearance.bold) Icon(Icons.Default.Check, null) },
-                onClick = feedbackClick { model.setSubtitleAppearance(appearance.copy(bold = !appearance.bold)); menu = false },
-                modifier = Modifier.testTag("subtitle-bold"))
+                trailingIcon = { Text(appearance.fontWeight.toString(), style = MaterialTheme.typography.labelMedium) },
+                onClick = feedbackClick { menu = false; weightDialog = true },
+                modifier = Modifier.testTag("subtitle-font-weight"))
             DropdownMenuItem(text = { Text(uiText("subtitle.align")) },
                 leadingIcon = { Icon(MaterialSymbols.vector("segment") ?: Icons.Default.FormatAlignCenter, null) },
                 trailingIcon = { Text(copy("subtitle.alignment." + appearance.alignment.name.lowercase(java.util.Locale.ROOT)), style = MaterialTheme.typography.labelMedium) },
@@ -91,6 +92,8 @@ fun EditorToolbar(state: AppState, model: AppViewModel, onFontAdjustment: (Boole
         }
         if (alignmentDialog) SubtitleAlignmentDialog(state.subtitleAppearance.alignment,
             { model.setSubtitleAppearance(model.state.value.subtitleAppearance.copy(alignment = it)) }, { alignmentDialog = false })
+        if (weightDialog) SubtitleWeightDialog(state.subtitleAppearance.fontWeight,
+            { model.setSubtitleAppearance(model.state.value.subtitleAppearance.copy(fontWeight = it)) }, { weightDialog = false })
         if (listeningSettings) ListeningQuickSettings(model, state.captionTextSize) { listeningSettings = false }
     }
 }
