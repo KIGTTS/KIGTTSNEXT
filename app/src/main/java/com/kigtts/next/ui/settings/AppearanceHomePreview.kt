@@ -66,7 +66,7 @@ import com.kigtts.next.theme.*
     val measurer = rememberTextMeasurer()
     val sampleStyle = LocalAppearanceFont.current.apply(TextStyle(
         fontSize = (minOf(main.width * .26f, main.height * .32f) / density).sp,
-        fontWeight = if (subtitle.bold) FontWeight.Bold else FontWeight.Normal,
+        fontWeight = FontWeight(subtitle.fontWeight),
         platformStyle = PlatformTextStyle(includeFontPadding = false)))
     val measuredSample = measurer.measure(previewText, sampleStyle, softWrap = false, maxLines = 1)
     val fit = (main.width * .86f / measuredSample.size.width.coerceAtLeast(1)).coerceAtMost(1f)

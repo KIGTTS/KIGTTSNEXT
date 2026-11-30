@@ -34,7 +34,8 @@ internal class AppConfigPreferences(private val context: Context) {
             com.kigtts.next.quickactions.SubtitleGesture.entries.flatMap { gesture ->
                 listOf("gesture-${gesture.id}" to Kind.TEXT, "gesture-enabled-${gesture.id}" to Kind.BOOL)
             }.toMap()),
-        "subtitle-appearance" to fields(text = "alignment", bool = "bold rich-text-editing reduced-motion display-reflow"),
+        "subtitle-appearance" to fields(text = "alignment", bool = "rich-text-editing reduced-motion display-reflow",
+            int = "fontWeight"),
         "caption-window" to fields(float = "panel-font-size font-size"),
         "home-panel" to fields(int = "expanded-columns", float = "expanded-height"),
         "engine-selection" to fields(text = "tts asr"),
