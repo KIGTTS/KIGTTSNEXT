@@ -7,12 +7,16 @@ internal fun proposeSource(sources: SourceStore, view: StoreView, url: String, p
     require(packageId == null || CatalogCodec.ID.matches(packageId)) { throw StoreSourceIssue("source.issue.package_id", "插件标识不合法") }
     require(packageId == null || !isPausedPackage(packageId)) { throw StoreSourceIssue("source.issue.paused", "此插件暂不可用") }
     val address = CatalogCodec.https(url)
-    view.linkTarget = packageId?.let { SourcePackageTarget(address, it) }
+    val preset = sources.openPreset(address)
+    view.linkTarget = packageId?.let { SourcePackageTarget(preset?.url ?: address, it) }
     view.selected = null; view.selectedVersion = null
-    val existing = sources.records().firstOrNull { it.url == address }
+    val existing = preset ?: sources.records().firstOrNull { it.url == address }
     if (existing != null) {
         if (packageId != null) return PluginOutcome.OpenPage("package")
-        view.sourceNotice = copy.text("source.preview.duplicate") + if (!existing.enabled) " " + copy.text("source.preview.switch") else ""
+        view.sourceNotice = listOfNotNull(
+            copy.text("source.preview.duplicate").takeIf { preset == null },
+            copy.text("source.preview.switch").takeUnless { existing.enabled },
+        ).joinToString(" ")
         return PluginOutcome.OpenPage("sources")
     }
     view.sourceNotice = ""

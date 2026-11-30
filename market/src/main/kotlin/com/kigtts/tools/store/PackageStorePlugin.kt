@@ -67,7 +67,7 @@ class PackageStorePlugin(private val bundledStrings: (() -> PluginStrings)? = nu
             "downloads-enter" -> { jobs.downloads?.reconcile(); jobs.reloadInstalled(); PluginOutcome.RefreshUi }
             "add-source" -> context.inputs["url"]?.let { url ->
                 proposeSource(sources, view, url, context.inputs["packageId"], context.inputs["requireSource"] != "false", copy).also {
-                    if (view.linkTarget != null && sources.findUrl(url)?.enabled == true) jobs.preview(url)
+                    view.linkTarget?.url?.let { target -> if (sources.findUrl(target)?.enabled == true) jobs.preview(target) }
                 }
             } ?: PluginOutcome.TextInput(copy.text("source_address"), "source-address")
             "source-address" -> proposeSource(sources, view, value, copy = copy)
@@ -97,7 +97,9 @@ class PackageStorePlugin(private val bundledStrings: (() -> PluginStrings)? = nu
                 jobs.entered()
                 PluginOutcome.OpenPage(catalogPageId(category = ResourceType.EXPRESSION.label))
             }
-            "font-library" -> openFontLibrary(sources, view, copy)
+            "font-library" -> openFontLibrary(sources, view, copy).also {
+                if (it is PluginOutcome.OpenPage && it.pageId.startsWith("catalog/")) jobs.entered()
+            }
             "section" -> { require(id in setOf("categories", "all-categories", "source-sections", "resources", "resource-sources") || id.startsWith("categories/")); PluginOutcome.OpenPage(if (id == "all-categories") "categories" else id) }
             "open-catalog" -> { requireNotNull(catalogScope(id, sources)); PluginOutcome.OpenPage(id) }
             "load-more" -> {

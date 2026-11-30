@@ -44,6 +44,11 @@ class BuiltinMarketTest {
             val market = requireNotNull(manager.registry.plugin(STORE_ID))
             assertTrue(STORE_ID in manager.builtinIds)
             assertNull(manager.packages.installed(STORE_ID))
+            val firstEntry = PluginContext("", "", locale = "zh-CN")
+            assertNull(market.page("source-review", firstEntry))
+            assertEquals("store-enter", market.page("store", firstEntry)?.onEnterAction)
+            assertEquals(setOf("kept-source", "kigtts-fonts"),
+                market.page("sources", firstEntry)?.management?.items.orEmpty().map { it.id }.toSet())
             for ((locale, title, category) in listOf(
                 Triple("zh-CN", "拓展市场", "示例工具"),
                 Triple("zh-CN-x-casual", "拓展市场", "示例工具"),

@@ -1,5 +1,6 @@
 package com.kigtts.tools.store
 
+import com.kigtts.plugin.api.OfficialPluginSource
 import com.kigtts.plugin.api.PluginOutcome
 import com.kigtts.plugin.api.PluginStorage
 import org.junit.Assert.*
@@ -9,6 +10,37 @@ import org.junit.rules.TemporaryFolder
 
 class SourceProposalTest {
     @get:Rule val temporary = TemporaryFolder()
+    @Test fun exactOfficialVariantsReopenThePresetWithoutConfirmationOrAutomaticEnablement() {
+        val store = SourceStore(PluginStorage(temporary.root))
+        val view = StoreView()
+        val source = store.records().single { it.catalogId == OfficialPluginSource.ID }
+        val variant = source.url.replace("://modelscope.cn/", "://www.modelscope.cn/").removeSuffix("?view=false")
+        assertEquals(PluginOutcome.OpenPage("package"), proposeSource(store, view, variant, "test.plugin"))
+        assertEquals(SourcePackageTarget(source.url, "test.plugin"), view.linkTarget)
+        assertNull(store.pending())
+        assertEquals(1, store.records().count { it.catalogId == OfficialPluginSource.ID })
+        store.toggle(source.key)
+        assertEquals(PluginOutcome.OpenPage("sources"), proposeSource(store, view, variant))
+        assertFalse(store.source(source.key).enabled)
+        assertNull(store.pending())
+        store.remove(source.key)
+        assertEquals(PluginOutcome.OpenPage("sources"), proposeSource(store, view, variant))
+        assertEquals(source, store.source(source.key))
+        assertNull(store.pending())
+    }
+    @Test fun otherModelScopeDirectoriesAndQueryParametersStillRequireApproval() {
+        val store = SourceStore(PluginStorage(temporary.root))
+        val view = StoreView()
+        val sources = store.records()
+        for (url in listOf(OfficialPluginSource.URL.replace("/LHTSTUDIO/", "/OtherOwner/"),
+            OfficialPluginSource.URL.replace("view=false", "redirect=another"))) {
+            assertEquals(PluginOutcome.OpenPage("source-review"), proposeSource(store, view, url))
+            assertEquals(url, store.pending()?.url)
+            assertEquals(sources, store.records())
+        }
+        val official = sources.single { it.catalogId == OfficialPluginSource.ID }
+        assertThrows(IllegalArgumentException::class.java) { store.fetched(official.key, catalog("test.replaced")) }
+    }
     @Test fun packageLinkWaitsForSourceConfirmationAndSurvivesSourceStoreRestart() {
         val storage = PluginStorage(temporary.root)
         val store = SourceStore(storage, builtinSources = emptyList())

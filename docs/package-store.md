@@ -1,6 +1,6 @@
 # 拓展市场与包源
 
-拓展市场随 KIGTTS 内置。设置、相机等入口共用同一市场。默认连接已有的官方插件源和资源源，按发布者签名及原生确认流程安装内容。升级后，既有的自定义源、缓存和下载记录沿用原存储。
+拓展市场随 KIGTTS 内置。设置、相机等入口共用同一市场。首次进入直接加载预置的官方插件、资源、面部贴纸和字体目录。安装内容仍按发布者签名及原生确认流程进行。升级后，既有的自定义源、缓存和下载记录沿用原存储。
 
 兼容性使用宿主 `AppCommand.Describe` 返回的 `pluginApi` / `minimumPluginApi`，由列表、详情、依赖计划与下载共用同一设备快照，不能把商店自身编译 API 当作新版宿主的上限。旧宿主缺少字段或返回非法范围时保守使用编译范围；最低 Android 版本与 ABI 仍分别核对。该响应扩展不改变管理桥版本或旧插件声明。
 
@@ -8,7 +8,7 @@
 
 添加 HTTPS 目录地址，确认后更新包列表。一个源可以有多个包，每个包保留多个版本，每个版本支持多个下载镜像。支持搜索、已安装/可更新筛选、源启用与排序、版本选择、检查更新以及清除下载缓存。源内条目缓存会在插件启动时预加载，每次进入商店首页立即显示缓存，同时后台更新已启用源；刷新中重复进入合并，下载等任务繁忙时延后刷新，旧目录在网络失败时继续可用并显示更新错误。
 
-`kigtts://source/add?url=<encoded HTTPS>` 只提出添加源的请求，进入确认页；不会立即访问网络、添加信任或安装。源地址与源 ID 都必须唯一，同一已添加 URL 返回不同 ID 时需要重新人工确认。
+`kigtts://source/add?url=<encoded HTTPS>` 打开来源。内置官方目录直接打开，新增自定义目录进入确认页。源地址与源 ID 都必须唯一。官方目录的 ID 固定，已添加的自定义目录在 ID 变化时需重新确认。
 
 选择一个版本后，商店会查询主程序真实已安装状态，解析完整前置依赖，列出安装计划，然后按依赖优先顺序下载和校验。兼容的已安装版本优先复用。可选择较早版本，但不会悄悄降级；主程序的版本替换与发布者/权限审核必须由用户确认。
 
@@ -39,7 +39,7 @@ Native 清单使用现有 RSA/SHA-256 签名协议。Signed Lua 包新增 `manif
 
 官方目录为 Piper 声明 `service.speech-synthesis: ^0.8.0`，为流式识别与 SenseVoice 声明 `service.speech-recognition: ^0.8.0`。通过商店安装引擎时，把缺少或版本不匹配的服务加入同一安装计划，先装服务再装引擎。满足版本的已安装服务会复用；当前不会自动启用被用户禁用的服务，手动导入独立原生包也不会自动查源补齐前置。旧签名包未声明依赖时由目录补充，不重写已发布二进制；新签名清单如包含依赖则以签名内容为准。
 
-从网页或 NFC 打开添加源链接时，宿主等待拓展市场准备完成，然后打开来源或包的确认页。源地址跨重启保留，仍由用户确认添加。
+从网页或 NFC 打开来源链接时，宿主等待拓展市场准备完成。预置官方源直接进入来源或包详情，新增自定义源进入确认页。待确认的自定义源地址跨重启保留。
 
 配置、目录、下载、中途文件与已验签 Lua 投递资源全部位于 `appdata/Kigtts/plugin/plugindata/tools.package-store/` 的 `config/catalogs/downloads/tmp/resources`。每次缓存命中会重新检查 byte count 与 SHA；下载失败或取消会清理本插件中途文件，镜像只在下载阶段切换。HTTPS最多显式跟随5次跳转以兼容魔搭LFS/CDN；每次核验HTTPS与无嵌入帐号，不复制Authorization或Cookie，拒绝HTTP降级，最终仍核对大小、SHA-256和签名。
 
@@ -53,7 +53,7 @@ Native 清单使用现有 RSA/SHA-256 签名协议。Signed Lua 包新增 `manif
 
 ## 官方源发布
 
-源地址：`https://modelscope.cn/datasets/LHTSTUDIO/KIGTTS-Official-Plugins/resolve/master/index.json?view=false`。源码常量为 `OfficialPluginSource`。首次安装/迁移商店补入一次；删除后不反复补回，已有源、缓存和待确认项保留，最多32条。
+官方插件源地址为 `https://modelscope.cn/datasets/LHTSTUDIO/KIGTTS-Official-Plugins/resolve/master/index.json?view=false`。源码常量为 `OfficialPluginSource`。白名单按预设的 HTTPS 目录地址匹配，刷新时核对固定目录 ID。升级时补入首次新增的预设，保留已有来源的开关、缓存及第三方待确认项。已移除的预设可以通过对应官方链接主动加入。最多保留 32 个源。
 
 运行 `tools/Build-OfficialPluginSource.ps1` 从 `distribution/official-packages.json` 的明确列表准备清单、签名包、说明与许可；脚本核对发布者、RSA签名和载荷hash。仅上传输出目录文件，不上传工作区、模型、私钥或用户工程。已发布的版本不可改写；修复增加新版本，并保留旧版下载用于切换。目录/说明MIT不改变GPL插件及依赖许可，README提供对应源码与构建位置。
 

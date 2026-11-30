@@ -12,7 +12,8 @@ class SourceStoreTest {
         val storage = PluginStorage(temporary.root)
         val first = SourceStore(storage)
         assertEquals(com.kigtts.plugin.api.OfficialPluginSource.URL, first.records().single { it.key == "kigtts-official" }.url)
-        assertEquals(setOf("kigtts-official", "kigtts-resources", "kigtts-expressions"), first.records().map { it.key }.toSet())
+        assertEquals(setOf("kigtts-official", "kigtts-resources", "kigtts-expressions", "kigtts-fonts"), first.records().map { it.key }.toSet())
+        assertNull(first.pending())
         first.records().forEach { first.remove(it.key) }
         assertTrue(SourceStore(storage).records().isEmpty())
     }
@@ -23,11 +24,21 @@ class SourceStoreTest {
             writeText("""{"officialSourceSeeded":true,"resourceSourceSeeded":true}""")
         }
         val store = SourceStore(storage)
-        val expression = store.records().single()
+        val expression = store.records().single { it.key == "kigtts-expressions" }
         assertEquals("kigtts.expressions", expression.catalogId)
         assertTrue(expression.url.contains("/expressions.json"))
         store.remove(expression.key)
-        assertTrue(SourceStore(storage).records().isEmpty())
+        assertEquals(listOf("kigtts-fonts"), SourceStore(storage).records().map { it.key })
+    }
+    @Test fun clearsOnlyOldOfficialConfirmationsWhenSeeding() {
+        val storage = PluginStorage(temporary.root)
+        val older = SourceStore(storage, builtinSources = emptyList())
+        older.propose(FONT_SOURCE)
+        val upgraded = SourceStore(storage)
+        assertNull(upgraded.pending())
+        assertEquals("kigtts.fonts", upgraded.records().single { it.url == FONT_SOURCE }.catalogId)
+        val pending = upgraded.propose("https://example.invalid/custom.json")
+        assertEquals(pending, SourceStore(storage).pending())
     }
     @Test fun mergesDeclaredCategoriesAcrossSourcesAndRestoresThemOffline() {
         val storage = PluginStorage(temporary.root)

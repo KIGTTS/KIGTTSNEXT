@@ -10,38 +10,68 @@ import java.util.UUID
 @Serializable data class SourceRecord(val key: String = UUID.randomUUID().toString(), val url: String,
     val name: String, val enabled: Boolean = true, val catalogId: String? = null, val lastFetched: Long = 0, val error: String = "", val errorKey: String? = null)
 @Serializable data class SourceCandidate(val token: String = UUID.randomUUID().toString(), val url: String, val packageId: String? = null)
-@Serializable private data class SourceConfiguration(val records: List<SourceRecord> = emptyList(), val pending: SourceCandidate? = null, val officialSourceSeeded: Boolean = false, val resourceSourceSeeded: Boolean = false, val expressionSourceSeeded: Boolean = false)
+@Serializable private data class SourceConfiguration(
+    val records: List<SourceRecord> = emptyList(),
+    val pending: SourceCandidate? = null,
+    val officialSourceSeeded: Boolean = false,
+    val resourceSourceSeeded: Boolean = false,
+    val expressionSourceSeeded: Boolean = false,
+    val fontSourceSeeded: Boolean = false,
+)
 
 /** Source approval and package publisher trust are independent; adding a source never installs a package. */
-class SourceStore(private val storage: PluginStorage, private val builtinSources: List<SourceRecord> = listOf(SourceRecord(key = "kigtts-official", url = com.kigtts.plugin.api.OfficialPluginSource.URL,
-    name = com.kigtts.plugin.api.OfficialPluginSource.NAME, catalogId = com.kigtts.plugin.api.OfficialPluginSource.ID), SourceRecord(key = "kigtts-resources", url = "https://modelscope.cn/datasets/LHTSTUDIO/KIGTTS-Resources/resolve/master/index.json?view=false", name = "KIGTTS 资源", catalogId = "kigtts.resources"),
-    SourceRecord(key = "kigtts-expressions", url = "https://modelscope.cn/datasets/LHTSTUDIO/KIGTTS-Resources/resolve/master/expressions.json?view=false",
-        name = "KIGTTS 面部贴纸", catalogId = "kigtts.expressions"))) {
+class SourceStore(private val storage: PluginStorage, private val builtinSources: List<SourceRecord> = marketSourcePresets) {
     private val configuration = storage.file("config/sources.json")
     private var state = read<SourceConfiguration>(configuration) ?: SourceConfiguration()
     private val catalogs = linkedMapOf<String, PackageCatalog>()
     private val previews = linkedMapOf<String, SourceRecord>()
     init {
+        val beforeSeeding = state
         if (!state.officialSourceSeeded && builtinSources.isNotEmpty()) {
-            state = state.copy(records = state.records + builtinSources.filter { builtin -> state.records.none { it.url == builtin.url || it.key == builtin.key || it.catalogId == builtin.catalogId } }.take((32 - state.records.size).coerceAtLeast(0)), officialSourceSeeded = true)
-            save()
+            val additions = builtinSources.filterNot(::containsPreset).take((32 - state.records.size).coerceAtLeast(0))
+            state = state.copy(records = state.records + additions, officialSourceSeeded = true)
         }
         seed("kigtts-resources", state.resourceSourceSeeded) { it.copy(resourceSourceSeeded = true) }
         seed("kigtts-expressions", state.expressionSourceSeeded) { it.copy(expressionSourceSeeded = true) }
+        seed("kigtts-fonts", state.fontSourceSeeded) { it.copy(fontSourceSeeded = true) }
+        if (state.pending?.let { presetAt(it.url) } != null) {
+            state = state.copy(pending = null)
+        }
+        if (state != beforeSeeding) save()
         state.records.forEach { source ->
             runCatching { CatalogCodec.parse(storage.file("catalogs/${source.key}.json").readBytes()) }
-                .getOrNull()?.takeIf { it.id == source.catalogId }?.let { catalogs[source.key] = it.withLegacySpeechCategories() }
+                .getOrNull()?.takeIf { it.id == expectedCatalogId(source) }?.let { catalogs[source.key] = it.withLegacySpeechCategories() }
         }
     }
     private fun seed(key: String, seeded: Boolean, mark: (SourceConfiguration) -> SourceConfiguration) {
         if (seeded) return
         val source = builtinSources.firstOrNull { it.key == key } ?: return
-        if (state.records.none { old -> old.key == key || old.url == source.url || old.catalogId == source.catalogId }) {
+        if (!containsPreset(source)) {
             if (state.records.size >= 32) return
             state = state.copy(records = state.records + source)
         }
         state = mark(state)
+    }
+
+    private fun containsPreset(preset: SourceRecord) = state.records.any { existing ->
+        existing.key == preset.key || preset.matchesPresetAddress(existing.url) ||
+            preset.catalogId != null && existing.catalogId == preset.catalogId
+    }
+
+    private fun presetAt(address: String) = builtinSources.firstOrNull { it.matchesPresetAddress(address) }
+    private fun expectedCatalogId(source: SourceRecord) = presetAt(source.url)?.catalogId ?: source.catalogId
+
+    /** Called only for explicit source links and the font library entry. Keep an existing user's switch and cache. */
+    @Synchronized internal fun openPreset(address: String): SourceRecord? {
+        val preset = presetAt(address) ?: return null
+        state.records.firstOrNull { preset.matchesPresetAddress(it.url) }?.let { return it }
+        require(state.records.size < 32) { throw StoreSourceIssue("source.issue.limit", "最多可添加 32 个源") }
+        require(!containsPreset(preset)) {
+            throw StoreSourceIssue("source.issue.same", "这个源已通过其它地址添加")
+        }
+        state = state.copy(records = state.records + preset)
         save()
+        return preset
     }
 
     @Synchronized fun records() = state.records
@@ -101,7 +131,8 @@ class SourceStore(private val storage: PluginStorage, private val builtinSources
     @Synchronized fun fetched(key: String, catalog: PackageCatalog) {
         CatalogCodec.validate(catalog)
         val previous = source(key)
-        require(previous.catalogId == null || previous.catalogId == catalog.id) { throw StoreSourceIssue("source.issue.changed", "源 ID 发生变化，请移除后重新确认") }
+        val expectedId = expectedCatalogId(previous)
+        require(expectedId == null || expectedId == catalog.id) { throw StoreSourceIssue("source.issue.changed", "源 ID 发生变化，请移除后重新确认") }
         require(key in previews || state.records.none { it.key != key && it.catalogId == catalog.id }) { throw StoreSourceIssue("source.issue.same", "这个源已通过其它地址添加，可在“插件来源”中查看。") }
         if (key !in previews) atomic(storage.file("catalogs/$key.json"), PluginJson.encodeToString(catalog))
         catalogs[key] = catalog.withLegacySpeechCategories()
