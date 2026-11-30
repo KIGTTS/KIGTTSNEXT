@@ -10,6 +10,8 @@ import com.kigtts.next.state.Destination
 import com.kigtts.next.state.SidePage
 
 private const val ACTION_PREFIX = "com.lhtstudio.kigtts.app.desktop."
+internal const val DESKTOP_CONTACT_INDEX = ACTION_PREFIX + "contact-index"
+internal data class DesktopProfileAction(val entry: DesktopEntry, val contactIndex: Int? = null)
 
 internal enum class DesktopEntry(val id: String, val label: String, @param:DrawableRes val icon: Int) {
     HOME("home", "app.name", R.drawable.ic_launcher_monochrome),
@@ -25,7 +27,7 @@ internal enum class DesktopEntry(val id: String, val label: String, @param:Drawa
         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
     }
 
-    fun open(model: AppViewModel) {
+    fun open(model: AppViewModel, intent: Intent?) {
         model.closeSidePage()
         when (this) {
             HOME -> model.navigate(Destination.Home)
@@ -36,7 +38,10 @@ internal enum class DesktopEntry(val id: String, val label: String, @param:Drawa
             DRAWING -> model.openSidePage(SidePage.SKETCH)
             CAMERA -> model.cardCapture.open(systemCamera = false)
             PROFILE, PROFILE_QR, PROFILE_SHARE -> {
-                model.desktopProfileAction.value = takeUnless { it == PROFILE }
+                val contactIndex = intent?.getIntExtra(DESKTOP_CONTACT_INDEX, -1)?.takeIf { it >= 0 }
+                model.desktopProfileAction.value = takeUnless { it == PROFILE }?.let {
+                    DesktopProfileAction(it, contactIndex)
+                }
                 model.navigate(Destination.PersonalCards)
             }
         }

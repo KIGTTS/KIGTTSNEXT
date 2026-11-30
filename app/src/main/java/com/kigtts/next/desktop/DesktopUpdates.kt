@@ -56,12 +56,13 @@ internal object DesktopUpdates {
         val labels = DesktopEntry.quick.map { context.uiCopy(it.label) }
         val current = fillings to labels
         if (current == published && manager.dynamicShortcuts.map { it.id }.toSet() == DesktopEntry.quick.map { it.id }.toSet()) return
+        val iconEdge = minOf(manager.iconMaxWidth, manager.iconMaxHeight).coerceIn(72, 384)
         val shortcuts = DesktopEntry.quick.mapIndexed { rank, entry ->
             val (fill, ink) = fillings[rank]
             ShortcutInfo.Builder(context, entry.id)
                 .setRank(rank)
                 .setShortLabel(labels[rank])
-                .setIcon(Icon.createWithBitmap(flowerIcon(context, entry.icon, fill, ink)))
+                .setIcon(Icon.createWithBitmap(roundShortcutIcon(context, entry.icon, fill, ink, iconEdge)))
                 .setIntent(entry.intent(context))
                 .build()
         }

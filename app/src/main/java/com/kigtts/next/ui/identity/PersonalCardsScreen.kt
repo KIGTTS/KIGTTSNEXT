@@ -63,12 +63,15 @@ internal fun PersonalCardsScreen(model: AppViewModel, initiallyEditing: Boolean 
     var contact by remember { mutableStateOf<ContactLink?>(null) }
     var desktopQr by remember { mutableStateOf<ProfileTile?>(null) }
     val desktopAction by model.desktopProfileAction.collectAsStateWithLifecycle()
-    LaunchedEffect(desktopAction) {
+    LaunchedEffect(desktopAction, card) {
         val action = desktopAction ?: return@LaunchedEffect
-        model.desktopProfileAction.value = null
         val item = card ?: return@LaunchedEffect
-        when (action) {
-            DesktopEntry.PROFILE_QR -> desktopQr = desktopProfileQr(item)
+        model.desktopProfileAction.value = null
+        when (action.entry) {
+            DesktopEntry.PROFILE_QR -> {
+                val selected = action.contactIndex?.let(item.contacts::getOrNull)
+                if (selected != null) contact = selected else desktopQr = desktopProfileQr(item)
+            }
             DesktopEntry.PROFILE_SHARE -> model.sharing.shareMedia(listOf(item.designId))
             else -> Unit
         }

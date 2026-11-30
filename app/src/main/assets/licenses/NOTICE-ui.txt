@@ -1,4 +1,4 @@
-Material Symbols Rounded / robot_2 — Google, Apache-2.0.
+Material Symbols Rounded / robot_2 and subtitles — Google, Apache-2.0.
 Source: https://github.com/google/material-design-icons
 Original variable font SHA-256: 32e4011709e055596eb8d2dd0f7cb547b47c1d40ac9ecb8fad54f7f7eac202e7
 Bundled font is a static, subsetted derivative. Rebuild instructions: tools/Build-MaterialSymbols.py and docs/ui-icons.md.

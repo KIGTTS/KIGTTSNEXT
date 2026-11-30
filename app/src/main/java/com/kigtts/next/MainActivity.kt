@@ -61,7 +61,7 @@ class MainActivity : ComponentActivity(), CameraShutterKeyOwner {
     private fun deliverLaunch() {
         if (!pendingLaunch || onboarding.step() != FirstRunStep.COMPLETE) return
         pendingLaunch = false
-        DesktopEntry.from(intent)?.let { entry -> entry.open(model); return }
+        DesktopEntry.from(intent)?.let { entry -> entry.open(model, intent); return }
         model.sourceLink(intent?.data)
         model.externalIntent(intent)
         model.notificationLink(intent)
