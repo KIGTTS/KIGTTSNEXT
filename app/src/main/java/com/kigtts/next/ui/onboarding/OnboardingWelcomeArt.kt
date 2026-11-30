@@ -5,7 +5,10 @@ import android.graphics.Paint
 import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.TransformOrigin
@@ -48,61 +51,63 @@ internal fun OnboardingWelcomeArt(modifier: Modifier, active: Boolean, reducedMo
     }
     val artwork = drawing
     val interactive = artwork?.layers?.isNotEmpty() == true
-    Box(modifier.then(if (interactive) Modifier.semantics { contentDescription = description }.interactWithWelcome(motion) else Modifier)) {
-        if (artwork != null) Box(Modifier.matchParentSize().graphicsLayer {
-            val pose = motion.pose
-            alpha = pose.alpha
-            val unit = size.width / WELCOME_ART_WIDTH
-            translationX = pose.bodyShift.x * unit
-            translationY = 18.dp.toPx() * pose.entranceY + pose.bodyShift.y * unit
-            rotationZ = pose.bodyRoll
-            transformOrigin = TransformOrigin(990f / WELCOME_ART_WIDTH, (1036f + WELCOME_ORIGIN_Y) / WELCOME_ART_HEIGHT)
-        }) {
-            if (!interactive) WelcomeVector(artwork.still, Modifier.matchParentSize())
-            else {
-                artwork.layers.forEach { layer ->
-                    WelcomeVector(layer.picture, Modifier.matchParentSize().graphicsLayer {
-                        val pose = motion.pose
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Box(Modifier.aspectRatio(WELCOME_ART_ASPECT).clipToBounds().then(if (interactive) Modifier.semantics { contentDescription = description }.interactWithWelcome(motion) else Modifier)) {
+            if (artwork != null) Box(Modifier.matchParentSize().graphicsLayer {
+                val pose = motion.pose
+                alpha = pose.alpha
+                val unit = size.width / WELCOME_ART_WIDTH
+                translationX = pose.bodyShift.x * unit
+                translationY = 18.dp.toPx() * pose.entranceY + pose.bodyShift.y * unit
+                rotationZ = pose.bodyRoll
+                transformOrigin = TransformOrigin(990f / WELCOME_ART_WIDTH, (1036f + WELCOME_ORIGIN_Y) / WELCOME_ART_HEIGHT)
+            }) {
+                if (!interactive) WelcomeVector(artwork.still, Modifier.matchParentSize())
+                else {
+                    artwork.layers.forEach { layer ->
+                        WelcomeVector(layer.picture, Modifier.matchParentSize().graphicsLayer {
+                            val pose = motion.pose
+                            val unit = size.width / WELCOME_ART_WIDTH
+                            val head = layer.part in headParts
+                            if (head) {
+                                translationX = pose.head.x * 15f * unit
+                                translationY = pose.head.y * 10f * unit
+                            }
+                            when (layer.part) {
+                                WelcomePart.BODY -> Unit
+                                WelcomePart.LEFT_HAIR, WelcomePart.RIGHT_HAIR -> Unit
+                                WelcomePart.HEAD -> {
+                                    rotationZ = pose.head.x * .86f + pose.head.y * .14f
+                                    transformOrigin = welcomePivot(1002f, 564f)
+                                }
+                                WelcomePart.ARM -> {
+                                    rotationZ = pose.armRoll
+                                    transformOrigin = welcomePivot(898f, 720f)
+                                }
+                                WelcomePart.LEFT_EAR -> {
+                                    rotationZ = pose.leftEar * .42f
+                                    transformOrigin = welcomePivot(862f, 86f)
+                                }
+                                WelcomePart.RIGHT_EAR -> {
+                                    rotationZ = pose.rightEar * .42f
+                                    transformOrigin = welcomePivot(1098f, 73f)
+                                }
+                                WelcomePart.ZIPPER -> {
+                                    rotationZ = pose.zipper
+                                    transformOrigin = welcomePivot(1085.5f, 735f)
+                                }
+                            }
+                        }, layer.mesh) { motion.pose.bend(layer.part) }
+                    }
+                    WelcomeEyes(artwork.eyes, motion, Modifier.matchParentSize().graphicsLayer {
+                        val head = motion.pose.head
                         val unit = size.width / WELCOME_ART_WIDTH
-                        val head = layer.part in headParts
-                        if (head) {
-                            translationX = pose.head.x * 15f * unit
-                            translationY = pose.head.y * 10f * unit
-                        }
-                        when (layer.part) {
-                            WelcomePart.BODY -> Unit
-                            WelcomePart.LEFT_HAIR, WelcomePart.RIGHT_HAIR -> Unit
-                            WelcomePart.HEAD -> {
-                                rotationZ = pose.head.x * .86f + pose.head.y * .14f
-                                transformOrigin = welcomePivot(1002f, 564f)
-                            }
-                            WelcomePart.ARM -> {
-                                rotationZ = pose.armRoll
-                                transformOrigin = welcomePivot(898f, 720f)
-                            }
-                            WelcomePart.LEFT_EAR -> {
-                                rotationZ = pose.leftEar * .42f
-                                transformOrigin = welcomePivot(862f, 86f)
-                            }
-                            WelcomePart.RIGHT_EAR -> {
-                                rotationZ = pose.rightEar * .42f
-                                transformOrigin = welcomePivot(1098f, 73f)
-                            }
-                            WelcomePart.ZIPPER -> {
-                                rotationZ = pose.zipper
-                                transformOrigin = welcomePivot(1085.5f, 735f)
-                            }
-                        }
-                    }, layer.mesh) { motion.pose.bend(layer.part) }
+                        translationX = head.x * 15f * unit
+                        translationY = head.y * 10f * unit
+                        rotationZ = head.x * .86f + head.y * .14f
+                        transformOrigin = welcomePivot(1002f, 564f)
+                    })
                 }
-                WelcomeEyes(artwork.eyes, motion, Modifier.matchParentSize().graphicsLayer {
-                    val head = motion.pose.head
-                    val unit = size.width / WELCOME_ART_WIDTH
-                    translationX = head.x * 15f * unit
-                    translationY = head.y * 10f * unit
-                    rotationZ = head.x * .86f + head.y * .14f
-                    transformOrigin = welcomePivot(1002f, 564f)
-                })
             }
         }
     }
@@ -148,16 +153,17 @@ private fun WelcomeEyes(eyes: List<WelcomeEye>, motion: WelcomeMotion, modifier:
             eyes.forEachIndexed { index, eye ->
                 if (pose.squeeze) canvas.drawPicture(eye.squeezed)
                 else {
-                    val opening = canvas.save()
-                    canvas.scale(1f, if (index == 0) pose.eyeOpen else pose.rightEyeOpen, eye.x, eye.y)
-                    canvas.drawPicture(eye.white)
-                    val clip = canvas.save()
-                    canvas.clipPath(eye.aperture)
-                    canvas.translate(pose.gaze.x * 10f, pose.gaze.y * 10f)
-                    canvas.drawPicture(eye.iris)
-                    canvas.restoreToCount(clip)
-                    canvas.drawPicture(eye.lash)
-                    canvas.restoreToCount(opening)
+                    val open = if (index == 0) pose.eyeOpen else pose.rightEyeOpen
+                    val frame = eye.lids.frame(open)
+                    if (open > .005f) {
+                        val clip = canvas.save()
+                        canvas.clipPath(frame.aperture)
+                        canvas.drawPicture(eye.white)
+                        canvas.translate(pose.gaze.x * (if (index == 0) 3.8f else 4.5f), pose.gaze.y * 2.65f)
+                        canvas.drawPicture(eye.iris)
+                        canvas.restoreToCount(clip)
+                    }
+                    if (open == 1f) canvas.drawPicture(eye.lash) else eye.lids.draw(canvas, frame)
                 }
             }
             canvas.restoreToCount(mark)

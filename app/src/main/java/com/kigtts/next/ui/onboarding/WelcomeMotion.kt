@@ -135,7 +135,7 @@ internal class WelcomeMotion {
             rightStretch = rightStretch.step(rightGrip?.let { tugLength(it, rightRoot) } ?: 0f, dt, reduceMotion),
             zipper = zipper.step(zipperTarget, dt, reduceMotion),
             eyeOpen = if (reduceMotion) 1f else openness(age),
-            rightEyeOpen = if (reduceMotion) 1f else openness(age - .012f),
+            rightEyeOpen = if (reduceMotion) 1f else openness(age - .008f),
             squeeze = hand != null && (part == WelcomePart.LEFT_EAR || part == WelcomePart.RIGHT_EAR),
         )
     }
@@ -156,10 +156,14 @@ internal class WelcomeMotion {
 
     private fun openness(time: Float): Float {
         val phase = time % 16f
-        val start = blinkStarts.firstOrNull { phase >= it && phase <= it + .24f } ?: return 1f
+        val start = blinkStarts.firstOrNull { phase >= it && phase <= it + .265f } ?: return 1f
         val elapsed = phase - start
-        val closed = if (elapsed < .084f) elapsed / .084f else (1f - (elapsed - .084f) / .156f)
-        return 1f - closed * closed * (3f - 2f * closed) * .97f
+        val closed = when {
+            elapsed < .098f -> elapsed / .098f
+            elapsed < .129f -> 1f
+            else -> 1f - (elapsed - .129f) / .136f
+        }
+        return 1f - closed * closed * (3f - 2f * closed)
     }
 
     private companion object {

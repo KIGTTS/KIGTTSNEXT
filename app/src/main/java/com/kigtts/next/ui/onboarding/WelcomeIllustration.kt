@@ -1,10 +1,9 @@
 package com.kigtts.next.ui.onboarding
 
 import android.content.Context
-import android.graphics.Path
 import android.graphics.Picture
 import android.util.Log
-import androidx.core.graphics.PathParser
+
 import com.caverock.androidsvg.RenderOptions
 import com.caverock.androidsvg.SVG
 import java.util.concurrent.atomic.AtomicBoolean
@@ -15,15 +14,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-internal const val WELCOME_ART_WIDTH = 1576
-internal const val WELCOME_ART_HEIGHT = 1200
+internal const val WELCOME_ART_WIDTH = 1536
+internal const val WELCOME_ART_HEIGHT = 1024
 internal const val WELCOME_ART_ASPECT = WELCOME_ART_WIDTH.toFloat() / WELCOME_ART_HEIGHT
-internal const val WELCOME_ORIGIN_Y = 24f
+internal const val WELCOME_ORIGIN_Y = 0f
 
 internal enum class WelcomePart { BODY, HEAD, LEFT_HAIR, RIGHT_HAIR, ARM, LEFT_EAR, RIGHT_EAR, ZIPPER }
 internal data class WelcomeLayer(val part: WelcomePart, val picture: Picture, val mesh: WelcomeMesh? = null)
 internal data class WelcomeEye(val white: Picture, val iris: Picture, val lash: Picture, val squeezed: Picture,
-    val aperture: Path, val x: Float, val y: Float)
+    val lids: WelcomeLids)
 internal data class WelcomeDrawing(val still: Picture, val layers: List<WelcomeLayer> = emptyList(),
     val eyes: List<WelcomeEye> = emptyList())
 
@@ -57,7 +56,7 @@ private val layerPlan = listOf(
     WelcomePart.LEFT_EAR to "bunny-ear-left",
     WelcomePart.HEAD to "hood",
     WelcomePart.RIGHT_EAR to "bunny-ear-right",
-    WelcomePart.HEAD to "hood-clasp left-nape nape face left-cheek-cast right-cheek-cast lid-folds hood-facing ear-strand right-human-ear locks-behind-sleeve",
+    WelcomePart.HEAD to "hood-clasp left-nape nape face left-cheek-cast right-cheek-cast hood-facing ear-strand right-human-ear locks-behind-sleeve",
     WelcomePart.BODY to "coat",
     WelcomePart.ARM to "pointing-arm",
     WelcomePart.BODY to "collar-stand",
@@ -69,7 +68,7 @@ private val layerPlan = listOf(
 )
 
 internal fun recordWelcomeLayers(source: String, svg: SVG, still: Picture): WelcomeDrawing {
-    val groups = (layerPlan.flatMap { it.second.split(' ') } + "eyes").distinct()
+    val groups = (layerPlan.flatMap { it.second.split(' ') } + listOf("eyes", "lid-folds")).distinct()
     fun layer(selected: String, extra: String = ""): Picture {
         val visible = selected.split(' ').toSet()
         val hide = groups.filterNot(visible::contains).joinToString("") { "#$it{display:none}" }
@@ -84,23 +83,20 @@ internal fun recordWelcomeLayers(source: String, svg: SVG, still: Picture): Welc
         }
         WelcomeLayer(part, layer(selected, extra))
     })
-    fun eye(side: String, x: Float, y: Float): WelcomeEye {
+    fun eye(side: String): WelcomeEye {
         val other = if (side == "left") "right" else "left"
         val prefix = "#eye-$other{display:none}"
         val normal = "eye-$side-normal"
         val iris = "eye-$side-iris"
         val contents = "eye-$side-contents"
         val lash = "#eye-$side-lash{display:none}#eye-$side-glint{display:none}"
-        val pathTag = Regex("""<path\b[^>]*\bid="eye-$side-aperture"[^>]*>""").find(source)?.value.orEmpty()
-        val path = requireNotNull(Regex("""\bd="([^"]+)"""").find(pathTag)?.groupValues?.get(1))
-        val aperture = requireNotNull(PathParser.createPathFromPathData(path)).apply { offset(0f, WELCOME_ORIGIN_Y) }
         return WelcomeEye(
             layer("eyes", "$prefix#$iris{display:none}$lash"),
             layer("eyes", "$prefix#eye-$side-white{display:none}#eye-$side-shadow{display:none}$lash"),
-            layer("eyes", "$prefix#$contents{display:none}"),
+            layer("eyes lid-folds", "$prefix#$contents{display:none}#eye-$other-crease{display:none}"),
             layer("eyes", "$prefix#$normal{display:none}#eye-$side-squeeze{display:inline}"),
-            aperture, x, y + WELCOME_ORIGIN_Y,
+            WelcomeLids.fromSvg(source, side),
         )
     }
-    return WelcomeDrawing(still, layers, listOf(eye("left", 897f, 412f), eye("right", 1078f, 380f)))
+    return WelcomeDrawing(still, layers, listOf(eye("left"), eye("right")))
 }

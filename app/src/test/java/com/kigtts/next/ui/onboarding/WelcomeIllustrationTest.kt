@@ -22,6 +22,16 @@ class WelcomeIllustrationTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val source = context.assets.open("onboarding/welcome.svg").bufferedReader().use { it.readText() }
         assertFalse(source.contains("<script"))
+        assertTrue(source.contains("""viewBox="0 0 1536 1024""""))
+        for (side in listOf("left", "right")) {
+            val lids = WelcomeLids.fromSvg(source, side)
+            val closed = android.graphics.RectF()
+            val opened = android.graphics.RectF()
+            lids.frame(0f).aperture.computeBounds(closed, true)
+            lids.frame(1f).aperture.computeBounds(opened, true)
+            assertTrue("$side aperture should narrow", closed.height() < opened.height())
+            assertTrue("$side aperture should descend", closed.centerY() > opened.centerY())
+        }
         val svg = SVG.getFromString(source)
         val still = svg.renderToPicture(WELCOME_ART_WIDTH, WELCOME_ART_HEIGHT)
         val artwork = recordWelcomeLayers(source, svg, still)

@@ -61,7 +61,7 @@ class FirstRunUiTest {
         assertTrue(copy.left < art.left)
         assertEquals(copy.right, art.right, 1f)
         assertTrue(art.bottom <= next.top)
-        assertEquals(1576f / 1200f, art.width / art.height, .01f)
+        assertEquals(1536f / 1024f, art.width / art.height, .01f)
         compose.onNodeWithTag("speech-editor").assertDoesNotExist()
         swipeForward()
         awaitStep(guide, FirstRunStep.WELCOME)
