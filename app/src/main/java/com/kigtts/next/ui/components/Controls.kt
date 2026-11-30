@@ -16,6 +16,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
@@ -100,7 +101,7 @@ fun PillButton(
         shapes = shapes, interactionSource = press.native, colors = colors.animateEnabled(enabled), enabled = enabled,
         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) {
         AnimatedButtonContent(icon to label) { (image, text) ->
-            Row {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 PluginIconBadge(badge, contained = true) { ThemeIcon(image, null, Modifier.size(16.dp)) }
                 Spacer(Modifier.width(6.dp))
                 ThemeText(text, maxLines = 1, style = MaterialTheme.typography.labelMedium)

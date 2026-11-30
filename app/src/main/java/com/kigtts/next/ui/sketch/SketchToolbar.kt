@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 private enum class SketchMenu { PEN, ERASER }
 
 @Composable
-fun SketchToolbar(state: SketchState, save: () -> Unit, clear: () -> Unit, modifier: Modifier = Modifier,
+fun SketchToolbar(state: SketchState, save: (() -> Unit)?, clear: () -> Unit, modifier: Modifier = Modifier,
     vertical: Boolean = false, enabled: Boolean = true) {
     val copy = rememberUiCopy()
     var menu by remember { mutableStateOf<SketchMenu?>(null) }
@@ -78,7 +78,9 @@ fun SketchToolbar(state: SketchState, save: () -> Unit, clear: () -> Unit, modif
             Box(Modifier.size(26.dp).background(Color(state.color), CircleShape)
                 .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape))
         }
-        MotionIconButton(onClick = feedbackClick(save), enabled = enabled) { Icon(Icons.Default.Save, copy("sketch.save_board")) }
+        if (save != null) MotionIconButton(onClick = feedbackClick(save), enabled = enabled) {
+            Icon(Icons.Default.Save, copy("sketch.save_board"))
+        }
         MotionIconButton(onClick = feedbackClick(clear), enabled = enabled) { Icon(Icons.Default.DeleteOutline, copy("sketch.clear_board")) }
     }
     if (vertical) VerticalFloatingToolbar(expanded = true, modifier = modifier) { tools() }

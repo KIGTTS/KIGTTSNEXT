@@ -39,15 +39,19 @@ internal fun cameraPermission(active: Boolean): Pair<Boolean, () -> Unit> {
 }
 
 @Composable
-internal fun CameraPermissionPanel(request: () -> Unit, active: Boolean) {
+internal fun CameraPermissionPanel(request: () -> Unit, active: Boolean, unlock: (() -> Unit)? = null) {
     val copy = rememberCameraCopy()
     val context = LocalContext.current
     Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Text(copy.text("camera.permission_detail"))
         Spacer(Modifier.height(16.dp))
+        if (unlock != null) MotionOutlinedButton(feedbackClick(unlock), enabled = active) {
+            Text(copy.text("quick_actions.lock_unlock"))
+        } else {
         MotionOutlinedButton(feedbackClick(request), enabled = active) { Text(copy.text("camera.allow_camera")) }
         MotionOutlinedButton(feedbackClick {
             context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
         }, enabled = active) { Text(copy.text("camera.app_settings")) }
+        }
     }
 }

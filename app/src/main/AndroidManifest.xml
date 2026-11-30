@@ -64,9 +64,9 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_quick_entry_info" />
         </receiver>
-        <activity android:name=".quickactions.LockScreenActivity" android:exported="false"
-            android:showWhenLocked="true" android:excludeFromRecents="true"
-            android:taskAffinity="${applicationId}.lockscreen" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".quickactions.KeyguardMainActivity" android:exported="false"
+            android:showWhenLocked="true" android:excludeFromRecents="true" android:launchMode="singleTop"
+            android:taskAffinity="${applicationId}.keyguard" android:windowSoftInputMode="adjustResize" />
         <receiver android:name=".quickactions.LockScreenShortcutBootReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

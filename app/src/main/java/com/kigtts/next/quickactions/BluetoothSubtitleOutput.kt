@@ -9,8 +9,9 @@ import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.Handler
 import android.os.Looper
+import com.kigtts.next.state.AppState
 
-/** Publish the last committed subtitle through Bluetooth media metadata, without playing audio. */
+/** Stream the displayed subtitle through Bluetooth media metadata without playing audio. */
 internal class BluetoothSubtitleOutput(private val context: Context) {
     private val audio = context.getSystemService(AudioManager::class.java)
     private val main = Handler(Looper.getMainLooper())
@@ -18,7 +19,11 @@ internal class BluetoothSubtitleOutput(private val context: Context) {
     private var subtitle = ""
     private var published = ""
     private var observing = false
-    private val send = Runnable { publish() }
+    private var sendScheduled = false
+    private val send = Runnable {
+        sendScheduled = false
+        publish()
+    }
     private val devices = object : AudioDeviceCallback() {
         override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) = publish()
         override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) = publish()
@@ -31,7 +36,7 @@ internal class BluetoothSubtitleOutput(private val context: Context) {
             audio.registerAudioDeviceCallback(devices, main)
             publish()
         } else {
-            main.removeCallbacks(send)
+            cancelPending()
             audio.unregisterAudioDeviceCallback(devices)
             release()
         }
@@ -42,8 +47,17 @@ internal class BluetoothSubtitleOutput(private val context: Context) {
         if (normalized == subtitle) return
         subtitle = normalized
         if (!observing) return
+        if (subtitle.isEmpty()) {
+            cancelPending()
+            release()
+        } else if (!sendScheduled) {
+            sendScheduled = main.postDelayed(send, 120)
+        }
+    }
+
+    private fun cancelPending() {
         main.removeCallbacks(send)
-        if (subtitle.isEmpty()) release() else main.postDelayed(send, 120)
+        sendScheduled = false
     }
 
     private fun publish() {
@@ -79,6 +93,8 @@ internal class BluetoothSubtitleOutput(private val context: Context) {
 private val bluetoothMediaOutputs = setOf(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLE_HEADSET,
     AudioDeviceInfo.TYPE_BLE_SPEAKER, AudioDeviceInfo.TYPE_HEARING_AID)
 private val titleWhitespace = Regex("[\\p{Z}\\s\\p{Cc}]+")
+
+internal fun AppState.bluetoothSubtitleText(): String = if (mediaId == null) editorText else ""
 
 internal fun bluetoothSubtitleTitle(text: String): String {
     val clean = titleWhitespace.replace(text.take(4096), " ").trim()

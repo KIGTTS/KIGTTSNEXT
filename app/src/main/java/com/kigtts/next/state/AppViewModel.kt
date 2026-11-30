@@ -148,7 +148,6 @@ class AppViewModel @JvmOverloads constructor(application: Application, engineFix
     internal val quickActionPreferences = QuickActionPreferences(application)
     internal val subtitleGestures = SubtitleGestureStore(application)
     private val bluetoothSubtitles = lazy { BluetoothSubtitleOutput(application) }
-    private var lastBluetoothSubtitle = ""
     init {
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
@@ -156,24 +155,17 @@ class AppViewModel @JvmOverloads constructor(application: Application, engineFix
             }
         }
         viewModelScope.launch {
-            state.map { current ->
-                when {
-                    current.mediaId != null || current.audioId != null -> ""
-                    current.editing -> null
-                    else -> current.editorText
-                }
-            }.distinctUntilChanged().filterNotNull().collect(::publishBluetoothSubtitle)
+            state.map(AppState::bluetoothSubtitleText).distinctUntilChanged().collect(::publishBluetoothSubtitle)
         }
     }
 
     internal fun setBluetoothSubtitles(enabled: Boolean) {
         quickActionPreferences.bluetoothSubtitles = enabled
-        if (enabled) publishBluetoothSubtitle(lastBluetoothSubtitle)
+        if (enabled) publishBluetoothSubtitle(state.value.bluetoothSubtitleText())
         else if (bluetoothSubtitles.isInitialized()) bluetoothSubtitles.value.setEnabled(false)
     }
 
     private fun publishBluetoothSubtitle(text: String) {
-        lastBluetoothSubtitle = text
         if (quickActionPreferences.bluetoothSubtitles) {
             bluetoothSubtitles.value.update(text)
             bluetoothSubtitles.value.setEnabled(true)
@@ -558,8 +550,6 @@ class AppViewModel @JvmOverloads constructor(application: Application, engineFix
         update { it.copy(editing = editing) }
     }
     fun submitSubtitle() {
-        val current = state.value
-        if (current.mediaId == null && current.audioId == null) publishBluetoothSubtitle(current.editorText)
         if(state.value.autoPlayback && state.value.mediaId == null) autoRead()
     }
     fun enterSubtitleFullscreen() { update { it.copy(forcedFullscreen = true, webFullscreenOwner = null) } }
@@ -628,8 +618,18 @@ class AppViewModel @JvmOverloads constructor(application: Application, engineFix
         update { it.copy(streaming = enabled, listening = false) }
     }
     fun theme(settings: ThemeSettings) {
+        val before = state.value
+        val subtitle = if (settings.font == before.theme.font) before.subtitleAppearance else {
+            val application = getApplication<Application>()
+            before.subtitleAppearance.onFontChanged(
+                com.kigtts.next.theme.fontWeightChoices(application, before.theme.font),
+                com.kigtts.next.theme.fontWeightChoices(application, settings.font),
+                before.theme.fontWeight,
+            )
+        }
+        if (subtitle != before.subtitleAppearance) subtitleAppearanceStore.save(subtitle)
         themeStore.save(settings)
-        update { it.copy(theme = settings) }
+        update { it.copy(theme = settings, subtitleAppearance = subtitle) }
     }
     internal fun answerSavedAppearance(request: SavedAppearanceRequest, accept: Boolean) {
         if (!savedAppearance.compareAndSet(request, null) || !accept) return

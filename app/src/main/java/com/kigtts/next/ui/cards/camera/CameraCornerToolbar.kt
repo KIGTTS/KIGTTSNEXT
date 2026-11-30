@@ -19,7 +19,8 @@ import com.kigtts.next.ui.navigation.excludeCameraPull
 @Composable
 internal fun CameraCornerToolbar(active: Boolean, busy: Boolean, configurationEnabled: Boolean,
     back: () -> Unit, settings: () -> Unit, applyInsets: Boolean = true,
-    vertical: Boolean = false, showSettings: Boolean = true, extraAction: @Composable () -> Unit = {}) {
+    vertical: Boolean = false, showSettings: Boolean = true, unlock: Boolean = false,
+    extraAction: @Composable () -> Unit = {}) {
     val copy = rememberCameraCopy()
     val shape = IconButtonDefaults.shapes(RoundedCornerShape(22.dp), RoundedCornerShape(10.dp))
     val colors = IconButtonDefaults.filledTonalIconButtonColors(
@@ -35,7 +36,7 @@ internal fun CameraCornerToolbar(active: Boolean, busy: Boolean, configurationEn
             extraAction()
             if (showSettings) CameraSettingsButton(settings,
                 Modifier.testTag("camera-settings").excludeCameraPull(),
-                shapes = shape, colors = colors, enabled = active && configurationEnabled)
+                shapes = shape, colors = colors, enabled = active && configurationEnabled, unlock = unlock)
         }
     }
 }

@@ -8,21 +8,27 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PictureInPictureAlt
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.kigtts.next.i18n.uiText
+import com.kigtts.next.ui.components.feedbackClick
 import com.kigtts.next.ui.settings.SettingItem
 import com.kigtts.next.ui.settings.SettingPosition
 import com.kigtts.next.ui.settings.SettingsGroup
@@ -67,16 +73,32 @@ internal fun OnboardingPermissions() {
             }
             SettingItem(uiText(option.title), uiText(option.detail), option.icon, position,
                 modifier = Modifier.testTag("onboarding-permission-${option.permission}"),
-                enabled = !granted && !requesting, onClick = {
-                    if (option.permission == Manifest.permission.SYSTEM_ALERT_WINDOW) {
-                        val settings = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
-                        runCatching { overlaySettings.launch(Intent(settings).setData(Uri.parse("package:${context.packageName}"))) }
-                            .recoverCatching { overlaySettings.launch(settings) }
+                trailing = {
+                    if (granted) {
+                        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer) {
+                            Row(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Icon(Icons.Default.Check, null, Modifier.size(14.dp))
+                                Text(uiText("onboarding.permission_granted"), style = MaterialTheme.typography.labelMedium)
+                            }
+                        }
                     } else {
-                        requesting = true
-                        launcher.launch(option.permission)
+                        Button(onClick = feedbackClick {
+                            if (option.permission == Manifest.permission.SYSTEM_ALERT_WINDOW) {
+                                val settings = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
+                                runCatching { overlaySettings.launch(Intent(settings).setData(Uri.fromParts("package", context.packageName, null))) }
+                                    .recoverCatching { overlaySettings.launch(settings) }
+                            } else {
+                                requesting = true
+                                launcher.launch(option.permission)
+                            }
+                        }, modifier = Modifier.testTag("onboarding-permission-action-${option.permission}"),
+                            shape = CircleShape, enabled = !requesting,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
+                            Text(uiText("onboarding.permission_request"), style = MaterialTheme.typography.labelMedium)
+                        }
                     }
-                }, trailing = { Text(uiText(if (granted) "onboarding.permission_granted" else "permission.allow")) })
+                })
         }
     }
 }

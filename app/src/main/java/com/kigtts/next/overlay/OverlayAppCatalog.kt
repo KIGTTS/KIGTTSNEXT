@@ -19,8 +19,10 @@ internal object OverlayAppCatalog {
     private val lock = Mutex()
     private var cached: List<OverlayShortcut> = emptyList()
     private var packageStamp: List<Pair<String, Long>> = emptyList()
-    private val images = LruCache<String, Bitmap>(96)
-    fun cachedIcon(entry: OverlayShortcut): Bitmap? = entry.iconPath?.let { synchronized(images) { images.get(it) } }
+    private data class CachedIcon(val updateTime: Long, val bitmap: Bitmap)
+    private val images = LruCache<ComponentName, CachedIcon>(96)
+    fun cachedIcon(entry: OverlayShortcut): Bitmap? = entry.component?.let(ComponentName::unflattenFromString)
+        ?.let { images.get(it)?.bitmap }
 
     suspend fun list(context: Context): List<OverlayShortcut> = withContext(Dispatchers.IO) { lock.withLock {
         val pm = context.packageManager
@@ -33,10 +35,7 @@ internal object OverlayAppCatalog {
         if (stamp != packageStamp || cached.isEmpty()) {
             cached = results.map { result ->
                 val component = ComponentName(result.activityInfo.packageName, result.activityInfo.name).flattenToString()
-                val identity = "$component:${versions[result.activityInfo.packageName]}"
-                val digest = MessageDigest.getInstance("SHA-256").digest(identity.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
-                val path = File(context.filesDir, "overlay-icon-cache/$digest.png").absolutePath
-                OverlayShortcut("app:$component", result.loadLabel(pm).toString(), "apps", component = component, category = "应用", iconPath = path)
+                OverlayShortcut("app:$component", result.loadLabel(pm).toString(), "apps", component = component, category = "应用")
             }.distinctBy { it.id }.sortedBy { it.title.lowercase() }
             packageStamp = stamp
         }
@@ -44,23 +43,36 @@ internal object OverlayAppCatalog {
     } }
 
     suspend fun icon(context: Context, entry: OverlayShortcut): Bitmap? = withContext(Dispatchers.IO) {
-        val path = entry.iconPath ?: return@withContext null
-        synchronized(images) { images.get(path) }?.let { return@withContext it }
-        val target = File(path)
-        val bitmap = runCatching {
-            BitmapFactory.decodeFile(path) ?: run {
-                val component = ComponentName.unflattenFromString(entry.component ?: return@runCatching null) ?: return@runCatching null
-                val drawable = context.packageManager.getActivityIcon(component)
-                val rendered = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888)
-                drawable.setBounds(0, 0, 96, 96); drawable.draw(Canvas(rendered))
-                target.parentFile?.mkdirs()
-                val temporary = File(target.parentFile, "${target.name}.part-${Thread.currentThread().id}")
-                try { temporary.outputStream().use { rendered.compress(Bitmap.CompressFormat.PNG, 100, it) }; temporary.renameTo(target) }
-                finally { temporary.delete() }
-                rendered
+        val component = entry.component?.let(ComponentName::unflattenFromString) ?: return@withContext null
+        val pm = context.packageManager
+        val updateTime = runCatching { pm.getPackageInfo(component.packageName, 0).lastUpdateTime }.getOrNull()
+            ?: return@withContext null
+        images.get(component)?.takeIf { it.updateTime == updateTime }?.let { return@withContext it.bitmap }
+        val identity = "${component.flattenToString()}:$updateTime"
+        val digest = MessageDigest.getInstance("SHA-256").digest(identity.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
+        val target = File(context.filesDir, "overlay-icon-cache/$digest.png")
+        val bitmap = BitmapFactory.decodeFile(target.path) ?: runCatching {
+            val drawable = pm.getActivityIcon(component)
+            Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888).also { rendered ->
+                drawable.setBounds(0, 0, 96, 96)
+                drawable.draw(Canvas(rendered))
+                runCatching { saveIcon(target, rendered) }
             }
-        }.getOrNull()
-        if (bitmap != null) synchronized(images) { images.put(path, bitmap) }
+        }.getOrNull() ?: return@withContext null
+        images.put(component, CachedIcon(updateTime, bitmap))
         bitmap
+    }
+
+    private fun saveIcon(target: File, bitmap: Bitmap) {
+        target.parentFile?.mkdirs()
+        val temporary = File(target.parentFile, "${target.name}.part-${Thread.currentThread().id}")
+        try {
+            if (temporary.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }) {
+                temporary.renameTo(target)
+            }
+        } finally {
+            temporary.delete()
+        }
     }
 }

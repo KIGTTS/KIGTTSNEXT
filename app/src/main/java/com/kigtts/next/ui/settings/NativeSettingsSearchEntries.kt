@@ -4,7 +4,8 @@ import com.kigtts.next.state.*
 
 /** Native option paths. Plugin entrances are merged from their live contributions. */
 internal val nativeSettingsSearchEntries = listOf(
-    SettingsSearchResult("锁屏实况入口", "设置 / 外观与交互 / 快捷操作 / 锁屏实况入口", Destination.SettingsDetail(SettingsCategory.QUICK_ACTIONS)),
+    SettingsSearchResult("实况通知快捷方式", "设置 / 外观与交互 / 快捷操作 / 实况通知快捷方式",
+        Destination.SettingsDetail(SettingsCategory.QUICK_ACTIONS), alias = "锁屏实况入口"),
     SettingsSearchResult("蓝牙设备字幕", "设置 / 外观与交互 / 快捷操作 / 蓝牙设备字幕", Destination.SettingsDetail(SettingsCategory.QUICK_ACTIONS)),
     SettingsSearchResult("手势触发", "设置 / 外观与交互 / 快捷操作 / 手势触发", Destination.SettingsDetail(SettingsCategory.QUICK_ACTIONS)),
     SettingsSearchResult("界面语言", "设置 / 外观 / 界面语言", Destination.SettingsDetail(SettingsCategory.LANGUAGE), alias = "语言与文案"),
@@ -66,7 +67,7 @@ internal val nativeSettingsSearchEntries = listOf(
 )
 
 internal val localizedSearchTitles = mapOf(
-    "锁屏实况入口" to "quick_actions.lock_screen",
+    "实况通知快捷方式" to "quick_actions.lock_screen",
     "蓝牙设备字幕" to "quick_actions.bluetooth",
     "手势触发" to "quick_actions.gestures",
     "背景与字体" to "appearance.background_fonts",

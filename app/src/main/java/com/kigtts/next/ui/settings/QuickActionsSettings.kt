@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -19,13 +20,18 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kigtts.next.R
 import com.kigtts.next.i18n.uiText
 import com.kigtts.next.quickactions.LockScreenShortcut
 import com.kigtts.next.quickactions.SubtitleGesture
 import com.kigtts.next.state.AppViewModel
+import com.kigtts.next.state.Destination
+import com.kigtts.next.state.SettingsCategory
 import com.kigtts.next.ui.components.feedbackChange
 import com.kigtts.next.ui.home.QuickTextSelectorDialog
 import com.kigtts.next.ui.navigation.LocalPageActive
@@ -40,33 +46,31 @@ internal fun QuickActionsSettings(model: AppViewModel) {
     val available = LocalPageActive.current
     var lock by remember { mutableStateOf(prefs.lockScreenShortcut) }
     var bluetooth by remember { mutableStateOf(prefs.bluetoothSubtitles) }
-    var visible by remember { mutableStateOf(LockScreenShortcut.canPost(notifications)) }
+    val notificationLogo = ImageVector.vectorResource(R.drawable.overlay_logo)
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         LockScreenShortcut.sync(context)
-        visible = LockScreenShortcut.canPost(notifications)
     }
     LifecycleResumeEffect(context) {
         lock = prefs.lockScreenShortcut
         bluetooth = prefs.bluetoothSubtitles
         LockScreenShortcut.sync(context)
-        visible = LockScreenShortcut.canPost(notifications)
         onPauseOrDispose { }
     }
 
     SettingsLayout {
         SettingsGroup(uiText("quick_actions.shortcuts")) {
-            ToggleSetting(uiText("quick_actions.lock_screen"), uiText("quick_actions.lock_body"), Icons.Default.ScreenLockPortrait,
+            ToggleSetting(uiText("quick_actions.lock_screen"), uiText("quick_actions.lock_body"), notificationLogo,
                 lock, { enabled ->
                     lock = enabled
                     prefs.lockScreenShortcut = enabled
                     LockScreenShortcut.sync(context)
-                    visible = LockScreenShortcut.canPost(notifications)
                     if (enabled && Build.VERSION.SDK_INT >= 33 && !notifications.areNotificationsEnabled())
                         permission.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }, position = SettingPosition.FIRST, enabled = available)
-            if (lock && !visible) SettingItem(uiText("quick_actions.lock_notification_settings"), uiText("quick_actions.lock_notification_blocked"),
-                Icons.Default.Notifications, SettingPosition.MIDDLE, enabled = available,
-                onClick = { context.startActivity(LockScreenShortcut.notificationSettings(context)) })
+            if (lock) SettingItem(uiText("quick_actions.lock_notification_help_link"), "", Icons.Default.HelpOutline,
+                SettingPosition.MIDDLE, enabled = available,
+                onClick = { model.navigate(Destination.SettingsDetail(SettingsCategory.LOCK_NOTIFICATION_HELP)) },
+                trailing = { Icon(Icons.Default.ChevronRight, null) })
             ToggleSetting(uiText("quick_actions.bluetooth"), uiText("quick_actions.bluetooth_body"), Icons.Default.BluetoothAudio,
                 bluetooth, { bluetooth = it; model.setBluetoothSubtitles(it) }, position = SettingPosition.LAST, enabled = available)
         }

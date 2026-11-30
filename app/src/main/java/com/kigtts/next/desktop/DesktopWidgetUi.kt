@@ -39,7 +39,22 @@ internal fun desktopContainerShape(level: CornerLevel): Int = when (level) {
     CornerLevel.LARGE -> R.drawable.widget_surface_large
 }
 
-internal fun desktopContainerRadius(level: CornerLevel) = (level.radius + 8f).coerceAtMost(28f)
+internal fun desktopContainerRadius(level: CornerLevel) = level.radius
+
+@DrawableRes
+internal fun quickEntryShape(level: CornerLevel, index: Int, last: Int, vertical: Boolean): Int {
+    if (level == CornerLevel.SMALL || index in 1 until last) return R.drawable.widget_join_middle
+    val first = index == 0
+    return when (level) {
+        CornerLevel.SMALL -> R.drawable.widget_join_middle
+        CornerLevel.MEDIUM -> if (vertical) {
+            if (first) R.drawable.widget_quick_top_medium else R.drawable.widget_quick_bottom_medium
+        } else if (first) R.drawable.widget_quick_left_medium else R.drawable.widget_quick_right_medium
+        CornerLevel.LARGE -> if (vertical) {
+            if (first) R.drawable.widget_quick_top_large else R.drawable.widget_quick_bottom_large
+        } else if (first) R.drawable.widget_quick_left_large else R.drawable.widget_quick_right_large
+    }
+}
 
 @DrawableRes
 internal fun desktopJoinedShape(index: Int, count: Int, vertical: Boolean = false): Int = when {

@@ -13,7 +13,6 @@ data class OverlayShortcut(
     val owner: String? = null, val publisher: String? = null, val action: String? = null,
     val smallWindow: Boolean = false,
     val category: String = "KIGTTS", val enabled: Boolean = true, val badge: OverlayBadge? = null,
-    val iconPath: String? = null,
 )
 
 @Serializable data class OverlayBadge(val kind: String = "dot", val tone: String = "primary", val count: Int = 0)
@@ -52,7 +51,7 @@ internal fun portableOverlaySettings(text: String): String {
     val codec = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     val settings = codec.decodeFromString<OverlaySettings>(text)
     require(settings.position.isFinite() && settings.position in 0f..1f && settings.shortcuts.size <= 100)
-    return codec.encodeToString(settings.copy(shortcuts = settings.shortcuts.map { it.copy(iconPath = null) }))
+    return codec.encodeToString(settings)
 }
 
 /** One process-wide observable store. No activity or worker is retained by the overlay. */

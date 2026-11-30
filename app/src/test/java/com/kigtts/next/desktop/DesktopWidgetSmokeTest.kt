@@ -11,6 +11,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
+import android.util.Xml
+import org.xmlpull.v1.XmlPullParser
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -64,6 +66,7 @@ class DesktopWidgetSmokeTest {
                 val content = QuickEntryWidget.compose(context, size = size)
                 val view = content.apply(context, FrameLayout(context))
                 assertNull(view.findContent("KIGTTS"))
+                assertNull(view.findViewById<View>(android.R.id.background))
                 for (entry in DesktopEntry.quick) {
                     val target = requireNotNull(view.findContent(context.uiCopy(entry.label))) {
                         "Missing label for ${entry.id} at $size"
@@ -82,13 +85,14 @@ class DesktopWidgetSmokeTest {
             val saved = repo.create().copy(nickname = "Preview card", bio = "Widget smoke test", tiles =
                 listOf(ProfileTile(kind = ProfileTileKind.QR, text = "https://example.org/")))
             repo.save(saved)
-            val card = ProfileCardWidget.compose(context, size = DpSize(280.dp, 180.dp))
-                .apply(context, FrameLayout(context))
-            assertNotNull(card.findContent(saved.nickname))
-            assertNotNull(card.findContent(saved.bio))
-            assertNotNull(card.findContent(context.uiCopy(DesktopEntry.PROFILE_QR.label)))
-            assertNotNull(card.findContent(context.uiCopy(DesktopEntry.PROFILE_SHARE.label)))
-            assertNotNull(card.findViewById<View>(android.R.id.background))
+            for (size in listOf(DpSize(280.dp, 112.dp), DpSize(190.dp, 210.dp))) {
+                val card = ProfileCardWidget.compose(context, size = size).apply(context, FrameLayout(context))
+                assertNotNull(card.findContent(saved.nickname))
+                assertNotNull(card.findContent(saved.bio))
+                assertNotNull(card.findContent(context.uiCopy(DesktopEntry.PROFILE_QR.label)))
+                assertNotNull(card.findContent(context.uiCopy(DesktopEntry.PROFILE_SHARE.label)))
+                assertNotNull(card.findViewById<View>(android.R.id.background))
+            }
         }
     }
 
@@ -115,6 +119,22 @@ class DesktopWidgetSmokeTest {
         assertTrue(wide.canClip())
         assertEquals(wide.radius, tall.radius, 0f)
         assertTrue(wide.radius > 0)
+    }
+
+    @Test fun widgetPickerUsesTheRequestedSizesAndIncludesBothPreviews() {
+        fun checkProvider(id: Int, columns: Int, rows: Int, preview: Int) {
+            context.resources.getXml(id).use { parser ->
+                while (parser.next() != XmlPullParser.START_TAG) Unit
+                val attrs = Xml.asAttributeSet(parser)
+                val android = "http://schemas.android.com/apk/res/android"
+                assertEquals(columns, attrs.getAttributeIntValue(android, "targetCellWidth", 0))
+                assertEquals(rows, attrs.getAttributeIntValue(android, "targetCellHeight", 0))
+                assertEquals(preview, attrs.getAttributeResourceValue(android, "previewImage", 0))
+            }
+            assertNotNull(ContextCompat.getDrawable(context, preview))
+        }
+        checkProvider(R.xml.widget_quick_entry_info, 3, 1, R.drawable.widget_quick_entry_preview)
+        checkProvider(R.xml.widget_quick_card_info, 4, 2, R.drawable.widget_quick_card_preview)
     }
 
     @Test fun connectedButtonDrawsTheSameCornerAtDifferentSizes() {

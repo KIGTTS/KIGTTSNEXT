@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.kigtts.next.state.*
+import com.kigtts.next.theme.rememberFontWeights
 import com.kigtts.next.ui.components.*
 import com.kigtts.plugin.api.*
 import com.kigtts.next.media.*
@@ -24,8 +25,10 @@ fun EditorToolbar(state: AppState, model: AppViewModel, onFontAdjustment: (Boole
     val copy = rememberUiCopy()
     var menu by remember { mutableStateOf(false) }
     var alignmentDialog by remember { mutableStateOf(false) }
+    var weightDialog by remember(state.theme.font) { mutableStateOf(false) }
     var fontBar by remember { mutableStateOf(false) }
     var listeningSettings by remember { mutableStateOf(false) }
+    val weights = rememberFontWeights(state.theme.font)
     val reportFontAdjustment by rememberUpdatedState(onFontAdjustment)
     DisposableEffect(fontBar) { onDispose { if (fontBar) reportFontAdjustment(false) } }
     val context = model.context()
@@ -70,11 +73,23 @@ fun EditorToolbar(state: AppState, model: AppViewModel, onFontAdjustment: (Boole
                     onClick = feedbackClick { model.mediaScale(mode); menu = false }, modifier = Modifier.testTag("media-scale-" + mode.name.lowercase()))
             }
             val appearance = state.subtitleAppearance
-            DropdownMenuItem(text = { Text(if (appearance.bold) copy("subtitle.bold_off") else copy("subtitle.bold_on")) },
+            DropdownMenuItem(text = { Text(when {
+                weights != null -> copy("subtitle.adjust_weight")
+                appearance.bold -> copy("subtitle.bold_off")
+                else -> copy("subtitle.bold_on")
+            }) },
                 leadingIcon = { Icon(Icons.Default.FormatBold, null) },
-                trailingIcon = { if (appearance.bold) Icon(Icons.Default.Check, null) },
-                onClick = feedbackClick { model.setSubtitleAppearance(appearance.copy(bold = !appearance.bold)); menu = false },
-                modifier = Modifier.testTag("subtitle-bold"))
+                trailingIcon = {
+                    if (weights != null) Text(appearance.adjustableWeight(weights, state.theme.fontWeight).toString(),
+                        style = MaterialTheme.typography.labelMedium)
+                    else if (appearance.bold) Icon(Icons.Default.Check, null)
+                },
+                onClick = feedbackClick {
+                    menu = false
+                    if (weights != null) weightDialog = true
+                    else model.setSubtitleAppearance(appearance.copy(bold = !appearance.bold, customWeight = null))
+                },
+                modifier = Modifier.testTag(if (weights != null) "subtitle-font-weight" else "subtitle-bold"))
             DropdownMenuItem(text = { Text(uiText("subtitle.align")) },
                 leadingIcon = { Icon(MaterialSymbols.vector("segment") ?: Icons.Default.FormatAlignCenter, null) },
                 trailingIcon = { Text(copy("subtitle.alignment." + appearance.alignment.name.lowercase(java.util.Locale.ROOT)), style = MaterialTheme.typography.labelMedium) },
@@ -91,6 +106,9 @@ fun EditorToolbar(state: AppState, model: AppViewModel, onFontAdjustment: (Boole
         }
         if (alignmentDialog) SubtitleAlignmentDialog(state.subtitleAppearance.alignment,
             { model.setSubtitleAppearance(model.state.value.subtitleAppearance.copy(alignment = it)) }, { alignmentDialog = false })
+        if (weightDialog && weights != null) SubtitleWeightDialog(state.theme, state.subtitleAppearance, weights, {
+            model.setSubtitleAppearance(model.state.value.subtitleAppearance.copy(bold = false, customWeight = it))
+        }, { weightDialog = false })
         if (listeningSettings) ListeningQuickSettings(model, state.captionTextSize) { listeningSettings = false }
     }
 }

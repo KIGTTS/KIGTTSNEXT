@@ -64,8 +64,11 @@ internal class FirstRunStore(context: Context, existingInstall: Boolean = false,
     fun seen(tip: HomeTip): Boolean = preferences.getBoolean("tip_${tip.name}", false)
     fun markSeen(tip: HomeTip) { preferences.edit().putBoolean("tip_${tip.name}", true).apply() }
 
-    private companion object {
-        val newInstallPages = FirstRunStep.entries.filter { it != FirstRunStep.COMPLETE }
-        val upgradePages = listOf(FirstRunStep.WELCOME, FirstRunStep.APPEARANCE, FirstRunStep.FEATURES)
+    companion object {
+        fun isComplete(context: Context): Boolean = context.getSharedPreferences("first-run", Context.MODE_PRIVATE)
+            .getString("step", null) == FirstRunStep.COMPLETE.name
+
+        private val newInstallPages = FirstRunStep.entries.filter { it != FirstRunStep.COMPLETE }
+        private val upgradePages = listOf(FirstRunStep.WELCOME, FirstRunStep.APPEARANCE, FirstRunStep.FEATURES)
     }
 }

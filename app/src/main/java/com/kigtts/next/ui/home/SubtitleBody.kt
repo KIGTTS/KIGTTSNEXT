@@ -14,12 +14,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.kigtts.next.state.*
+import com.kigtts.next.theme.rememberSubtitleTypeface
 import com.kigtts.next.ui.media.MediaTransition
 import com.kigtts.next.ui.media.PluginSubtitleRenderer
 import com.kigtts.plugin.api.PluginGesture
@@ -64,8 +64,9 @@ private fun SubtitleText(state: AppState, model: AppViewModel, modifier: Modifie
     val rotation = animateFloatAsState(if (flipped) 180f else 0f, tween(if (state.subtitleAppearance.reducedMotion) 0 else 320,
         easing = FastOutSlowInEasing), label = "subtitle-flip")
     val hintOpacity = animateFloatAsState(if (state.editing) .28f else 1f, tween(180), label = "subtitle-hint-focus")
-    val style = com.kigtts.next.theme.LocalAppearanceFont.current.apply(TextStyle(color = MaterialTheme.colorScheme.onSurface, fontSize = preferredSubtitleFontSize(state.subtitleSizePercent),
-        lineHeight = 1.25.em, fontWeight = if (state.subtitleAppearance.bold) FontWeight.Bold else FontWeight.Normal,
+    val font = rememberSubtitleTypeface(state.theme, state.subtitleAppearance)
+    val style = font.apply(TextStyle(color = MaterialTheme.colorScheme.onSurface, fontSize = preferredSubtitleFontSize(state.subtitleSizePercent),
+        lineHeight = 1.25.em,
         textAlign = state.subtitleAppearance.alignment.textAlignment))
     val density = LocalDensity.current
     val text = state.editorText
@@ -89,7 +90,7 @@ private fun SubtitleText(state: AppState, model: AppViewModel, modifier: Modifie
         val width = with(density) { maxWidth.roundToPx() }
         val height = with(density) { maxHeight.roundToPx() }
         if (state.editing) {
-            SubtitleInput(state, model, style, width, height, focus, hintOpacity)
+            SubtitleInput(state, model, style, width, height, focus, hintOpacity, font.emphasis)
         } else if (renderer != null) {
             val selection = renderer!!
             Box(Modifier.fillMaxSize()) {
@@ -103,7 +104,7 @@ private fun SubtitleText(state: AppState, model: AppViewModel, modifier: Modifie
                 if (!strokes)
                     Spacer(Modifier.matchParentSize().testTag("subtitle-renderer-input").subtitleInputGestures(model))
             }
-        } else SubtitleDisplay(state, model, text, style, width, height, hintOpacity)
+        } else SubtitleDisplay(state, model, text, style, width, height, hintOpacity, font.emphasis)
         if (strokes)
             SubtitleStrokeOverlay(model, Modifier.matchParentSize())
     }

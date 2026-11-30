@@ -126,8 +126,7 @@ private fun ProfileWidgetContent(data: ProfileWidgetData) {
                 val picture = if (nativeClip) cover else remember(cover, size, density, radius) {
                     profileCoverForLegacyLauncher(cover, size, density, radius)
                 }
-                Image(ImageProvider(picture), null, GlanceModifier.fillMaxSize(),
-                    if (nativeClip) ContentScale.Crop else ContentScale.FillBounds)
+                Image(ImageProvider(picture), null, GlanceModifier.fillMaxSize(), ContentScale.Crop)
             }
             Box(GlanceModifier.fillMaxSize(), contentAlignment = Alignment.BottomStart) {
                 ProfileWidgetIdentity(data, card, ink)
@@ -139,15 +138,20 @@ private fun ProfileWidgetContent(data: ProfileWidgetData) {
 
 @Composable
 private fun ProfileWidgetIdentity(data: ProfileWidgetData, card: IdentityCard, ink: Color) {
-    Row(GlanceModifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.Vertical.CenterVertically) {
-        if (data.avatar != null) Image(ImageProvider(data.avatar), null, GlanceModifier.size(42.dp))
-        else DesktopGlyph(DesktopEntry.PROFILE.icon, ink, 42)
-        Spacer(GlanceModifier.width(12.dp))
+    val compact = LocalSize.current.height < 140.dp
+    val spacing = if (compact) 8.dp else 12.dp
+    val avatarSize = if (compact) 34 else 42
+    Row(GlanceModifier.fillMaxWidth().padding(spacing), verticalAlignment = Alignment.Vertical.CenterVertically) {
+        if (data.avatar != null) Image(ImageProvider(data.avatar), null, GlanceModifier.size(avatarSize.dp))
+        else DesktopGlyph(DesktopEntry.PROFILE.icon, ink, avatarSize)
+        Spacer(GlanceModifier.width(spacing))
         Column(GlanceModifier.defaultWeight()) {
             Text(card.nickname.ifBlank { data.defaultName },
-                style = TextStyle(color = ColorProvider(ink), fontSize = 19.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+                style = TextStyle(color = ColorProvider(ink), fontSize = if (compact) 16.sp else 19.sp,
+                    fontWeight = FontWeight.Bold), maxLines = 1)
             if (card.bio.isNotBlank()) Text(card.bio,
-                style = TextStyle(color = ColorProvider(ink.copy(alpha = .86f)), fontSize = 12.sp), maxLines = 2)
+                style = TextStyle(color = ColorProvider(ink.copy(alpha = .86f)), fontSize = 12.sp),
+                maxLines = if (compact) 1 else 2)
         }
     }
 }

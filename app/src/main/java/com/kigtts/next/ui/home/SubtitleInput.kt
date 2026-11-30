@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.sp
@@ -38,8 +39,9 @@ import com.kigtts.next.ui.components.textMenuAnchor
 
 @Composable
 internal fun SubtitleInput(state: AppState, model: AppViewModel, style: TextStyle, width: Int, height: Int, focus: FocusRequester,
-    hintOpacity: State<Float> = animateFloatAsState(if (state.editing) .28f else 1f, tween(180))) {
-    val formatted = remember(state.editorText, state.subtitleFormats) { formattedText(state.editorText, state.subtitleFormats) }
+    hintOpacity: State<Float> = animateFloatAsState(if (state.editing) .28f else 1f, tween(180)),
+    emphasis: FontWeight = FontWeight.Bold) {
+    val formatted = remember(state.editorText, state.subtitleFormats, emphasis) { formattedText(state.editorText, state.subtitleFormats, emphasis) }
     // The departing hint belongs to a different paragraph. Never resize it using the
     // first typed character's metrics while AnimatedVisibility is fading it away.
     val placeholder = remember(state.subtitlePlaceholder) { androidx.compose.ui.text.AnnotatedString(state.subtitlePlaceholder) }
@@ -47,7 +49,7 @@ internal fun SubtitleInput(state: AppState, model: AppViewModel, style: TextStyl
     val placeholderStyle = style.copy(fontSize = placeholderSize.sp)
     val measured = if (formatted.isEmpty()) placeholderSize else stableSubtitleFontSize(formatted, style, width, height)
     val fitted = style.copy(fontSize = measured.sp)
-    val base = remember(state.subtitleFormats) { RichTextVisualTransformation(state.subtitleFormats) }
+    val base = remember(state.subtitleFormats, emphasis) { RichTextVisualTransformation(state.subtitleFormats, emphasis) }
     val alignment = state.subtitleAppearance.alignment.boxAlignment
     val direction = LocalLayoutDirection.current
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }

@@ -5,6 +5,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -22,12 +23,15 @@ import com.kigtts.next.ui.settings.SettingsGroup
 internal fun OnboardingQuickTextPresets(
     presets: List<QuickTextPreset>, selected: Set<String>, toggle: (String) -> Unit,
 ) {
+    val ordered = remember(presets) {
+        presets.sortedBy { when (it.id) { "general" -> 0; "photo" -> 1; else -> 2 } }
+    }
     SettingsGroup(uiText("onboarding.presets.groups")) {
-        presets.forEachIndexed { index, preset ->
+        ordered.forEachIndexed { index, preset ->
             val checked = preset.id in selected
             val position = when (index) {
                 0 -> SettingPosition.FIRST
-                presets.lastIndex -> SettingPosition.LAST
+                ordered.lastIndex -> SettingPosition.LAST
                 else -> SettingPosition.MIDDLE
             }
             SettingItem(preset.name, preset.phrases.take(3).joinToString(" · ") { it.title }, null, position,

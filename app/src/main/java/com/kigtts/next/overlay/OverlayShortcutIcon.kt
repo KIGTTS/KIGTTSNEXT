@@ -15,8 +15,10 @@ import com.kigtts.next.ui.components.PluginIconBadge
 
 @Composable internal fun OverlayShortcutIcon(entry: OverlayShortcut, showBadge: Boolean = true) {
     val context = LocalContext.current
-    val bitmap by produceState<android.graphics.Bitmap?>(OverlayAppCatalog.cachedIcon(entry), entry.iconPath, entry.component) {
-        value = OverlayAppCatalog.icon(context, entry)
+    val bitmap by key(entry.component) {
+        produceState(OverlayAppCatalog.cachedIcon(entry), entry.enabled) {
+            value = OverlayAppCatalog.icon(context, entry)
+        }
     }
     PluginIconBadge(if (showBadge) entry.badge?.toPluginBadge() else null) {
         if (bitmap != null) Image(bitmap!!.asImageBitmap(), null, Modifier.size(24.dp))

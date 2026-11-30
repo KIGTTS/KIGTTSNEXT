@@ -1,5 +1,6 @@
 package com.kigtts.next
 
+import android.app.KeyguardManager
 import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
@@ -12,6 +13,8 @@ import com.kigtts.next.desktop.DesktopEntry
 import com.kigtts.next.desktop.DesktopUpdates
 import com.kigtts.next.state.notificationLink
 import com.kigtts.next.overlay.overlayLink
+import com.kigtts.next.quickactions.LockScreenShortcut
+import com.kigtts.next.quickactions.requiresKeyguardAuthentication
 import com.kigtts.next.ui.onboarding.FirstRunHost
 import com.kigtts.next.ui.onboarding.FirstRunStep
 import com.kigtts.next.ui.onboarding.FirstRunStore
@@ -60,23 +63,34 @@ class MainActivity : ComponentActivity(), CameraShutterKeyOwner {
     }
     private fun deliverLaunch() {
         if (!pendingLaunch || onboarding.step() != FirstRunStep.COMPLETE) return
+        if (LockScreenShortcut.isLaunch(intent)) {
+            val keyguard = getSystemService(KeyguardManager::class.java)
+            if (requiresKeyguardAuthentication(keyguard.isDeviceSecure, keyguard.isDeviceLocked)) return
+            pendingLaunch = false
+            LockScreenShortcut.deliver(this, intent, model)
+            return
+        }
         pendingLaunch = false
         DesktopEntry.from(intent)?.let { entry -> entry.open(model, intent); return }
         model.sourceLink(intent?.data)
         model.externalIntent(intent)
         model.notificationLink(intent)
         model.overlayLink(intent)
-        com.kigtts.next.quickactions.LockScreenShortcut.deliver(this, intent, model)
     }
     override fun onStart() {
         super.onStart()
         model.refreshUiLanguage()
         DesktopUpdates.refresh(application)
-        if (model.quickActionPreferences.lockScreenShortcut) com.kigtts.next.quickactions.LockScreenShortcut.sync(this)
+        if (model.quickActionPreferences.lockScreenShortcut) LockScreenShortcut.sync(this)
         com.kigtts.next.manager.HostPluginRuntime.get(application).resumeReadingCache()
         com.kigtts.next.overlay.NativeOverlayService.sync(this)
     }
-    override fun onResume() { super.onResume(); com.kigtts.next.overlay.OverlayHostWindow.resume(this); model.resumeCaptionWindow() }
+    override fun onResume() {
+        super.onResume()
+        deliverLaunch()
+        com.kigtts.next.overlay.OverlayHostWindow.resume(this)
+        model.resumeCaptionWindow()
+    }
     override fun onPause() { com.kigtts.next.overlay.OverlayHostWindow.pause(this); super.onPause() }
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean =
         cameraShutterKeys.dispatch(event) || super.onKeyDown(keyCode, event)

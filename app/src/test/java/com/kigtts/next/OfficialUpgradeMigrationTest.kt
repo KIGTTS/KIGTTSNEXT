@@ -5,8 +5,11 @@ import androidx.test.core.app.ApplicationProvider
 import com.kigtts.next.legacy.LegacyContent
 import com.kigtts.next.legacy.legacyOverlayShortcuts
 import com.kigtts.next.legacy.migrateLegacyPiperPacks
+import com.kigtts.next.overlay.OverlayAppCatalog
+import com.kigtts.next.overlay.OverlayStore
 import com.kigtts.next.ui.onboarding.FirstRunStep
 import com.kigtts.next.ui.onboarding.FirstRunStore
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -48,6 +51,20 @@ class OfficialUpgradeMigrationTest {
             legacyOverlayShortcuts(source).map { it.component })
         assertEquals("播放器", legacyOverlayShortcuts(source).first().title)
         assertTrue(legacyOverlayShortcuts(mapOf("floating_overlay_shortcuts" to "[")).isEmpty())
+    }
+
+    @Test fun migratedOverlayResolvesTheAppIconWithoutAStoredCachePath() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val source = mapOf("floating_overlay_shortcuts" to """[
+          {"packageName":"${context.packageName}","className":"${MainActivity::class.java.name}","label":"字幕"}
+        ]""")
+        val store = OverlayStore.get(context)
+        store.update { it.copy(shortcuts = legacyOverlayShortcuts(source)) }
+        store.reload()
+        val entry = store.settings.value.shortcuts.single()
+        val icon = requireNotNull(OverlayAppCatalog.icon(context, entry))
+        assertTrue(icon.width > 0 && icon.width == icon.height)
+        assertSame(icon, OverlayAppCatalog.cachedIcon(entry))
     }
 
     @Test fun piperPacksPersistBeforeEngineInstallationWithoutCopyingKokoro() {

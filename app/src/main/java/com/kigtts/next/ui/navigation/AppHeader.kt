@@ -54,8 +54,10 @@ fun AppHeader(state: AppState, model: AppViewModel, openSettings: () -> Unit) {
         is Destination.StickerReview -> uiText("nav.change_preview")
         is Destination.StickerLibrary -> uiText("nav.stickers")
     }
-    Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+    MainHeaderFrame(center = {
+        if (home) SafeModeBrand(recovery.active, Modifier.homePreviewRegion("header-logo"))
+        else ThemeText(title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+    }, start = {
             if (home) com.kigtts.next.ui.home.AutomaticReadButton(state, model)
             else IconButton(onClick = feedbackClick(model::navigateBack),
                 modifier=Modifier.testTag("auto-playback"), colors = compactPlainIconColors()) {
@@ -63,14 +65,21 @@ fun AppHeader(state: AppState, model: AppViewModel, openSettings: () -> Unit) {
             }
             if (home) SlotActions(UiSlot.HEADER_START, model.registry, model::invoke, Modifier.weight(1f),
                 context = model.context(), revision = state.pluginRevision)
-        }
-        if (home) SafeModeBrand(recovery.active, Modifier.homePreviewRegion("header-logo"))
-        else ThemeText(title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+    }, end = {
             if (home) SlotActions(UiSlot.HEADER_END, model.registry, model::invoke, Modifier.weight(1f),
                 context = model.context(), revision = state.pluginRevision)
             if (home) IconButton(onClick = feedbackClick(openSettings), modifier = Modifier.testTag("open-settings").homePreviewRegion("header-end"),
                 colors = compactPlainIconColors()) { ThemeIcon(Icons.Default.Settings, uiText("nav.open_settings")) }
-        }
+    })
+}
+
+@Composable
+internal fun MainHeaderFrame(center: @Composable () -> Unit, start: @Composable RowScope.() -> Unit,
+    end: @Composable RowScope.() -> Unit) {
+    Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, content = start)
+        center()
+        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically, content = end)
     }
 }

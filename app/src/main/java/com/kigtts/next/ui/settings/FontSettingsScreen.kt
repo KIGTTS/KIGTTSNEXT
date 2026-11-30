@@ -30,6 +30,8 @@ import com.kigtts.next.ui.components.*
 import com.kigtts.next.ui.management.managedItemShape
 import kotlinx.coroutines.*
 
+private data class FontWeightTarget(val key: String?, val name: String, val choices: FontWeights)
+
 @Composable internal fun FontSettingsScreen(settings: ThemeSettings, onChange: (ThemeSettings) -> Unit, fromStore: (() -> Unit)? = null) {
     val context = LocalContext.current
     val installed = remember { InstalledFonts(context) }
@@ -41,27 +43,42 @@ import kotlinx.coroutines.*
     var error by remember { mutableStateOf<String?>(null) }
     var revealed by remember { mutableStateOf<String?>(null) }
     var remove by remember { mutableStateOf<InstalledFont?>(null) }
-    var weightEditor by remember { mutableStateOf<Pair<InstalledFont, FontWeightAxis>?>(null) }
+    var weightEditor by remember { mutableStateOf<FontWeightTarget?>(null) }
+    val library by fontLibraryRevision.collectAsState()
     val lazy = rememberLazyListState()
     LaunchedEffect(lazy.isScrollInProgress) { if (lazy.isScrollInProgress) revealed = null }
-    suspend fun importFont(uri: android.net.Uri, name: String? = null) {
+    suspend fun importFonts(uris: List<android.net.Uri>) {
         busy = "import"
+        error = null
         try {
-            val font = withContext(Dispatchers.IO) {
-                val label = name ?: context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
-                    if (it.moveToFirst()) it.getString(0).substringBeforeLast('.') else null
-                } ?: "自定义字体"
-                InstalledFont(AppearanceAssets(context).importFont(uri), label).also { installed.remember(it.key, it.name) }
+            val (imported, failed) = withContext(Dispatchers.IO) {
+                var failure: Exception? = null
+                val assets = AppearanceAssets(context)
+                val added = uris.mapNotNull { uri ->
+                    try {
+                        val key = assets.importFont(uri)
+                        val label = context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                            if (it.moveToFirst()) it.getString(0)?.substringBeforeLast('.') else null
+                        } ?: assets.file(key)?.let(::fontFile)?.face?.family ?: context.uiCopy("fonts.imported_font")
+                        installed.remember(key, label)
+                        key
+                    } catch (cancel: CancellationException) { throw cancel }
+                    catch (e: Exception) { failure = e; null }
+                }
+                val first = added.firstOrNull()
+                installed.list(current).firstOrNull { it.contains(first) } to failure
             }
-            onChange(current.copy(font = font.key, fontName = font.name)); revision++
+            if (imported != null) onChange(current.copy(font = imported.key, fontName = imported.name))
+            if (failed != null) error = context.uiCopy("font.import_failed")
+            revision++
         } catch (cancel: CancellationException) { throw cancel }
         catch (e: Exception) { error = e.message ?: context.uiCopy("font.import_failed") }
         finally { busy = null }
     }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) scope.launch { importFont(uri) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty() && busy == null) scope.launch { importFonts(uris) }
     }
-    LaunchedEffect(settings.font, revision) { locals = withContext(Dispatchers.IO) { installed.list(current) } }
+    LaunchedEffect(settings.font, revision, library) { locals = withContext(Dispatchers.IO) { installed.list(current) } }
     ReadablePage(840.dp) {
         LazyColumn(Modifier.fillMaxSize().testTag("font-settings-list"), state = lazy, contentPadding = com.kigtts.next.ui.navigation.pageContentPadding(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             item { FilledTonalButton(feedbackClick { if (busy == null) picker.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
@@ -75,39 +92,48 @@ import kotlinx.coroutines.*
             if (busy != null) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
             error?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant) } }
             item { Text(uiText("fonts.my_fonts"), Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.titleMedium) }
-            item { FontChoiceRow("system", "系统默认", settings.font == null,
-                if (locals.isEmpty()) SettingPosition.SINGLE else SettingPosition.FIRST,
-                { onChange(current.copy(font = null, fontName = "系统默认")) }) }
+            item {
+                val name = uiText("fonts.system_default")
+                val preview = rememberFontListPreview(null, if (settings.font == null) settings.fontWeight else 400)
+                val weights = preview?.weights
+                val adjust = weights?.let { ({ weightEditor = FontWeightTarget(null, name, it) }) }
+                val systemStyle = defaultThemeTitleMedium.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Default)
+                FontChoiceRow("system", name, settings.font == null,
+                    if (locals.isEmpty()) SettingPosition.SINGLE else SettingPosition.FIRST,
+                    { if (current.font == null) adjust?.invoke() else onChange(current.copy(font = null, fontName = name)) },
+                    changeWeight = adjust, weights = weights, titleStyle = preview?.face?.apply(systemStyle) ?: systemStyle)
+            }
             items(locals, key = { it.key }) { font ->
-                val selected = settings.font == font.key
+                val selected = font.contains(settings.font)
                 val preview = rememberFontListPreview(font.key, if (selected) settings.fontWeight else 400)
-                val axis = preview?.axis
+                val weights = preview?.weights
+                val adjust = weights?.let { ({ weightEditor = FontWeightTarget(font.key, font.name, it) }) }
                     FontChoiceRow(font.key, font.name, selected,
                         if (font == locals.last()) SettingPosition.LAST else SettingPosition.MIDDLE,
                         {
-                            if (current.font == font.key) axis?.let { weightEditor = font to it }
+                            if (font.contains(current.font)) adjust?.invoke()
                             else onChange(current.copy(font = font.key, fontName = font.name))
                         },
                         revealed == font.key, { revealed = font.key }, { remove = font },
-                        axis?.let { range -> ({ weightEditor = font to range }) }, variable = axis != null,
-                        titleStyle = (preview?.face ?: AppearanceFont()).apply(MaterialTheme.typography.titleMedium), loaded = preview != null)
+                        adjust, weights = weights,
+                        titleStyle = preview?.face?.apply(defaultThemeTitleMedium), loaded = preview != null)
             }
             item { Spacer(Modifier.height(8.dp)) }
         }
     }
-    weightEditor?.let { (font, axis) -> FontWeightDialog(font, axis, settings.fontWeight, { weightEditor = null }) { weight ->
-        onChange(current.copy(font = font.key, fontName = font.name, fontWeight = weight))
+    weightEditor?.let { (key, name, weights) -> FontWeightDialog(key, name, weights, settings.fontWeight, { weightEditor = null }) { weight ->
+        onChange(current.copy(font = key, fontName = name, fontWeight = weight))
         weightEditor = null
     } }
     remove?.let { font -> MotionAlertDialog(onDismissRequest = { remove = null }, title = { Text(uiText("font.delete")) },
-        text = { Text(if (settings.font == font.key) uiText("font.delete_body") else font.name) },
+        text = { Text(if (font.contains(settings.font)) uiText("font.delete_body") else font.name) },
         confirmButton = { MotionTextButton(onClick = dialogFeedbackClick {
             remove = null
             scope.launch {
                 busy = "delete"
                 try {
-                    withContext(Dispatchers.IO) { installed.remove(font.key) }
-                    if (current.font == font.key) onChange(current.copy(font = null, fontName = "系统默认"))
+                    withContext(Dispatchers.IO) { font.members.forEach(installed::remove) }
+                    if (font.contains(current.font)) onChange(current.copy(font = null, fontName = context.uiCopy("fonts.system_default")))
                     revision++
                 } catch (cancel: CancellationException) { throw cancel }
                 catch (failure: Exception) { error = failure.message ?: "字体未能删除，请重试" }
@@ -118,7 +144,7 @@ import kotlinx.coroutines.*
 
 @Composable private fun FontChoiceRow(id: String, name: String, selected: Boolean, position: SettingPosition, select: () -> Unit,
     active: Boolean = false, activate: () -> Unit = {}, remove: (() -> Unit)? = null,
-    changeWeight: (() -> Unit)? = null, variable: Boolean = false, titleStyle: TextStyle? = null, loaded: Boolean = true) {
+    changeWeight: (() -> Unit)? = null, weights: FontWeights? = null, titleStyle: TextStyle? = null, loaded: Boolean = true) {
     val opacity by animateFloatAsState(if (loaded) 1f else 0f, tween(180), label = "font-row-load")
     SwipeRevealRow("font/$id", active, activate,
         endActions = listOfNotNull(changeWeight?.let { RevealAction("weight", uiText("appearance.adjust_font_weight"), Icons.Default.Tune) },
@@ -133,8 +159,8 @@ import kotlinx.coroutines.*
                 Icon(Icons.Default.TextFields, null); Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(name, style = titleStyle ?: MaterialTheme.typography.titleMedium)
-                    if (variable) Surface(shape = MaterialTheme.shapes.extraSmall, color = MaterialTheme.colorScheme.tertiaryContainer) {
-                        Text(uiText("fonts.variable_weight"), Modifier.padding(horizontal = 6.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall,
+                    if (weights != null) Surface(shape = MaterialTheme.shapes.extraSmall, color = MaterialTheme.colorScheme.tertiaryContainer) {
+                        Text(uiText(if (weights.axis != null) "fonts.variable_weight" else "fonts.multiple_weights"), Modifier.padding(horizontal = 6.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onTertiaryContainer)
                     }
                 }

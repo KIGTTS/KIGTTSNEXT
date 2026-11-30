@@ -35,7 +35,7 @@ internal fun BoxScope.CameraOverlayControls(format: PolaroidFormat, formats: Lis
     effects: com.kigtts.next.media.color.PhotoEffects = com.kigtts.next.media.color.PhotoEffects.NONE,
     changeEffects: (com.kigtts.next.media.color.PhotoEffects) -> Unit = {}, aspectLabel: String? = null,
     showFilters: Boolean = true, showMotion: Boolean = motionButton != null, showFormat: Boolean = true,
-    reserveBack: Boolean = false) {
+    reserveBack: Boolean = false, unlock: Boolean = false) {
     val copy = rememberCameraCopy()
     val colors = IconButtonDefaults.filledTonalIconButtonColors(
         containerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = .88f),
@@ -59,7 +59,7 @@ internal fun BoxScope.CameraOverlayControls(format: PolaroidFormat, formats: Lis
         val shape = IconButtonDefaults.shapes(LocalCameraControlShape.current ?: RoundedCornerShape(22.dp), RoundedCornerShape(10.dp))
         CameraSettingsButton(openSettings,
             Modifier.testTag("camera-settings"),
-            shapes = shape, colors = colors, enabled = enabled)
+            shapes = shape, colors = colors, enabled = enabled, unlock = unlock)
     }
     val filterButton: @Composable () -> Unit = {
         val shape = IconButtonDefaults.shapes(LocalCameraControlShape.current ?: RoundedCornerShape(22.dp), RoundedCornerShape(10.dp))

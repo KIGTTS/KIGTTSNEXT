@@ -11,15 +11,15 @@ import com.kigtts.next.theme.*
 import com.kigtts.next.ui.components.*
 import com.kigtts.next.i18n.uiText
 
-@Composable internal fun FontWeightDialog(font: InstalledFont, axis: FontWeightAxis, weight: Int,
+@Composable internal fun FontWeightDialog(key: String?, name: String, weights: FontWeights, weight: Int,
     dismiss: () -> Unit, confirm: (Int) -> Unit) {
-    var draft by remember(font.key) { mutableIntStateOf(axis.clamp(weight)) }
-    val face = rememberAppearanceFont(font.key, draft)
-    MotionAlertDialog(onDismissRequest = dismiss, title = { Text(font.name) }, text = {
+    var draft by remember(key, weights) { mutableIntStateOf(weights.resolve(weight)) }
+    val face = rememberAppearanceFont(key, draft)
+    MotionAlertDialog(onDismissRequest = dismiss, title = { Text(name) }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(uiText("appearance.preview.font") + "\nAa 123", Modifier.fillMaxWidth(),
                 style = face.apply(TextStyle(fontSize = 28.sp, lineHeight = 38.sp)))
-            FontWeightControl(axis, draft) { draft = it }
+            FontWeightControl(weights, draft) { draft = it }
         }
     }, confirmButton = { MotionTextButton(onClick = dialogFeedbackClick { confirm(draft) }) { Text(uiText("action.done")) } },
         dismissButton = { MotionTextButton(onClick = dialogFeedbackClick(dismiss)) { Text(uiText("action.cancel")) } })

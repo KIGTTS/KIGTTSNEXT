@@ -142,6 +142,7 @@ fun SecondaryDestination(destination: Destination, state: AppState, model: AppVi
                         onLanguage = { model.navigate(Destination.SettingsDetail(SettingsCategory.LANGUAGE)) })
                     SettingsCategory.LANGUAGE -> UiLanguageScreen(language, model::setUiLanguage)
                     SettingsCategory.QUICK_ACTIONS -> QuickActionsSettings(model)
+                    SettingsCategory.LOCK_NOTIFICATION_HELP -> LockScreenNotificationHelp()
                     SettingsCategory.FEEDBACK -> FeedbackSettingsScreen(state.hapticsEnabled, model::haptics, model.quickSort, model.homeExit,
                         state.mediaQuickTextCollapse, model::mediaQuickTextCollapse)
                     SettingsCategory.OVERLAY -> OverlaySettingsScreen()

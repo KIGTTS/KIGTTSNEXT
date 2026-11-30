@@ -40,8 +40,9 @@ internal fun CardCameraScreen(visit: String, onCapture: (PolaroidCameraCapture) 
     onSystemCamera: (PolaroidFormat) -> Unit = {}, onBurst: ((List<PolaroidCameraCapture>) -> Unit)? = null,
     onVideo: ((java.io.File, Boolean) -> Unit)? = null, galleryPreview: Uri? = null, gallerySaving: Boolean = false,
     watermarkStore: (() -> Unit)? = null, expressionStore: (() -> Unit)? = null,
-    expressionManagement: () -> Unit = {}) {
+    unlock: (() -> Unit)? = null, expressionManagement: () -> Unit = {}) {
     val copy = rememberCameraCopy()
+    val restricted = unlock != null
     val context = LocalContext.current; val lifecycleOwner = LocalLifecycleOwner.current
     val lifecycle by lifecycleOwner.lifecycle.currentStateFlow.collectAsState()
     val pageActive = LocalPageActive.current
@@ -66,7 +67,9 @@ internal fun CardCameraScreen(visit: String, onCapture: (PolaroidCameraCapture) 
     var customLuts by remember { mutableStateOf(emptyList<CameraLutChoice>()) }
     var selectedLut by rememberSaveable { mutableStateOf<String?>(null) }
     val lut = remember(filter, selectedLut, customLuts) { PhotoFilters.lut(filter, customLuts.firstOrNull { it.id == selectedLut }?.lut) }
-    LaunchedEffect(lutLibrary) { customLuts = withContext(Dispatchers.IO) { lutLibrary.choices() } }
+    LaunchedEffect(lutLibrary, restricted) {
+        customLuts = if (restricted) emptyList() else withContext(Dispatchers.IO) { lutLibrary.choices() }
+    }
     val importLut = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) scope.launch {
         try {
             val choice = withContext(Dispatchers.IO) { lutLibrary.import(uri) }
@@ -81,19 +84,19 @@ internal fun CardCameraScreen(visit: String, onCapture: (PolaroidCameraCapture) 
         implementationMode = PreviewView.ImplementationMode.COMPATIBLE
         scaleType = PreviewView.ScaleType.FILL_CENTER
     } }
-    val (granted, request) = cameraPermission(pageActive && entered)
+    val (granted, request) = cameraPermission(pageActive && entered && !restricted)
     val rotation = rememberCameraDisplayRotation(view)
     val streamState by remember(view) { view.previewStreamState.asFlow() }.collectAsState(PreviewView.StreamState.IDLE)
     val streamTransition = rememberCameraStreamTransition(view, visit, bound?.rotation)
     // Intermediate animated sizes are not read by the rest of the page on every frame.
-    val modern = onVideo != null
+    val modern = onVideo != null || restricted
     val fullFrame = modern && options.framingAspect == CameraAspect.FULL
     val aspect = if (modern) options.framingAspect.ratio(configuration.screenWidthDp, configuration.screenHeightDp) else format.geometry.photoAspectRatio.toFloat()
-    val mode = if (modern) options.mode else CameraMode.PHOTO
+    val mode = if (modern && !restricted) options.mode else CameraMode.PHOTO
     val floatingShutter = rememberCameraFloatingShutter(visit)
     val library = remember(context) { ExpressionLibrary.get(context) }
     val revision by library.revision.collectAsState()
-    val expressionId = options.expressionId.takeIf { modern && mode != CameraMode.SCAN }
+    val expressionId = options.expressionId.takeIf { modern && !restricted && mode != CameraMode.SCAN }
     var stickersExpanded by remember(mode, front) { mutableStateOf(false) }
     val analysisSupported = remember { CameraFaceAnalysis.supported }
     val compiled by produceState<CompiledExpression?>(null, library, expressionId, revision) {
@@ -101,8 +104,8 @@ internal fun CardCameraScreen(visit: String, onCapture: (PolaroidCameraCapture) 
             runCatching { library.find(expressionId)?.let(CompiledExpression::compile) }.getOrNull()
         }
     }
-    val expressionCatalog by produceState(emptyList<ExpressionEffect>(), library, revision, LocalConfiguration.current, active) {
-        if (active) value = withContext(Dispatchers.IO) { library.choices() }
+    val expressionCatalog by produceState(emptyList<ExpressionEffect>(), library, revision, LocalConfiguration.current, active, restricted) {
+        if (active && !restricted) value = withContext(Dispatchers.IO) { library.choices() }
     }
     val enabledEffect = compiled?.takeIf { it.effect.id == expressionId }
     SideEffect { session.faceControls(options.faceFocus && mode != CameraMode.SCAN, enabledEffect) }
@@ -127,7 +130,7 @@ internal fun CardCameraScreen(visit: String, onCapture: (PolaroidCameraCapture) 
     val showExposureWarning = active && mode == CameraMode.PRO && options.exposureWarning && !options.settingsVisible
     SideEffect { session.setExposureWarning(showExposureWarning) }
     val processing = if (mode == CameraMode.PHOTO && expressionId == null) options.processing else CameraProcessing.STANDARD
-    val motion = options.motion && mode == CameraMode.PHOTO
+    val motion = options.motion && mode == CameraMode.PHOTO && !restricted
     val motionPreparing = options.motion && (session.loading || session.motionAvailable && !session.motionReady)
     val viewport by remember(aspect, rotation) { derivedStateOf { cameraViewportKey(viewSize, aspect.toDouble(), rotation) } }
     val stabilizeVideo = mode.recordsVideo && options.videoStabilization
@@ -217,10 +220,11 @@ internal fun CardCameraScreen(visit: String, onCapture: (PolaroidCameraCapture) 
         else { session.unbind(); onCancel() }
     }
     val header: @Composable (Boolean) -> Unit = { vertical ->
-        CameraCornerToolbar(active, session.busy, granted && !configurationLocked,
-            leave, options::showSettings, applyInsets = !granted, vertical = vertical, showSettings = !granted)
+        CameraCornerToolbar(active, session.busy, restricted || granted && !configurationLocked,
+            leave, unlock ?: options::showSettings, applyInsets = !granted, vertical = vertical, showSettings = !granted,
+            unlock = restricted)
     }
-    if (!granted) { Box(Modifier.fillMaxSize()) { CameraPermissionPanel(request, pageActive); header(false) }; return }
+    if (!granted) { Box(Modifier.fillMaxSize()) { CameraPermissionPanel(request, pageActive, unlock); header(false) }; return }
     // Configuration is available during startup/morphing; only capture/focus require a fresh streamed frame.
     val interactive = active && !configurationLocked
     val preview = rememberCameraPreviewContent(view, session) { modifier, vertical ->
@@ -233,19 +237,19 @@ internal fun CardCameraScreen(visit: String, onCapture: (PolaroidCameraCapture) 
             chrome = { layout ->
             CameraOverlayControls(format, formats, filter, interactive, vertical, filtersExpanded,
                 { if (modern) options.chooseAspect(CameraAspect.entries[(options.aspect.ordinal + 1) % CameraAspect.entries.size]) else format = nextCameraFormat(formats, format) },
-                { exposureOpen = false; proControl = null; stickersExpanded = false; options.showSettings() },
+                unlock ?: { exposureOpen = false; proControl = null; stickersExpanded = false; options.showSettings() },
                 { exposureOpen = false; proControl = null; stickersExpanded = false; filtersExpanded = !filtersExpanded }, { filter = it },
                 options.flash, session.flashAvailable && session.manual.automaticExposure, options::cycleFlash,
                 options.filterStrength, options::setFilterStrength, layout,
                 customLuts = customLuts, selectedLut = selectedLut,
                 selectLut = { selectedLut = it; filter = PhotoFilter.CUSTOM },
-                importLut = { importLut.launch(arrayOf("*/*")) }, showMotion = mode == CameraMode.PHOTO,
-                showFilters = mode != CameraMode.SCAN, showFormat = mode != CameraMode.SCAN, motionButton = {
+                importLut = { importLut.launch(arrayOf("*/*")) }, showMotion = mode == CameraMode.PHOTO && !restricted,
+                showFilters = mode != CameraMode.SCAN && !restricted, showFormat = mode != CameraMode.SCAN, motionButton = {
                     CameraMotionButton(options.motion, session.motionAvailable, session.motionReady,
                         motionPreparing,
                         active && granted && !locked && mode == CameraMode.PHOTO, options::setMotion)
                 }, effects = options.effects, changeEffects = options::setEffects, aspectLabel = options.aspect.takeIf { modern }?.let(copy::label),
-                reserveBack = true)
+                reserveBack = true, unlock = restricted)
             CameraViewfinderPicker(stickersExpanded, vertical, layout) {
                 CameraFaceStickerPicker(expressionCatalog, options, vertical, interactive,
                     close = { stickersExpanded = false },
@@ -261,7 +265,7 @@ internal fun CardCameraScreen(visit: String, onCapture: (PolaroidCameraCapture) 
                     filtersExpanded = false; stickersExpanded = false; exposureOpen = true
                 }) else null,
                 stickersActive = stickersExpanded || enabledEffect != null,
-                stickers = if (modern && analysisSupported && mode != CameraMode.SCAN) ({
+                stickers = if (modern && analysisSupported && mode != CameraMode.SCAN && !restricted) ({
                     filtersExpanded = false; exposureOpen = false; proControl = null; stickersExpanded = !stickersExpanded
                 }) else null)
             layout.pro?.let { bounds ->
@@ -281,7 +285,7 @@ internal fun CardCameraScreen(visit: String, onCapture: (PolaroidCameraCapture) 
         }
     }
     val error: @Composable () -> Unit = { CameraError(session, active) { retry++ } }
-    val queueShutter = modern && mode.takesPhotos && options.timerSeconds == 0 && !session.motionAvailable
+    val queueShutter = onVideo != null && mode.takesPhotos && options.timerSeconds == 0 && !session.motionAvailable
     val canCapture = displayReady && viewport.matchesPhotoRatio
     val toolsOpen = options.settingsVisible || stickersExpanded || filtersExpanded || exposureOpen || proControl != null
     val controls = rememberCameraControlsContent { vertical ->
@@ -318,7 +322,7 @@ internal fun CardCameraScreen(visit: String, onCapture: (PolaroidCameraCapture) 
                 else -> null
             })
         }
-        if (modern) CameraModeControls(mode, { filtersExpanded = false; options.chooseMode(it) }, interactive,
+        if (modern && !restricted) CameraModeControls(mode, { filtersExpanded = false; options.chooseMode(it) }, interactive,
             vertical, session.video.active, session.video.durationMs, controls = bar) else bar()
     }
     CameraPageLayout(preview, controls, error, header, aspect, zoomDialVisible, fullFrame,
@@ -333,7 +337,7 @@ internal fun CardCameraScreen(visit: String, onCapture: (PolaroidCameraCapture) 
             !floatingShutter.interacting,
             vertical, rotation)
     }
-    CameraSettingsPanel(options, flashAvailable = session.flashAvailable && session.manual.automaticExposure, enabled = interactive,
+    if (!restricted) CameraSettingsPanel(options, flashAvailable = session.flashAvailable && session.manual.automaticExposure, enabled = interactive,
         availableProcessing = if (options.motion) setOf(CameraProcessing.STANDARD) else session.availableProcessing,
         manual = session.manual.takeUnless { modern }, watermarkStore = watermarkStore,
         exposureWarningAvailable = session.previewFilterAvailable || !displayReady,

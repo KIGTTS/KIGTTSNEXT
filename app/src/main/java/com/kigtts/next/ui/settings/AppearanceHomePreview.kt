@@ -27,7 +27,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import com.kigtts.next.i18n.uiText
 import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.semantics.contentDescription
@@ -64,9 +63,8 @@ import com.kigtts.next.theme.*
     val previewText = uiText("appearance.preview.greeting")
     val previewDescription = uiText("appearance.preview.description", "sample" to previewText)
     val measurer = rememberTextMeasurer()
-    val sampleStyle = LocalAppearanceFont.current.apply(TextStyle(
+    val sampleStyle = rememberSubtitleTypeface(settings, subtitle).apply(TextStyle(
         fontSize = (minOf(main.width * .26f, main.height * .32f) / density).sp,
-        fontWeight = if (subtitle.bold) FontWeight.Bold else FontWeight.Normal,
         platformStyle = PlatformTextStyle(includeFontPadding = false)))
     val measuredSample = measurer.measure(previewText, sampleStyle, softWrap = false, maxLines = 1)
     val fit = (main.width * .86f / measuredSample.size.width.coerceAtLeast(1)).coerceAtMost(1f)

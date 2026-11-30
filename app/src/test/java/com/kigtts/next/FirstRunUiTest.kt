@@ -5,6 +5,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.provider.Settings
+import android.provider.MediaStore
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.geometry.Offset
@@ -104,6 +105,10 @@ class FirstRunUiTest {
         awaitStep(guide, FirstRunStep.PRESETS)
         compose.onNodeWithTag("onboarding-preset/general").performScrollTo().assertIsOn()
         compose.onNodeWithTag("onboarding-preset-icon/general", useUnmergedTree = true).assertIsDisplayed()
+        val generalTop = compose.onNodeWithTag("onboarding-preset/general").fetchSemanticsNode().boundsInRoot.top
+        val photoTop = compose.onNodeWithTag("onboarding-preset/photo").fetchSemanticsNode().boundsInRoot.top
+        val nextGroupTop = compose.onNodeWithTag("onboarding-preset/urgent").fetchSemanticsNode().boundsInRoot.top
+        assertTrue(generalTop < photoTop && photoTop < nextGroupTop)
         compose.onNodeWithTag("onboarding-preset/photo").performScrollTo().assertIsOn().performClick().assertIsOff()
         compose.onNodeWithTag("onboarding-preset/urgent").performScrollTo().assertIsOff().performClick().assertIsOn()
         compose.activityRule.scenario.recreate()
@@ -119,7 +124,7 @@ class FirstRunUiTest {
         compose.onNodeWithText("试试快捷文本").assertDoesNotExist()
         assertFalse(guide.finish(agreementConfirmed = false))
         assertNull(shadowOf(compose.activity).nextStartedActivityForResult)
-        compose.onNodeWithTag("onboarding-permission-android.permission.SYSTEM_ALERT_WINDOW").performScrollTo().performClick()
+        compose.onNodeWithTag("onboarding-permission-action-android.permission.SYSTEM_ALERT_WINDOW").performScrollTo().performClick()
         val overlay = shadowOf(compose.activity).nextStartedActivityForResult.intent
         assertEquals(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, overlay.action)
         assertEquals("package:${compose.activity.packageName}", overlay.dataString)
@@ -180,7 +185,7 @@ class FirstRunUiTest {
             pending != null
         }
         val request = requireNotNull(pending)
-        assertEquals(Intent.ACTION_GET_CONTENT, request.intent.action)
+        assertEquals(MediaStore.ACTION_PICK_IMAGES, request.intent.action)
         assertEquals("image/*", request.intent.type)
         compose.runOnIdle {
             compose.activity.activityResultRegistry.dispatchResult(request.requestCode, Activity.RESULT_OK,

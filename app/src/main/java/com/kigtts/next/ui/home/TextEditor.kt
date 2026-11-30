@@ -81,7 +81,7 @@ fun TextEditor(
 }
 
 @Composable
-private fun Modifier.subtitleCardCorners(neighbors: CornerNeighbors, square: Boolean): Modifier {
+internal fun Modifier.subtitleCardCorners(neighbors: CornerNeighbors, square: Boolean): Modifier {
     val radius = LocalCornerRadius.current.coerceIn(4.dp, 20.dp)
     val innerRadius = (LocalCornerRadius.current * .22f).coerceIn(4.dp, radius)
     @Composable fun corner(connected: Boolean, label: String) =

@@ -99,7 +99,7 @@ fun KigttsTheme(settings: ThemeSettings, publishWebTheme: Boolean = false, conte
     val typography = remember(appearanceFont) { Typography(
         displayMedium = TextStyle(fontSize = 38.sp, lineHeight = 50.sp, fontWeight = FontWeight.Bold),
         titleLarge = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold),
-        titleMedium = TextStyle(fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold),
+        titleMedium = defaultThemeTitleMedium,
     ).withFont(appearanceFont) }
     val motion = remember { MotionScheme.expressive() }
     CompositionLocalProvider(LocalCornerRadius provides radius.dp, LocalAppearanceFont provides appearanceFont) {
