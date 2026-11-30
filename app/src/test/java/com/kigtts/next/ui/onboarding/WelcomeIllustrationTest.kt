@@ -35,7 +35,7 @@ class WelcomeIllustrationTest {
         val svg = SVG.getFromString(source)
         val still = svg.renderToPicture(WELCOME_ART_WIDTH, WELCOME_ART_HEIGHT)
         val artwork = recordWelcomeLayers(source, svg, still)
-        assertEquals(5, artwork.layers.count { it.mesh != null })
+        assertEquals(WelcomeStrand.entries.toSet(), artwork.layers.filter { it.mesh != null }.mapNotNull { it.part.strand }.toSet())
         fun pixels(vararg pictures: Picture): IntArray {
             val w = 394
             val h = 300
@@ -69,6 +69,19 @@ class WelcomeIllustrationTest {
         assertTrue(neutral.indices.count { neutral[it] != pulled[it] } > 250)
         val vertex = Offset(862f, 110f)
         assertEquals(vertex, deformWelcomePoint(vertex, vertex, Offset(-1f, 0f), 420f, WelcomeBend(78f, 40f)))
+    }
+
+    @Test fun garmentLandmarksMatchOriginalSvgBindings() {
+        val pose = WelcomePose(armRoll = .6f, elbow = -.24f, wrist = .33f, sleeve = .42f, cuff = -.27f, breath = .8f)
+        // Original bind/paintSkin at these channel values, with the shared torso translation removed.
+        fun compare(part: WelcomePart, x: Float, y: Float, expectedX: Float, expectedY: Float) {
+            val p = WelcomeGarmentWeights(Offset(x, y), part).point(pose)
+            assertEquals(expectedX, p.x, .002f)
+            assertEquals(expectedY, p.y, .002f)
+        }
+        compare(WelcomePart.ARM,130f,432f,131.9666f,425.7519f)
+        compare(WelcomePart.ARM,670f,690f,669.49f,688.9737f)
+        compare(WelcomePart.COAT,1290f,1024f,1287.4344f,1026.52f)
     }
 
     @Test fun entranceBouncesAndTouchHandsOffToTheTilt() {

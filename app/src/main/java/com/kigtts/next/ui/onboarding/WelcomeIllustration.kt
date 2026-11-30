@@ -19,7 +19,13 @@ internal const val WELCOME_ART_HEIGHT = 1024
 internal const val WELCOME_ART_ASPECT = WELCOME_ART_WIDTH.toFloat() / WELCOME_ART_HEIGHT
 internal const val WELCOME_ORIGIN_Y = 0f
 
-internal enum class WelcomePart { BODY, HEAD, LEFT_HAIR, RIGHT_HAIR, ARM, LEFT_EAR, RIGHT_EAR, ZIPPER }
+internal enum class WelcomePart(val strand: WelcomeStrand? = null) {
+    BODY, COAT, HOOD, HEAD, ARM, ZIPPER,
+    LEFT_HAIR(WelcomeStrand.REAR_L), RIGHT_HAIR(WelcomeStrand.REAR_R),
+    LEFT_EAR(WelcomeStrand.EAR_L), RIGHT_EAR(WelcomeStrand.EAR_R),
+    LEFT_LOCK(WelcomeStrand.LOCK_L), RIGHT_LOCK(WelcomeStrand.LOCK_R),
+    LEFT_BANG(WelcomeStrand.BANG_L), MID_BANG(WelcomeStrand.BANG_M), RIGHT_BANG(WelcomeStrand.BANG_R)
+}
 internal data class WelcomeLayer(val part: WelcomePart, val picture: Picture, val mesh: WelcomeMesh? = null)
 internal data class WelcomeEye(val white: Picture, val iris: Picture, val lash: Picture, val squeezed: Picture,
     val lids: WelcomeLids)
@@ -54,17 +60,29 @@ private val layerPlan = listOf(
     WelcomePart.LEFT_HAIR to "rear-left",
     WelcomePart.RIGHT_HAIR to "rear-right",
     WelcomePart.LEFT_EAR to "bunny-ear-left",
-    WelcomePart.HEAD to "hood",
+    WelcomePart.HOOD to "hood",
     WelcomePart.RIGHT_EAR to "bunny-ear-right",
-    WelcomePart.HEAD to "hood-clasp left-nape nape face left-cheek-cast right-cheek-cast hood-facing ear-strand right-human-ear locks-behind-sleeve",
-    WelcomePart.BODY to "coat",
+    WelcomePart.HOOD to "hood-clasp",
+    WelcomePart.HEAD to "left-nape nape face",
+    WelcomePart.LEFT_LOCK to "left-cheek-cast",
+    WelcomePart.RIGHT_LOCK to "right-cheek-cast",
+    WelcomePart.HOOD to "hood-facing",
+    WelcomePart.RIGHT_LOCK to "ear-strand",
+    WelcomePart.HEAD to "right-human-ear",
+    WelcomePart.LEFT_LOCK to "locks-behind-sleeve",
+    WelcomePart.COAT to "coat",
     WelcomePart.ARM to "pointing-arm",
     WelcomePart.BODY to "collar-stand",
-    WelcomePart.HEAD to "right-lock",
+    WelcomePart.RIGHT_LOCK to "right-lock",
     WelcomePart.BODY to "lapel-shade",
     WelcomePart.ZIPPER to "zipper-assembly",
     WelcomePart.BODY to "zipper-assembly coat-lapel",
-    WelcomePart.HEAD to "fringe-cast bang-right bang-middle bang-left left-lock brows",
+    WelcomePart.MID_BANG to "fringe-cast",
+    WelcomePart.RIGHT_BANG to "bang-right",
+    WelcomePart.MID_BANG to "bang-middle",
+    WelcomePart.LEFT_BANG to "bang-left",
+    WelcomePart.LEFT_LOCK to "left-lock",
+    WelcomePart.HEAD to "brows",
 )
 
 internal fun recordWelcomeLayers(source: String, svg: SVG, still: Picture): WelcomeDrawing {

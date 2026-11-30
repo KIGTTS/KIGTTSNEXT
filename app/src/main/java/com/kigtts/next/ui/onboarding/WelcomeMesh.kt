@@ -6,8 +6,10 @@ import android.graphics.Paint
 import android.graphics.Picture
 import android.graphics.Rect
 import androidx.compose.ui.geometry.Offset
+import kotlin.math.sin
+import kotlin.math.cos
 
-internal data class WelcomeBend(val cross: Float = 0f, val stretch: Float = 0f)
+internal data class WelcomeBend(val cross: Float = 0f, val stretch: Float = 0f, val angles: Offset = Offset.Zero, val garment: WelcomePose? = null)
 
 internal class WelcomeMesh(
     val image: Bitmap,
@@ -15,17 +17,53 @@ internal class WelcomeMesh(
     private val root: Offset,
     private val axis: Offset,
     private val length: Float,
+    private val strand: WelcomeStrand?,
+    private val part: WelcomePart,
 ) {
     fun newVertices(): FloatArray = FloatArray((COLUMNS + 1) * (ROWS + 1) * 2)
 
+    private val count = (COLUMNS + 1) * (ROWS + 1)
+    private val rest = Array(count) { i ->
+        Offset(bounds.left + bounds.width().toFloat() * (i % (COLUMNS + 1)) / COLUMNS,
+            bounds.top + bounds.height().toFloat() * (i / (COLUMNS + 1)) / ROWS)
+    }
+    private val weights = Array(count) { i -> strand?.weights(rest[i]) ?: Offset.Zero }
+    private val gripWeights = FloatArray(count) { i ->
+        val delta = rest[i] - root
+        WelcomeStrand.smooth(.24f, .76f, (delta.x * axis.x + delta.y * axis.y) / length)
+    }
+
+    private val garmentWeights = if (strand == null) rest.map { WelcomeGarmentWeights(it, part) } else emptyList()
+
     fun draw(canvas: Canvas, vertices: FloatArray, paint: Paint, bend: WelcomeBend) {
-        var index = 0
-        for (row in 0..ROWS) for (column in 0..COLUMNS) {
-            val x = bounds.left + bounds.width().toFloat() * column / COLUMNS
-            val y = bounds.top + bounds.height().toFloat() * row / ROWS
-            val point = deformWelcomePoint(Offset(x, y), root, axis, length, bend)
-            vertices[index++] = point.x
-            vertices[index++] = point.y
+        val radians = .01745329252f
+        val up = bend.angles.x * radians
+        val tip = bend.angles.y * radians
+        val rear = strand == WelcomeStrand.REAR_L || strand == WelcomeStrand.REAR_R
+        val upperCos = if (rear) cos(up) - 1f else 0f
+        val upperSin = if (rear) sin(up) else up
+        val lowerCos = if (rear) cos(up + tip) - cos(up) else 0f
+        val lowerSin = if (rear) sin(up + tip) - sin(up) else tip
+        val angle = bend.cross * radians
+        val dragCos = cos(angle)
+        val dragSin = sin(angle)
+        val slideX = bend.stretch * (dragCos * axis.x - dragSin * axis.y)
+        val slideY = bend.stretch * (dragSin * axis.x + dragCos * axis.y)
+        for (i in rest.indices) {
+            val p = rest[i]
+            val q = if (strand == null && bend.garment != null) garmentWeights[i].point(bend.garment)
+                else if (strand == null) deformWelcomePoint(p, root, axis, length, bend) else {
+                val r = p - root
+                val h = p - strand.hinge
+                val w = weights[i]
+                val grip = gripWeights[i]
+                Offset(p.x + w.x * (upperCos * r.x - upperSin * r.y) + w.y * (lowerCos * h.x - lowerSin * h.y) +
+                    grip * ((dragCos - 1f) * r.x - dragSin * r.y + slideX),
+                    p.y + w.x * (upperSin * r.x + upperCos * r.y) + w.y * (lowerSin * h.x + lowerCos * h.y) +
+                    grip * (dragSin * r.x + (dragCos - 1f) * r.y + slideY))
+            }
+            vertices[i * 2] = q.x
+            vertices[i * 2 + 1] = q.y
         }
         canvas.drawBitmapMesh(image, COLUMNS, ROWS, vertices, 0, null, 0, paint)
     }
@@ -54,14 +92,11 @@ internal fun recordWelcomeMeshes(layers: List<WelcomeLayer>): List<WelcomeLayer>
     val pixels = IntArray(width * height)
     try {
         return layers.map { layer ->
-            val (pivot, direction, length) = when (layer.part) {
-                WelcomePart.LEFT_EAR -> Triple(Offset(862f, 86f), Offset(-.77f, .64f), 420f)
-                WelcomePart.RIGHT_EAR -> Triple(Offset(1098f, 73f), Offset(.78f, .62f), 460f)
-                WelcomePart.LEFT_HAIR -> Triple(Offset(943f, 505f), Offset(-.44f, .90f), 630f)
-                WelcomePart.RIGHT_HAIR -> Triple(Offset(1100f, 470f), Offset(.42f, .91f), 630f)
-                WelcomePart.ARM -> Triple(Offset(898f, 720f), Offset(-.93f, -.37f), 810f)
-                else -> return@map layer
-            }
+            val strand = layer.part.strand
+            if (strand == null && layer.part != WelcomePart.ARM && layer.part != WelcomePart.COAT) return@map layer
+            val pivot = strand?.root ?: Offset(801f, 659f)
+            val direction = strand?.let { it.tip - it.root } ?: Offset(-.93f, -.37f)
+            val length = if (strand != null) direction.getDistance() else 810f
             scratch.eraseColor(0)
             canvas.drawPicture(layer.picture)
             scratch.getPixels(pixels, 0, width, 0, 0, width, height)
@@ -74,7 +109,7 @@ internal fun recordWelcomeMeshes(layers: List<WelcomeLayer>): List<WelcomeLayer>
                 drawPicture(layer.picture)
             }
             layer.copy(mesh = WelcomeMesh(bitmap, bounds, pivot + Offset(0f, WELCOME_ORIGIN_Y),
-                direction / direction.getDistance(), length))
+                direction / direction.getDistance(), length, strand, layer.part))
         }
     } finally {
         scratch.recycle()
