@@ -64,8 +64,10 @@ class SubtitleAppearanceUiTest {
         listOf("流式识别", "完整录音识别", "文本编辑器", "页面文件", "选择图片、视频或网页").forEach {
             compose.onAllNodesWithText(it, substring = true).assertCountEquals(0)
         }
-        compose.onNodeWithText("打开粗体").performClick()
-        compose.runOnIdle { assertTrue(model.state.value.subtitleAppearance.bold) }
+        compose.onNodeWithText("更改字重").performClick()
+        compose.onNodeWithContentDescription("字重").performSemanticsAction(SemanticsActions.SetProgress) { it(700f) }
+        compose.runOnIdle { assertEquals(700, model.state.value.subtitleAppearance.fontWeight) }
+        compose.onNodeWithText("完成").performClick()
         compose.onNodeWithTag("editor-menu").performClick()
         compose.onNodeWithTag("subtitle-alignment").performClick()
         SubtitleAlignment.entries.forEach { compose.onNodeWithTag("subtitle-align-" + it.name.lowercase()).assertIsDisplayed() }
@@ -74,15 +76,22 @@ class SubtitleAppearanceUiTest {
         assertTrue(model.state.value.subtitleAppearance.richTextEditing)
         compose.onNodeWithTag("subtitle-rich-editing").performClick()
         compose.runOnIdle {
-            assertEquals(SubtitleAppearance(true, SubtitleAlignment.BOTTOM_RIGHT, false), SubtitleAppearanceStore(app).load())
+            assertEquals(SubtitleAppearance(700, SubtitleAlignment.BOTTOM_RIGHT, false), SubtitleAppearanceStore(app).load())
             assertEquals("测试字幕", model.state.value.editorText)
         }
+    }
+    @Test fun legacyBoldPreferenceMigratesToFontWeight() {
+        app.getSharedPreferences("subtitle-appearance", 0).edit().putBoolean("bold", true).commit()
+        assertEquals(700, SubtitleAppearanceStore(app).load().fontWeight)
+        val preferences = app.getSharedPreferences("subtitle-appearance", 0)
+        assertFalse(preferences.contains("bold"))
+        assertEquals(700, preferences.getInt("fontWeight", 0))
     }
     @Test fun menuAndAlignmentFollowAppLanguageWithoutChangingTheCaptions() {
         val model = show()
         compose.runOnIdle { model.setUiLanguage(UiLanguage.ENGLISH) }
         compose.onNodeWithTag("editor-menu").performClick()
-        compose.onNodeWithText("Turn bold on").assertIsDisplayed()
+        compose.onNodeWithText("Change font weight").assertIsDisplayed()
         compose.onNodeWithText("Text alignment").assertIsDisplayed().performClick()
         compose.onNodeWithText("Top left").assertIsDisplayed()
         compose.onNodeWithText("Bottom right").assertIsDisplayed().performClick()

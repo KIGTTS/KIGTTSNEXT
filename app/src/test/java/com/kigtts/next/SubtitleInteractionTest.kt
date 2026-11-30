@@ -55,7 +55,7 @@ class SubtitleInteractionTest {
         ime(300)
         compose.onNodeWithTag("speech-editor").assertIsFocused().performTextInput("继续输入")
         compose.onNodeWithTag("editor-menu").performClick()
-        compose.onNodeWithText("打开粗体").assertExists()
+        compose.onNodeWithText("更改字重").assertExists()
         compose.onNodeWithTag("speech-editor").assertIsFocused()
         assertTrue(model.state.value.editing)
         back()
