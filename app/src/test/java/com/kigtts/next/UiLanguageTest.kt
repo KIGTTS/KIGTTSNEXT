@@ -46,7 +46,12 @@ class UiLanguageTest {
         }
         fun arguments(text: String) = Regex("\\{([a-zA-Z0-9_.-]+)\\}").findAll(text).map { it.groupValues[1] }.toSet()
         val standard = catalog("zh-CN")
-        for ((locale, caption) in listOf(UiLanguage.ENGLISH to "Flip captions", UiLanguage.KOREAN to "자막 뒤집기", UiLanguage.JAPANESE to "字幕を反転")) {
+        for ((locale, caption) in listOf(
+            UiLanguage.TRADITIONAL to "翻轉字幕",
+            UiLanguage.ENGLISH to "Flip captions",
+            UiLanguage.KOREAN to "자막 뒤집기",
+            UiLanguage.JAPANESE to "字幕を反転",
+        )) {
             val translated = catalog(locale.tag)
             assertEquals(standard.keys, translated.keys)
             for ((key, text) in translated) {
@@ -64,6 +69,22 @@ class UiLanguageTest {
         assertEquals(UiLanguage.STANDARD, UiLanguage.fromTag("de-DE"))
         assertEquals("Quick Text", catalog("en").getValue("quick.dock"))
         assertEquals("Quick Text · Hold to talk", catalog("en").getValue("quick.dock_voice"))
+    }
+
+    @Test fun traditionalChineseIsSelectableAndFollowsTheChineseScriptOrRegion() {
+        assertEquals(UiLanguage.TRADITIONAL, UiLanguage.fromTag("zh-Hant"))
+        assertEquals(UiLanguage.TRADITIONAL, UiLanguage.fromTag("zh-HK"))
+        assertEquals(UiLanguage.TRADITIONAL, UiLanguage.fromTag("zh-Hant-CN"))
+        assertEquals(UiLanguage.STANDARD, UiLanguage.fromTag("zh-Hans-HK"))
+        assertEquals(UiLanguage.TRADITIONAL, UiLanguage.fromSystem(LocaleList.forLanguageTags("fr-FR,zh-MO,en-US")))
+        val store = UiLanguageStore(app)
+        store.save(UiLanguage.TRADITIONAL)
+        assertEquals(UiLanguage.TRADITIONAL, store.selection())
+        assertEquals("zh-TW", store.load())
+        val upgrade = "KIGTTS 全新开始。你的快捷文本和名片都还在，先看看新样子吧~"
+        assertEquals(upgrade, app.uiCopy("onboarding.upgrade.body", locale = "zh-CN"))
+        assertEquals(upgrade, app.uiCopy("onboarding.upgrade.body", locale = "zh-CN-x-casual"))
+        assertEquals("KIGTTS 全新開始。你的快速文字和名片都還在，先看看新樣子吧~", app.uiCopy("onboarding.upgrade.body"))
     }
 
     @Test fun japaneseSettingsAndCameraUseJapaneseText() {

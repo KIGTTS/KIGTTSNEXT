@@ -8,6 +8,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCALES = ('zh-CN', 'en', 'ko', 'ja')
+BUILTIN_LOCALES = (*LOCALES, 'zh-TW')
 LITERAL = re.compile(r'"(?:\\.|[^"\\\n])+"')
 HAN = re.compile(r'[\u3400-\u9fff]')
 ARG = re.compile(r'\{([a-zA-Z0-9_.-]+)\}')
@@ -24,11 +25,12 @@ SHARED_JAPANESE_LABELS = frozenset({
     'camera.weather.source.open_meteo',
     'camera.weather.source.uapi',
     'common.confirm',
+    'quick_actions.lock_notification_title',
 })
 
 
-def verify(directory, check_japanese=False):
-    data = {tag: json.loads((directory / f'{tag}.json').read_text(encoding='utf-8')) for tag in LOCALES}
+def verify(directory, check_japanese=False, locales=LOCALES):
+    data = {tag: json.loads((directory / f'{tag}.json').read_text(encoding='utf-8')) for tag in locales}
     base = data['zh-CN']
     for tag, strings in data.items():
         if set(strings) != set(base):
@@ -42,7 +44,7 @@ def verify(directory, check_japanese=False):
         )]
         if untranslated:
             raise SystemExit(f'{directory} (ja): untranslated labels: {", ".join(sorted(untranslated))}')
-    print(f'{directory.name}: {len(base)} keys in each of {len(LOCALES)} locales')
+    print(f'{directory.name}: {len(base)} keys in each of {len(locales)} locales')
     return set(base)
 
 
@@ -88,9 +90,10 @@ def main():
     parser.add_argument('--plugin-sources', type=Path, default=ROOT.parent / 'KIGTTS-Plugins')
     parser.add_argument('--inventory', type=Path, help='Optional UTF-8 CSV. Matches also include presets, aliases, prompts and diagnostic strings.')
     args = parser.parse_args()
-    verify_host_keys(verify(ROOT / 'app/src/main/assets/i18n', check_japanese=True))
-    for directory in ('reading/src/main/resources/localization/reading', 'speech-recognition/src/main/resources/localization/recognition'):
-        verify(ROOT / directory)
+    verify_host_keys(verify(ROOT / 'app/src/main/assets/i18n', check_japanese=True, locales=BUILTIN_LOCALES))
+    for directory in ('market/src/main/assets/market/i18n', 'reading/src/main/resources/localization/reading',
+                      'speech-recognition/src/main/resources/localization/recognition'):
+        verify(ROOT / directory, locales=BUILTIN_LOCALES)
     for module in plugin_roots(args.plugin_sources):
         directory = module / 'src/main/assets/i18n'
         missing = [tag for tag in LOCALES if not (directory / f'{tag}.json').exists()]

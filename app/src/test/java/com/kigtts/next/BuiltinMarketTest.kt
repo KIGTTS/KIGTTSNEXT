@@ -34,7 +34,7 @@ class BuiltinMarketTest {
         data.file("catalogs/kept-source.json").apply {
             parentFile!!.mkdirs()
             writeText("""{"id":"test.market","name":"Local source","packages":[],"categories":[
-                {"id":"plugin.sample","name":"示例工具","localizations":{"en":"Sample tools","ko":"샘플 도구","ja":"サンプルツール"}}
+                {"id":"plugin.sample","name":"示例工具","localizations":{"zh-TW":"範例工具","en":"Sample tools","ko":"샘플 도구","ja":"サンプルツール"}}
             ]}""")
         }
 
@@ -52,6 +52,7 @@ class BuiltinMarketTest {
             for ((locale, title, category) in listOf(
                 Triple("zh-CN", "拓展市场", "示例工具"),
                 Triple("zh-CN-x-casual", "拓展市场", "示例工具"),
+                Triple("zh-TW", "擴充市集", "範例工具"),
                 Triple("en-US", "Extension Market", "Sample tools"),
                 Triple("ja-JP", "拡張マーケット", "サンプルツール"),
                 Triple("ko-KR", "확장 마켓", "샘플 도구"),

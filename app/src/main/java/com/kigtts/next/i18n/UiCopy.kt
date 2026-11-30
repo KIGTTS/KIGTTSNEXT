@@ -8,11 +8,13 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
 import com.kigtts.plugin.api.PluginStrings
 import org.json.JSONObject
+import java.util.Locale
 
 internal enum class UiLanguage(val tag: String, val label: String) {
     SYSTEM("system", ""),
     STANDARD("zh-CN", "简体中文"),
     CASUAL("zh-CN-x-casual", "简体中文（轻松版）"),
+    TRADITIONAL("zh-TW", "繁體中文"),
     ENGLISH("en", "English"),
     KOREAN("ko", "한국어"),
     JAPANESE("ja", "日本語");
@@ -29,10 +31,19 @@ internal enum class UiLanguage(val tag: String, val label: String) {
         }
 
         private fun match(tag: String?): UiLanguage? {
-            val base = tag?.substringBefore('-')
-            return entries.firstOrNull { it.tag.equals(tag, ignoreCase = true) }
-                ?: entries.firstOrNull { it.tag.equals(base, ignoreCase = true) }
-                ?: STANDARD.takeIf { base.equals("zh", ignoreCase = true) }
+            entries.firstOrNull { it.tag.equals(tag, ignoreCase = true) }?.let { return it }
+            val locale = Locale.forLanguageTag(tag.orEmpty())
+            if (locale.language == "zh") {
+                return when (locale.script) {
+                    "Hant" -> TRADITIONAL
+                    "Hans" -> STANDARD
+                    else -> when (locale.country) {
+                        "TW", "HK", "MO" -> TRADITIONAL
+                        else -> STANDARD
+                    }
+                }
+            }
+            return entries.firstOrNull { it.tag == locale.language }
         }
     }
 }

@@ -1,6 +1,7 @@
 package com.kigtts.next
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.geometry.Offset
 import androidx.lifecycle.ViewModelProvider
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.kigtts.next.i18n.UiLanguage
 import com.kigtts.next.state.AppViewModel
 import com.kigtts.next.state.HomePanel
 import com.kigtts.next.theme.ThemeMode
@@ -43,11 +45,22 @@ class FirstRunUiTest {
         val originalGroups = model.categories.value
         compose.onNodeWithTag("onboarding-welcome").assertIsDisplayed()
         compose.onNodeWithTag("onboarding-welcome-wordmark").assertIsDisplayed()
+        compose.onNodeWithText("初次见面").assertIsDisplayed()
+        val primaryAction = compose.onNodeWithTag("onboarding-next")
+        primaryAction.assertTextEquals("开始吧")
         val language = compose.onNodeWithTag("onboarding-language")
         language.performClick()
         compose.onNodeWithTag("onboarding-language/system").assertIsSelected()
         compose.onNodeWithTag("onboarding-language/en").performClick()
         assertEquals("en", model.state.value.uiLocale)
+        primaryAction.assertTextEquals("Let’s go")
+        language.performClick()
+        compose.onNodeWithTag("onboarding-language/zh-CN-x-casual").performClick()
+        compose.onNodeWithText("你好呀").assertIsDisplayed()
+        primaryAction.assertTextEquals("开始吧")
+        language.performClick()
+        compose.onNodeWithTag("onboarding-language/zh-TW").performClick()
+        assertEquals("zh-TW", model.state.value.uiLocale)
         language.performClick()
         compose.onNodeWithTag("onboarding-language/system").performClick()
         assertTrue(model.state.value.followsSystemUiLanguage)
@@ -67,7 +80,7 @@ class FirstRunUiTest {
         awaitStep(guide, FirstRunStep.WELCOME)
         val clover = compose.onNodeWithTag("onboarding-clover")
         val welcomeFlowerTop = clover.fetchSemanticsNode().boundsInRoot.top
-        assertTrue("The welcome flower clears the wordmark and copy", welcomeFlowerTop >= copy.bottom)
+        assertTrue("Welcome flower starts at $welcomeFlowerTop, after the copy ends at ${copy.bottom}", welcomeFlowerTop >= copy.bottom)
         compose.mainClock.autoAdvance = false
         compose.onNodeWithTag("onboarding-next").performClick()
         compose.mainClock.advanceTimeBy(160)
@@ -78,6 +91,7 @@ class FirstRunUiTest {
         assertTrue(movingFlowerTop < welcomeFlowerTop)
         assertTrue(movingFlowerTop > appearanceFlowerTop)
         compose.onNodeWithTag("onboarding-appearance").assertIsDisplayed()
+        primaryAction.assertTextEquals("就这个")
         compose.onNodeWithTag("onboarding-brand").assertIsDisplayed()
         compose.onNodeWithTag("onboarding-progress").assertIsDisplayed()
         assertEquals(pageTop, compose.onNodeWithTag("onboarding-pages").fetchSemanticsNode().boundsInRoot.top, 1f)
@@ -98,11 +112,17 @@ class FirstRunUiTest {
         compose.onNodeWithTag("onboarding-next").performClick()
         awaitStep(guide, FirstRunStep.FEATURES)
         compose.onNodeWithTag("onboarding-features").assertIsDisplayed()
+        primaryAction.assertTextEquals("继续")
+        compose.onNodeWithText("最常用的三样").assertIsDisplayed()
         screenshot("features")
         swipeForward()
         awaitStep(guide, FirstRunStep.FEATURES)
         compose.onNodeWithTag("onboarding-next").performClick()
         awaitStep(guide, FirstRunStep.PRESETS)
+        primaryAction.assertTextEquals("带上这些")
+        compose.onNodeWithText("勾上的分组会放到底部快捷文本里，现在不添加的话之后也可以在「备份与还原」里添加和恢复")
+            .assertIsDisplayed()
+        screenshot("presets-copy")
         compose.onNodeWithTag("onboarding-preset/general").performScrollTo().assertIsOn()
         compose.onNodeWithTag("onboarding-preset-icon/general", useUnmergedTree = true).assertIsDisplayed()
         val generalTop = compose.onNodeWithTag("onboarding-preset/general").fetchSemanticsNode().boundsInRoot.top
@@ -119,6 +139,7 @@ class FirstRunUiTest {
         compose.onNodeWithTag("onboarding-next").performClick()
         awaitStep(guide, FirstRunStep.PERMISSIONS)
         compose.onNodeWithTag("onboarding-permissions").assertIsDisplayed()
+        primaryAction.assertTextEquals("开始使用")
         compose.onNodeWithTag("speech-editor").assertDoesNotExist()
         compose.onNodeWithTag("onboarding-next").assertIsNotEnabled()
         compose.onNodeWithText("试试快捷文本").assertDoesNotExist()
@@ -135,6 +156,7 @@ class FirstRunUiTest {
             compose.waitForIdle()
         }
         compose.onNodeWithTag("onboarding-consent").performScrollTo().assertIsOff().performClick().assertIsOn()
+        compose.onNodeWithText("我已阅读隐私政策并同意用户协议").assertIsDisplayed()
         screenshot("permissions")
         compose.onNodeWithTag("onboarding-next").performClick()
         compose.onNodeWithTag("speech-editor").assertIsDisplayed()
@@ -145,6 +167,7 @@ class FirstRunUiTest {
         assertEquals(originalItems, restarted.phrases.value.take(originalItems.size))
         assertEquals(originalItems.size + 17, restarted.phrases.value.size)
         compose.waitUntil(5_000) { compose.onAllNodesWithTag("home-tip-panel").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("点一下或往上滑，常用的话都在这儿").assertIsDisplayed()
         assertTipClearsAnchor("home-tip-panel", "dock-main")
         compose.mainClock.autoAdvance = false
         compose.onNodeWithText("知道了").performClick()
@@ -159,6 +182,30 @@ class FirstRunUiTest {
         compose.activityRule.scenario.recreate()
         compose.onNodeWithTag("onboarding-permissions").assertDoesNotExist()
         compose.onNodeWithTag("home-tip-panel").assertDoesNotExist()
+    }
+
+    @Test fun upgradeUsesTheSameWelcomeCopyInBothChineseTonesAndStartsFromFeatures() {
+        compose.runOnIdle {
+            compose.activity.getSharedPreferences("first-run", Context.MODE_PRIVATE)
+                .edit().putBoolean("original-upgrade", true).apply()
+        }
+        compose.activityRule.scenario.recreate()
+        val guide = FirstRunStore(compose.activity)
+        val copy = "KIGTTS 全新开始。你的快捷文本和名片都还在，先看看新样子吧~"
+        val primaryAction = compose.onNodeWithTag("onboarding-next")
+        compose.onNodeWithText("欢迎回来").assertIsDisplayed()
+        compose.onNodeWithText(copy).assertIsDisplayed()
+        compose.onNodeWithTag("onboarding-language").performClick()
+        compose.onNodeWithTag("onboarding-language/zh-CN-x-casual").performClick()
+        compose.onNodeWithText(copy).assertIsDisplayed()
+        primaryAction.assertTextEquals("开始吧").performClick()
+        awaitStep(guide, FirstRunStep.APPEARANCE)
+        primaryAction.assertTextEquals("就这个").performClick()
+        awaitStep(guide, FirstRunStep.FEATURES)
+        primaryAction.assertTextEquals("开始使用").assertIsEnabled().performClick()
+        awaitStep(guide, FirstRunStep.COMPLETE)
+        compose.onNodeWithTag("speech-editor").assertIsDisplayed()
+        compose.runOnIdle { ViewModelProvider(compose.activity)[AppViewModel::class.java].setUiLanguage(UiLanguage.SYSTEM) }
     }
 
     @Test fun appearanceStepSelectsCropsAndStoresABackground() {
@@ -242,12 +289,14 @@ class FirstRunUiTest {
         compose.onNodeWithTag("home-tip-cursor").assertDoesNotExist()
         compose.runOnIdle { model.text("今天想试试光标横条") }
         compose.waitUntil(5_000) { compose.onAllNodesWithTag("home-tip-cursor").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("在底部横条上左右滑，光标就跟着走").assertIsDisplayed()
         assertTipClearsAnchor("home-tip-cursor", "cursor-track")
         screenshot("cursor-tip")
         assertTrue(guide.seen(HomeTip.CURSOR))
         compose.onNodeWithText("知道了").performClick()
         compose.runOnIdle { model.editing(false) }
         compose.waitUntil(5_000) { compose.onAllNodesWithTag("home-tip-subtitle_menu").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("左上角的菜单里能改对齐、加粗，还能把这句话存成快捷文本").assertIsDisplayed()
         assertTipClearsAnchor("home-tip-subtitle_menu", "subtitle-toolbar-start")
         assertTrue(guide.seen(HomeTip.SUBTITLE_MENU))
         compose.onNode(hasText("知道了") and hasAnyAncestor(hasTestTag("home-tip-subtitle_menu"))).performClick()
@@ -258,6 +307,7 @@ class FirstRunUiTest {
         compose.onNodeWithTag("home-tip-quick_edit").assertDoesNotExist()
         compose.onNodeWithTag("quick-edit-done").performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithTag("home-tip-quick_edit").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("长按快捷文本能编辑，按住拖动能排序。不想用了，去「操作反馈」关掉").assertIsDisplayed()
         assertTipClearsAnchor("home-tip-quick_edit", "dock-start")
         screenshot("quick-edit-tip")
         compose.onNodeWithText("开启").performClick()

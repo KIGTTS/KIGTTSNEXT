@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_personal_card">個人名片</string>
+    <string name="widget_personal_card_description">在桌面查看名片、顯示 QR Code 或分享名片</string>
+    <string name="widget_quick_entry">快速入口</string>
+    <string name="widget_quick_entry_description">開啟字幕板、畫板或相機</string>
+</resources>

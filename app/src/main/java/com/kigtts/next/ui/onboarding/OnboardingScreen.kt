@@ -34,6 +34,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.Role
@@ -77,6 +79,7 @@ internal fun OnboardingScreen(progress: FirstRunStore, settings: ThemeSettings, 
     val step = pages[pager.settledPage]
     val motion = !reducedMotion && ValueAnimator.areAnimatorsEnabled()
     val (flowerTilt, characterTilt) = rememberOnboardingTilt(motion)
+    var welcomeCopyBottom by remember { mutableFloatStateOf(0f) }
     val entrance = remember { Animatable(if (motion) 0f else 1f) }
     LaunchedEffect(motion) {
         if (motion) entrance.animateTo(1f, tween(240)) else entrance.snapTo(1f)
@@ -109,7 +112,7 @@ internal fun OnboardingScreen(progress: FirstRunStore, settings: ThemeSettings, 
 
     BackHandler(document == null, onBack = ::back)
     SecondaryPageSurface(settings, Modifier.fillMaxSize().clipToBounds()) {
-        OnboardingFlowers(reducedMotion, flowerTilt) {
+        OnboardingFlowers(reducedMotion, flowerTilt, welcomeCopyBottom = { welcomeCopyBottom }) {
             1f - (pager.currentPage + pager.currentPageOffsetFraction).coerceIn(0f, 1f)
         }
         Column(
@@ -152,7 +155,8 @@ internal fun OnboardingScreen(progress: FirstRunStore, settings: ThemeSettings, 
                     OnboardingWelcomePage(
                         step == FirstRunStep.WELCOME, !motion, characterTilt,
                         language, changeLanguage, upgrade = progress.upgrade,
-                        copyModifier = Modifier.graphicsLayer { alpha = entrance.value },
+                        copyModifier = Modifier.graphicsLayer { alpha = entrance.value }
+                            .onGloballyPositioned { welcomeCopyBottom = it.positionInRoot().y + it.size.height },
                     )
                     return@HorizontalPager
                 }
@@ -217,11 +221,17 @@ internal fun OnboardingScreen(progress: FirstRunStore, settings: ThemeSettings, 
                     ),
                 ) {
                     Crossfade(
-                        targetState = step == pages.last(),
+                        targetState = when {
+                            step == pages.last() -> "onboarding.start"
+                            step == FirstRunStep.WELCOME -> "onboarding.begin"
+                            step == FirstRunStep.APPEARANCE -> "onboarding.appearance.confirm"
+                            step == FirstRunStep.PRESETS -> "onboarding.presets.confirm"
+                            else -> "onboarding.next"
+                        },
                         animationSpec = tween(if (motion) 200 else 0),
                         label = "Onboarding primary action",
-                    ) { lastPage ->
-                        Text(uiText(if (lastPage) "onboarding.start" else "onboarding.next"))
+                    ) { action ->
+                        Text(uiText(action))
                     }
                 }
             }

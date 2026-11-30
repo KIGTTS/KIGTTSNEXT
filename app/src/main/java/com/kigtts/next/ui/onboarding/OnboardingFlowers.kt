@@ -84,14 +84,18 @@ internal fun rememberOnboardingTilt(enabled: Boolean): Pair<State<Offset>, State
 }
 
 @Composable
-internal fun BoxScope.OnboardingFlowers(reducedMotion: Boolean, tilt: State<Offset>, welcomeFraction: () -> Float) {
+internal fun BoxScope.OnboardingFlowers(
+    reducedMotion: Boolean, tilt: State<Offset>, welcomeCopyBottom: () -> Float, welcomeFraction: () -> Float,
+) {
     val motion = !reducedMotion && ValueAnimator.areAnimatorsEnabled()
     val colors = MaterialTheme.colorScheme
+    val cloverTop = 222.dp
     Flower("flower", 190.dp, .9f, 16f, colors.primaryContainer.copy(alpha = .76f), tilt, motion,
         Modifier.align(Alignment.TopEnd).offset(x = 72.dp, y = (-44).dp))
     Flower("clover", 116.dp, .55f, -23f, colors.tertiaryContainer.copy(alpha = .7f), tilt, motion,
-        Modifier.align(Alignment.TopStart).offset(x = (-38).dp, y = 222.dp).graphicsLayer {
-            translationY = 72.dp.toPx() * welcomeFraction()
+        Modifier.align(Alignment.TopStart).offset(x = (-38).dp, y = cloverTop).graphicsLayer {
+            val clearCopy = welcomeCopyBottom() + 24.dp.toPx() - cloverTop.toPx()
+            translationY = maxOf(72.dp.toPx(), clearCopy) * welcomeFraction()
         }.testTag("onboarding-clover"))
     Flower("cookie", 212.dp, .75f, -12f, colors.primaryContainer.copy(alpha = .36f), tilt, motion,
         Modifier.align(Alignment.CenterStart).offset(x = (-120).dp, y = 36.dp))
