@@ -1,7 +1,18 @@
 package com.kigtts.next.ui.onboarding
 
+import android.animation.ValueAnimator
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kigtts.next.i18n.LocalUiLocale
 import com.kigtts.next.i18n.UiLanguage
@@ -13,11 +24,36 @@ import com.kigtts.next.ui.components.ProvideButtonFeedback
 @Composable
 internal fun FirstRunHost(model: AppViewModel, progress: FirstRunStore, startup: NativeStartup,
     complete: () -> Unit, exit: () -> Unit) {
-    var finished by remember(progress) { mutableStateOf(progress.step() == FirstRunStep.COMPLETE) }
-    if (finished) {
+    val startedInHome = remember(progress) { progress.step() == FirstRunStep.COMPLETE }
+    if (startedInHome) {
         KigttsApp(model, progress, startup)
         return
     }
+    var finished by remember(progress) { mutableStateOf(false) }
+    AnimatedContent(
+        targetState = finished,
+        modifier = Modifier.fillMaxSize(),
+        transitionSpec = {
+            val motion = ValueAnimator.areAnimatorsEnabled() && !model.state.value.subtitleAppearance.reducedMotion
+            if (motion) {
+                ((fadeIn(tween(200, delayMillis = 100)) +
+                    slideInVertically(tween(200, delayMillis = 100)) { it / 32 }) togetherWith
+                    fadeOut(tween(110))).using(null)
+            } else {
+                (EnterTransition.None togetherWith ExitTransition.None).using(null)
+            }
+        },
+        label = "Onboarding completion",
+    ) { showHome ->
+        if (showHome) KigttsApp(model, progress, startup)
+        else FirstRunGuide(model, progress, startup, active = !finished,
+            complete = { finished = true; complete() }, exit = exit)
+    }
+}
+
+@Composable
+private fun FirstRunGuide(model: AppViewModel, progress: FirstRunStore, startup: NativeStartup, active: Boolean,
+    complete: () -> Unit, exit: () -> Unit) {
     val state by model.state.collectAsStateWithLifecycle()
     KigttsTheme(state.theme) {
         val colors = MaterialTheme.colorScheme
@@ -28,7 +64,7 @@ internal fun FirstRunHost(model: AppViewModel, progress: FirstRunStore, startup:
                 OnboardingScreen(progress, state.theme, state.subtitleAppearance.reducedMotion,
                     language, model::setUiLanguage, model::theme,
                     savePresets = { model.installQuickTextPresets(it, firstRun = true) },
-                    complete = { finished = true; complete() }, exit = exit)
+                    complete = complete, exit = exit, active = active)
             }
         }
     }

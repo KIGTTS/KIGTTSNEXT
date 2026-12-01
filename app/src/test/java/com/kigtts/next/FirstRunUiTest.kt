@@ -158,7 +158,17 @@ class FirstRunUiTest {
         compose.onNodeWithTag("onboarding-consent").performScrollTo().assertIsOff().performClick().assertIsOn()
         compose.onNodeWithText("我已阅读隐私政策并同意用户协议").assertIsDisplayed()
         screenshot("permissions")
-        compose.onNodeWithTag("onboarding-next").performClick()
+        compose.mainClock.autoAdvance = false
+        try {
+            primaryAction.performClick()
+            compose.mainClock.advanceTimeBy(64)
+            compose.onNodeWithTag("onboarding-permissions").assertExists()
+            compose.onNodeWithTag("speech-editor").assertExists()
+            compose.mainClock.advanceTimeBy(360)
+        } finally {
+            compose.mainClock.autoAdvance = true
+        }
+        compose.onNodeWithTag("onboarding-permissions").assertDoesNotExist()
         compose.onNodeWithTag("speech-editor").assertIsDisplayed()
         assertNull(model.state.value.panel)
         assertEquals(FirstRunStep.COMPLETE, guide.step())
@@ -202,10 +212,24 @@ class FirstRunUiTest {
         awaitStep(guide, FirstRunStep.APPEARANCE)
         primaryAction.assertTextEquals("就这个").performClick()
         awaitStep(guide, FirstRunStep.FEATURES)
-        primaryAction.assertTextEquals("开始使用").assertIsEnabled().performClick()
+        val model = ViewModelProvider(compose.activity)[AppViewModel::class.java]
+        compose.runOnIdle {
+            model.setSubtitleAppearance(model.state.value.subtitleAppearance.copy(reducedMotion = true))
+        }
+        compose.mainClock.autoAdvance = false
+        try {
+            primaryAction.assertTextEquals("开始使用").assertIsEnabled().performClick()
+            compose.mainClock.advanceTimeBy(48)
+            compose.onNodeWithTag("onboarding-features").assertDoesNotExist()
+        } finally {
+            compose.mainClock.autoAdvance = true
+        }
         awaitStep(guide, FirstRunStep.COMPLETE)
         compose.onNodeWithTag("speech-editor").assertIsDisplayed()
-        compose.runOnIdle { ViewModelProvider(compose.activity)[AppViewModel::class.java].setUiLanguage(UiLanguage.SYSTEM) }
+        compose.runOnIdle {
+            model.setUiLanguage(UiLanguage.SYSTEM)
+            model.setSubtitleAppearance(model.state.value.subtitleAppearance.copy(reducedMotion = false))
+        }
     }
 
     @Test fun appearanceStepSelectsCropsAndStoresABackground() {

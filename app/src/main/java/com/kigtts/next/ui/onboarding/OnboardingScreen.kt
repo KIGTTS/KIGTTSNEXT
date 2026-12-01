@@ -64,7 +64,7 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun OnboardingScreen(progress: FirstRunStore, settings: ThemeSettings, reducedMotion: Boolean,
     language: UiLanguage, changeLanguage: (UiLanguage) -> Unit, changeTheme: (ThemeSettings) -> Unit,
-    savePresets: (Set<String>) -> Unit, complete: () -> Unit, exit: () -> Unit) {
+    savePresets: (Set<String>) -> Unit, complete: () -> Unit, exit: () -> Unit, active: Boolean) {
     val scope = rememberCoroutineScope()
     var document by rememberSaveable { mutableStateOf<SettingsCategory?>(null) }
     var accepted by rememberSaveable { mutableStateOf(progress.agreementAccepted()) }
@@ -90,7 +90,7 @@ internal fun OnboardingScreen(progress: FirstRunStore, settings: ThemeSettings, 
     }
 
     fun move(target: Int) {
-        if (pager.isScrollInProgress) return
+        if (!active || pager.isScrollInProgress) return
         scope.launch {
             if (motion) pager.animateScrollToPage(target, animationSpec = tween(320))
             else pager.scrollToPage(target)
@@ -98,19 +98,20 @@ internal fun OnboardingScreen(progress: FirstRunStore, settings: ThemeSettings, 
     }
 
     fun back() {
-        if (pager.isScrollInProgress) return
+        if (!active || pager.isScrollInProgress) return
         val current = pager.settledPage
         if (current == 0) exit() else move(current - 1)
     }
 
     fun finish() {
-        if (pager.settledPage != pages.lastIndex || !progress.upgrade && !accepted) return
+        if (!active || progress.step() == FirstRunStep.COMPLETE ||
+            pager.settledPage != pages.lastIndex || !progress.upgrade && !accepted) return
         progress.visit(pages.last())
         if (!progress.upgrade) savePresets(presetGroups)
         if (progress.finish(agreementConfirmed = accepted)) complete()
     }
 
-    BackHandler(document == null, onBack = ::back)
+    BackHandler(active && document == null, onBack = ::back)
     SecondaryPageSurface(settings, Modifier.fillMaxSize().clipToBounds()) {
         OnboardingFlowers(reducedMotion, flowerTilt, welcomeCopyBottom = { welcomeCopyBottom }) {
             1f - (pager.currentPage + pager.currentPageOffsetFraction).coerceIn(0f, 1f)
