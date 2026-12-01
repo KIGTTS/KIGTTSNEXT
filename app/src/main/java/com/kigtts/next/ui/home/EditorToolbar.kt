@@ -43,7 +43,7 @@ fun EditorToolbar(state: AppState, model: AppViewModel, onFontAdjustment: (Boole
     Box {
         Row(Modifier.fillMaxWidth()) {
             FontToolbarSwap(fontBar, copy("subtitle.font"), Modifier.weight(.68f)) { expanded ->
-            if (expanded) InlineFontBar(copy("subtitle.font"), state.subtitleSizePercent, SubtitleSize.range, {
+            if (expanded) InlineFontBar(copy("subtitle.font"), state.subtitleSizePercent, SubtitleSize.range, SubtitleSize.DEFAULT_PERCENT, {
                 reportFontAdjustment(true)
                 model.setSubtitleSizePercent(it)
             },

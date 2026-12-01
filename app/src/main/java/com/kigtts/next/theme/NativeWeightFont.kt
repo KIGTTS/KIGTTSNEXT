@@ -32,26 +32,33 @@ internal fun List<WeightFontSource>.sourceFor(weight: Int, italic: Boolean = fal
     return matching.firstOrNull { it.axis != null } ?: matching.minByOrNull { abs(it.weight - weight) }
 }
 
-internal fun List<WeightFontSource>.preparedFonts(weight: Int, matchWeight: FontWeight, bold: Boolean): List<Font> =
-    listOfNotNull(sourceFor(weight) ?: first(), sourceFor(weight, italic = true))
-        .distinct().map { it.preparedFont(weight, matchWeight, bold) }
+internal fun List<WeightFontSource>.preparedFonts(weight: Int, matchWeight: FontWeight, bold: Boolean): List<Font> {
+    val normal = sourceFor(weight) ?: first()
+    val italic = sourceFor(weight, italic = true) ?: normal
+    // Resolve both styles here so Compose cannot replace the synthetic bold while adding slant.
+    return listOf(
+        normal.preparedFont(weight, matchWeight, FontStyle.Normal, bold),
+        italic.preparedFont(weight, matchWeight, FontStyle.Italic, bold),
+    )
+}
 
-private data class NativeWeightKey(val source: WeightFontSource, val variation: Int?, val bold: Boolean)
+private data class NativeWeightKey(val source: WeightFontSource, val variation: Int?)
 private val nativeWeightFaces = LruCache<NativeWeightKey, Typeface>(40)
 
-private fun WeightFontSource.preparedFont(variation: Int, matchWeight: FontWeight, bold: Boolean): Font {
+private fun WeightFontSource.preparedFont(variation: Int, matchWeight: FontWeight, style: FontStyle, bold: Boolean): Font {
     val value = axis?.clamp(variation)
-    val key = NativeWeightKey(this, value, bold)
-    val native = nativeWeightFaces.get(key) ?: run {
+    val key = NativeWeightKey(this, value)
+    val base = nativeWeightFaces.get(key) ?: run {
         // The axis selects the outlines. A normal style label lets Android synthesize bold
         // on those outlines, including at the maximum value of the axis.
-        val base = Typeface.Builder(file).setTtcIndex(index).setWeight(400).setItalic(italic).apply {
+        val typeface = Typeface.Builder(file).setTtcIndex(index).setWeight(400).setItalic(italic).apply {
             if (value != null) setFontVariationSettings("'wght' $value")
         }.build() ?: error("Could not prepare the selected font")
-        (if (bold) Typeface.create(base, if (italic) Typeface.BOLD_ITALIC else Typeface.BOLD) else base)
-            .also { nativeWeightFaces.put(key, it) }
+        typeface.also { nativeWeightFaces.put(key, it) }
     }
-    return PreparedWeightFont(native, matchWeight, if (italic) FontStyle.Italic else FontStyle.Normal)
+    val nativeStyle = (if (bold) Typeface.BOLD else Typeface.NORMAL) or
+        (if (style == FontStyle.Italic) Typeface.ITALIC else Typeface.NORMAL)
+    return PreparedWeightFont(Typeface.create(base, nativeStyle), matchWeight, style)
 }
 
 private class PreparedWeightFont(

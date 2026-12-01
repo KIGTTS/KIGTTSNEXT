@@ -4,6 +4,8 @@ package com.kigtts.engines.speechservice
 import com.kigtts.plugin.api.*
 import java.util.Locale
 
+const val SPEECH_RATE_SLIDER_ACTION = "service.speech-synthesis.rate.value"
+
 /** Configuration and voice selection use the host's grouped settings renderer. */
 internal class SpeechServicePages(private val settings: ServiceSettings, private val cacheBytes: () -> Long = { 0L },
     private val providers: () -> List<TtsProvider>) {
@@ -19,7 +21,7 @@ internal class SpeechServicePages(private val settings: ServiceSettings, private
             return PluginPage(id, t("manager"), actions + buildList<PageBlock> {
                 add(PageBlock.Group(t("read_aloud"), listOf(
                     PageBlock.Input(t("voice"), voice?.name ?: t("system_default"), "library", icon = PluginIcon.SPEAKER),
-                    PageBlock.Slider(PluginControl.Slider(t("speed"), "save-rate", settings.rate, .25f, 4f, suffix = "×")))))
+                    PageBlock.Slider(PluginControl.Slider(t("speed"), SPEECH_RATE_SLIDER_ACTION, settings.rate, .25f, 4f, suffix = "×")))))
                 if (pack != null && pack.parameters.isNotEmpty()) {
                     val controls = packSettingsControls(PackEntry(requireNotNull(source), pack)).controls.filterIsInstance<PluginControl.Slider>()
                     add(PageBlock.Group(pack.metadata.name, controls.map { PageBlock.Slider(it) }))

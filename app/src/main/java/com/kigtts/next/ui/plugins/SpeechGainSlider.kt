@@ -9,9 +9,11 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.*
 import com.kigtts.next.audio.*
+import com.kigtts.next.ui.components.DetentTrack
 import com.kigtts.plugin.api.PluginControl
 import java.util.Locale
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable internal fun SpeechGainSlider(control: PluginControl.Slider, modifier: Modifier, enabled: Boolean, continuous: Boolean, change: (String) -> Unit) {
     var value by remember(control.value) { mutableFloatStateOf(control.value.takeIf(Float::isFinite)?.coerceIn(0f, 10f) ?: 1f) }
     val haptic = LocalHapticFeedback.current
@@ -27,7 +29,8 @@ import java.util.Locale
             value = next
             if (continuous) change(value.toString())
         }, enabled = enabled, onValueChangeFinished = { change(value.toString()) },
-            modifier = Modifier.fillMaxWidth().semantics { contentDescription = control.title; stateDescription = gainDescription })
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = control.title; stateDescription = gainDescription },
+            track = { DetentTrack(it, speechGainPosition(1f), enabled = enabled) })
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             listOf("0", "1", "10").forEach { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }

@@ -1079,6 +1079,8 @@
   "feedback.exit_question": "在主界面按返回键时，你更习惯哪种方式？可在设置的“操作反馈”中更改。",
   "fonts.size": "字号",
   "fonts.interface_bold": "界面粗体",
+  "fonts.weight_default": "使用字体默认字重",
+  "fonts.weight_preview": "字体预览",
   "fonts.weight": "字重",
   "navigation.safe_mode": "安全模式",
   "common.import": "导入",

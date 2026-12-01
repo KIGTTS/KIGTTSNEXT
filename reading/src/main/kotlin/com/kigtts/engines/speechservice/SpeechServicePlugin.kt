@@ -189,8 +189,8 @@ class SpeechServicePlugin(private val shortcutTexts: Flow<Map<String, String>> =
                 if (settings.provider == id) { settings.voice = providers().firstOrNull { it.pluginId == id }?.info?.selectedVoiceId; settings.save() }
                 PluginOutcome.RefreshUi
             }
-            "rate" -> PluginOutcome.Controls(t("speed"), listOf(PluginControl.Slider(t("speed"), "save-rate", settings.rate, .25f, 4f, suffix = "×")))
-            "save-rate" -> {
+            "rate" -> PluginOutcome.Controls(t("speed"), listOf(PluginControl.Slider(t("speed"), SPEECH_RATE_SLIDER_ACTION, settings.rate, .25f, 4f, suffix = "×")))
+            "save-rate", SPEECH_RATE_SLIDER_ACTION -> {
                 val value = context.inputs["value"]?.toFloatOrNull(); require(value != null && value.isFinite() && value in .25f..4f)
                 settings.rate = value; settings.save(); PluginOutcome.NoAction
             }

@@ -1,6 +1,7 @@
 package com.kigtts.next.ui.home
 
 import com.kigtts.next.i18n.uiText
+import com.kigtts.next.audio.CaptionFontSettings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,7 +14,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.Slider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -24,6 +24,7 @@ import com.kigtts.next.state.AppViewModel
 import com.kigtts.next.state.Destination
 import com.kigtts.next.theme.AppearanceCardSurface
 import com.kigtts.next.ui.components.MaterialSymbols
+import com.kigtts.next.ui.components.DetentSlider
 import com.kigtts.next.ui.components.LocalCornerRadius
 import com.kigtts.next.ui.components.MotionAlertDialog
 import com.kigtts.next.ui.components.dialogFeedbackClick
@@ -59,7 +60,8 @@ internal fun ListeningQuickSettings(model: AppViewModel, size: Float, dismiss: (
             verticalArrangement = Arrangement.spacedBy(2.dp)) {
             SettingItem(uiText("listening.text_size"), "", MaterialSymbols.vector("format_size"),
                 SettingPosition.FIRST) {
-                Slider(size, model::setCaptionTextSize, Modifier.fillMaxWidth(), valueRange = 10f..64f)
+                DetentSlider(size, model::setCaptionTextSize, CaptionFontSettings.PANEL_RANGE,
+                    CaptionFontSettings.PANEL_DEFAULT, Modifier.fillMaxWidth())
             }
             CaptionWindowSettingRow(SettingPosition.MIDDLE) {
                 dismiss()

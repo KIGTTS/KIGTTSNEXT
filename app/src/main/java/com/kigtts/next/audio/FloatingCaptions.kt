@@ -36,6 +36,7 @@ import com.kigtts.next.i18n.UiLanguage
 import com.kigtts.next.theme.KigttsTheme
 import com.kigtts.next.theme.ThemeSettings
 import com.kigtts.next.ui.components.MaterialSymbols
+import com.kigtts.next.ui.components.DetentSlider
 import com.kigtts.next.ui.components.CornerNeighbors
 import com.kigtts.next.ui.components.LocalCornerRadius
 import com.kigtts.next.ui.components.connectedShape
@@ -159,8 +160,9 @@ private fun FloatingCaptionContent(state: FloatingCaptions.Content, move: (Float
                 }
                 CaptionWindowActions(state.active, toggle, close)
             }
-            if (showSize) Slider(state.size, resize, Modifier.fillMaxWidth().padding(horizontal = 4.dp)
-                .semantics { contentDescription = copy("listening.window_size") }, valueRange = CaptionFontSettings.WINDOW_RANGE, onValueChangeFinished = saveSize)
+            if (showSize) DetentSlider(state.size, resize, CaptionFontSettings.WINDOW_RANGE, CaptionFontSettings.WINDOW_DEFAULT,
+                Modifier.fillMaxWidth().padding(horizontal = 4.dp).semantics { contentDescription = copy("listening.window_size") },
+                onValueChangeFinished = saveSize)
             val maxHeight = with(LocalDensity.current) { (state.size * 5.4f).sp.toDp() }.coerceAtMost(240.dp)
             ListeningCaptionContent(state.text, state.size, singleLine = false,
                 Modifier.fillMaxWidth().padding(horizontal = 4.dp).heightIn(max = maxHeight)

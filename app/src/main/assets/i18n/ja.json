@@ -1079,6 +1079,8 @@
   "feedback.exit_question": "ホーム画面での戻る操作を選んでください。後から操作フィードバックの設定で変更できます。",
   "fonts.size": "文字サイズ",
   "fonts.interface_bold": "画面の文字を太字にする",
+  "fonts.weight_default": "フォントの既定値",
+  "fonts.weight_preview": "フォントのプレビュー",
   "fonts.weight": "文字の太さ",
   "navigation.safe_mode": "セーフモード",
   "common.import": "インポート",

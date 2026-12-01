@@ -91,9 +91,10 @@ class VariableFontTest {
         val key = AppearanceAssets(app).importFont(Uri.fromFile(fixture()))
         val theme = ThemeSettings(font = key, fontWeight = 1000)
         val resolver = createFontFamilyResolver(app)
+        fun resolve(style: TextStyle) = resolver.resolve(style.fontFamily, style.fontWeight ?: FontWeight.Normal,
+            style.fontStyle ?: FontStyle.Normal, FontSynthesis.Style).value as android.graphics.Typeface
         fun ink(style: TextStyle): Long {
-            val face = resolver.resolve(style.fontFamily, style.fontWeight ?: FontWeight.Normal,
-                FontStyle.Normal, FontSynthesis.Style).value as android.graphics.Typeface
+            val face = resolve(style)
             val bitmap = Bitmap.createBitmap(640, 96, Bitmap.Config.ARGB_8888)
             Canvas(bitmap).drawText("Ag KIGTTS", 4f, 76f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 textSize = 64f
@@ -104,20 +105,35 @@ class VariableFontTest {
             bitmap.recycle()
             return pixels.sumOf { Color.alpha(it).toLong() }
         }
-        val regular = loadAppearanceFont(app, key, 1000)
+        val regular = loadAppearanceFont(app, key, 1000, includeRichText = true)
         val bold = loadAppearanceFont(app, key, 1000, bold = true)
         for (role in listOf(FontWeight.SemiBold, FontWeight.Normal)) {
             val style = TextStyle(fontWeight = role)
             assertTrue(ink(bold.apply(style)) > ink(regular.apply(style)))
         }
+        val italic = TextStyle(fontStyle = FontStyle.Italic)
+        val themedItalic = regular.apply(italic)
+        assertTrue(ink(themedItalic.merge(regular.richEmphasis)) > ink(themedItalic))
+        assertEquals(ink(bold.apply(italic)), ink(themedItalic.merge(regular.richEmphasis)))
         val base = loadSubtitleTypeface(app, theme, SubtitleAppearance())
         val allBold = loadSubtitleTypeface(app, theme, SubtitleAppearance(bold = true))
-        val text = formattedText("Ag KIGTTS", listOf(TextFormatRun(0, 2, TextFormat.BOLD)), base.emphasis)
-        val marked = text.spanStyles.single()
-        assertEquals(0, marked.start)
-        assertEquals(2, marked.end)
         val plainStyle = base.apply(TextStyle())
-        assertEquals(ink(allBold.apply(TextStyle())), ink(plainStyle.merge(marked.item)))
-        assertTrue(ink(plainStyle.merge(marked.item)) > ink(plainStyle))
+        val fullBoldStyle = allBold.apply(TextStyle())
+        for (slanted in listOf(false, true)) {
+            val kinds = if (slanted) listOf(TextFormat.ITALIC, TextFormat.BOLD) else listOf(TextFormat.BOLD)
+            val style = if (slanted) TextStyle(fontStyle = FontStyle.Italic) else TextStyle()
+            val onlySlant = plainStyle.merge(style)
+            val fullBold = fullBoldStyle.merge(style)
+            for (order in listOf(kinds, kinds.reversed()).distinct()) {
+                val text = formattedText("Ag KIGTTS", order.map { TextFormatRun(0, 2, it) }, base.emphasis)
+                assertTrue(text.spanStyles.all { it.start == 0 && it.end == 2 })
+                val marked = text.spanStyles.fold(plainStyle) { result, run -> result.merge(run.item) }
+                val face = resolve(marked)
+                assertEquals(slanted, face.isItalic)
+                assertTrue("The styled face must retain native bold", face.isBold)
+                assertEquals(ink(fullBold), ink(marked))
+                assertTrue("Bold must add ink even when the font is slanted", ink(marked) > ink(onlySlant))
+            }
+        }
     }
 }

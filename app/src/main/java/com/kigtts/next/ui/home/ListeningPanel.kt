@@ -1,6 +1,7 @@
 package com.kigtts.next.ui.home
 
 import com.kigtts.next.i18n.uiText
+import com.kigtts.next.audio.CaptionFontSettings
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ZoomIn
@@ -45,7 +46,8 @@ fun ListeningPanel(state: AppState, model: AppViewModel, maximum: Float, singleL
             val rightWidth = (maxWidth.value - 36f).coerceIn(32f, 68f).dp
             Row(Modifier.fillMaxWidth().height(32.dp).testTag("listening-controls"), verticalAlignment = Alignment.CenterVertically) {
                 FontToolbarSwap(fontBar, uiText("listening.font_size"), Modifier.weight(if (horizontal) 1f else .65f)) { expanded ->
-                if (expanded) InlineFontBar(uiText("listening.font_size"), state.captionTextSize, 10f..64f, model::setCaptionTextSize,
+                if (expanded) InlineFontBar(uiText("listening.font_size"), state.captionTextSize, CaptionFontSettings.PANEL_RANGE,
+                    CaptionFontSettings.PANEL_DEFAULT, model::setCaptionTextSize,
                     { fontBar = false }, Modifier.fillMaxWidth())
                 else ElasticButtonGroup(floating + left, Modifier.fillMaxWidth(), overflowTag = "listening-start-more", overflowLabel = uiText("listening.more_start"))
                 }

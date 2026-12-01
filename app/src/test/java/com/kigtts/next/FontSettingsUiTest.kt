@@ -80,7 +80,7 @@ class FontSettingsUiTest {
         compose.onNodeWithText("完成").performClick()
         compose.runOnIdle { Assert.assertEquals(700, settings.fontWeight); Assert.assertTrue(settings.fontBold) }
         openWeight()
-        compose.onNodeWithText("恢复默认").performClick()
+        compose.onNodeWithTag("font-weight-reset").performClick()
         compose.onNodeWithText("完成").performClick()
         compose.runOnIdle { Assert.assertEquals(200, settings.fontWeight) }
         list.performScrollToNode(hasText("静态字体"))
