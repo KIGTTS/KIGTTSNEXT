@@ -38,6 +38,7 @@ class PluginManager(private val context: Context, private val builtins: List<Kig
         return (current ?: ProviderCatalog(paths).cachedTts(id))?.let { it to installed }
     }
     val permissions = PluginPermissions(context)
+    @Volatile var permissionLocale: () -> String = { "zh-CN" }
     @Volatile var bundledPermission: (String, String) -> Boolean = { _, _ -> false }
     @Volatile var automaticPermission: (String, String) -> Boolean = { _, _ -> false }
     @Volatile var safeMode: () -> Boolean = { false }
@@ -52,7 +53,7 @@ class PluginManager(private val context: Context, private val builtins: List<Kig
         if (bundledPermission(id, permission) && bundles.verified(installed)) return true
         if (permission !in setOf("notifications", "overlay") && automaticPermission(id, permission)) return true
         return permissions.request("${id}:${installed.publisherSha256}", permission, installed.manifest.name,
-            installed.manifest.permissionPurposes[permission] ?: "插件未提供具体用途；此权限允许${PluginPermissions.label(permission)}。")
+            installed.manifest.permissionPurpose(permission, permissionLocale()) ?: "插件未提供具体用途；此权限允许${PluginPermissions.label(permission)}。")
     }
     fun isVerifiedBundle(id: String) = status.firstOrNull { it.installed.manifest.id == id }?.installed?.let(bundles::verified) == true
     private val readiness = TtsReadiness(registry)

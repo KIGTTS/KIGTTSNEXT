@@ -6,6 +6,8 @@
 
 插件自行随包存储和更新语言文件。主程序仅传递当前语言，不保存或翻译插件词条。插件可覆盖 `KigPlugin.localization`，声明 `PluginLocalization(defaultLocale, supportedLocales)`；此信息进入跨进程 `PluginSnapshot`。页面名称、按钮、设置入口与状态文案由插件依据收到的 `context.locale` 生成。插件缓存语言相关页面时，应将 locale 加进缓存身份，或在语言改变时发送 `uiChanges`。
 
+插件签名清单可用 `permissionPurposeLocalizations` 提供权限说明翻译。外层以 BCP 47 语言标签为键，内层以原 `permissionPurposes` 中的权限 ID 为键。缺少当前语言时显示签名清单的默认说明。源目录可提供同样的映射用于安装前展示，下载校验会与签名清单逐项比较。旧包可以继续只声明 `permissionPurposes`。
+
 随 APK 内置的识别和朗读组件各自维护目录，分别位于 `speech-recognition/src/main/resources/localization/recognition/` 和 `reading/src/main/resources/localization/reading/`。引擎服务返回的名称、用户内容和第三方数据保持原样。
 
 不可变资源可放在 `assets/i18n/<locale>.json`，通过 `PluginStrings.fromAssets(environment.assets)` 读取；格式为文案键 → 字符串。`text(key, locale, arguments, fallback)` 依次查询完整语言标签、上级语言、默认语言、显式备用文字。`{name}` 参数只替换一次，不递归解释参数中的内容。此版提供基础参数与回退接口，复数/ICU 与完整应用语言切换可继续扩展，不在源包内假装已实现。

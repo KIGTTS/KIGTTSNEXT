@@ -43,4 +43,30 @@ class StoreDetailPermissionsTest {
             fail("catalog permissions must match the signed package")
         } catch (_: IllegalArgumentException) {}
     }
+
+    @Test fun permissionDetailsUseTheCurrentLanguageAndKeepLegacyPurposes() {
+        val locale = "zh-TW"
+        val copy = StoreCopy(PluginStrings(mapOf(locale to mapOf(
+            "permission.details" to "權限說明", "permission.network" to "存取網路",
+        ))), locale)
+        val base = release().copy(permissions = listOf("network"), permissionPurposes = mapOf("network" to "获取插件目录"))
+        val current = base.copy(permissionPurposeLocalizations = mapOf(locale to mapOf("network" to "取得外掛目錄")))
+        validatePermissions(current)
+        val details = permissionDetails(current, copy)
+        assertEquals("權限說明", details.title)
+        assertEquals(listOf(PageBlock.Text("存取網路", heading = true), PageBlock.Text("取得外掛目錄")), details.children)
+        assertTrue(permissionDetails(base, copy).children.contains(PageBlock.Text("获取插件目录")))
+        assertThrows(IllegalArgumentException::class.java) {
+            validatePermissions(base.copy(permissionPurposeLocalizations = mapOf(locale to mapOf("camera" to "拍照"))))
+        }
+    }
+
+    @Test fun catalogCannotProvidePermissionTranslationsAbsentFromTheSignature() {
+        val fixture = signedFixture(temp.root)
+        val advertised = fixture.release.copy(permissions = emptyList(),
+            permissionPurposeLocalizations = mapOf("en" to mapOf("network" to "Read an index")))
+        assertThrows(IllegalArgumentException::class.java) {
+            ArtifactInspector(PluginStorage(temp.root)).inspect(fixture.file, fixture.entry, advertised)
+        }
+    }
 }

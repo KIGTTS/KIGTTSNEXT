@@ -1,5 +1,7 @@
 package com.kigtts.next.ui.plugins
 
+import com.kigtts.next.i18n.LocalUiLocale
+
 import com.kigtts.next.i18n.uiText
 
 import androidx.compose.animation.AnimatedVisibility
@@ -38,12 +40,13 @@ internal fun PackageInstallerPermissions(info: PackageInstallerInfo) {
 
 @Composable
 private fun PermissionRows(info: PackageInstallerInfo, permissions: List<String>, newPermissions: Boolean) {
+    val locale = LocalUiLocale.current
     permissions.forEach { permission ->
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
             Icon(permissionIcon(permission), null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(pluginPermissionLabel(permission), style = MaterialTheme.typography.titleSmall)
-                info.manifest.permissionPurposes[permission]?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                info.manifest.permissionPurpose(permission, locale)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                 if (newPermissions) Text(uiText("permission.review.ask"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

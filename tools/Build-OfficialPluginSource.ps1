@@ -65,6 +65,9 @@ foreach ($item in $config) {
             permissions = @($spec.capabilities | Where-Object { $_ -ne 'ui' })
             permissionPurposes = if ($spec.permissionPurposes) { $spec.permissionPurposes } else { @{} }
         }
+        if ($spec.permissionPurposeLocalizations) {
+            $release['permissionPurposeLocalizations'] = $spec.permissionPurposeLocalizations
+        }
         $packages += [ordered]@{ id = $spec.id; name = $spec.name; summary = $item.summary; category = $item.category
             license = $spec.license; homepage = "https://github.com/KIGTTS/plugin-$($item.module)"
             icon = @{ symbol = if ($item.symbol) { $item.symbol } else { 'extension' } }

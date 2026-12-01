@@ -15,7 +15,8 @@ import java.net.URI
     val sha256: String, val bytes: Long, val expectedPublisher: String = "", val mirrors: List<PackageMirror>,
     val apiVersion: Int = PLUGIN_API_VERSION, val minSdk: Int = 26, val abis: List<String> = emptyList(), val notes: String = "",
     val dependencies: Map<String, String> = emptyMap(),
-    val permissions: List<String>? = null, val permissionPurposes: Map<String, String> = emptyMap())
+    val permissions: List<String>? = null, val permissionPurposes: Map<String, String> = emptyMap(),
+    val permissionPurposeLocalizations: Map<String, Map<String, String>> = emptyMap())
 @Serializable data class CatalogPackageTranslation(val name: String? = null, val summary: String? = null,
     val description: String? = null, val thumbnails: List<String>? = null,
     val tags: List<String>? = null, val releaseNotes: Map<String, String> = emptyMap())

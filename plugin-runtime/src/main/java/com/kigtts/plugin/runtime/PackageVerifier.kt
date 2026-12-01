@@ -43,6 +43,10 @@ class PackageVerifier(private val paths: PluginPaths) {
         require(manifest.runtime == "android-dex" && manifest.minSdk <= Build.VERSION.SDK_INT) { "插件运行时不兼容" }
         require(manifest.versionCode > 0 && manifest.version.isNotBlank() && manifest.name.isNotBlank())
         require(manifest.permissionPurposes.size <= 32 && manifest.permissionPurposes.all { (key, purpose) -> key in manifest.capabilities && purpose.length in 1..600 }) { "权限用途声明无效" }
+        require(manifest.permissionPurposeLocalizations.size <= 16 && manifest.permissionPurposeLocalizations.all { (tag, purposes) ->
+            tag.matches(Regex("[a-zA-Z]{2,8}(-[a-zA-Z0-9]{1,8}){0,5}")) && purposes.keys.all { it in manifest.permissionPurposes } &&
+                purposes.values.all { it.isNotBlank() && it.length <= 600 }
+        }) { "权限用途翻译声明无效" }
         require(manifest.entryClass.matches(Regex("[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)+")))
         require(manifest.abis.isEmpty() || manifest.abis.any { it in Build.SUPPORTED_ABIS }) { "插件不支持此设备架构" }
         val payload = entries.filter { !it.isDirectory && it.name !in setOf(MANIFEST, PUBLIC_KEY, SIGNATURE) }

@@ -2,6 +2,7 @@ package com.kigtts.next.manager
 
 import android.app.Application
 import com.kigtts.next.audio.ReadingCacheForegroundService
+import com.kigtts.next.i18n.UiLanguageStore
 import com.kigtts.next.state.AppViewModel
 import com.kigtts.next.state.editingCardId
 import com.kigtts.plugin.runtime.PluginManager
@@ -38,6 +39,7 @@ class HostPluginRuntime private constructor(private val application: Application
         ExperimentalTool.bundles, builtinAppCapabilities = mapOf(market.descriptor.id to setOf("network", "app-control"))) {
         ExperimentalTool.enabled(application, it)
     }.apply {
+        permissionLocale = { UiLanguageStore(application).load() }
         bundledPermission = { id, permission ->
             permission == "network" && id in bundledIds
         }

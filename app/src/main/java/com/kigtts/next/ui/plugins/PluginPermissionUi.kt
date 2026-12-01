@@ -2,6 +2,7 @@ package com.kigtts.next.ui.plugins
 
 import com.kigtts.next.i18n.uiText
 import com.kigtts.next.i18n.rememberUiCopy
+import com.kigtts.next.i18n.LocalUiLocale
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -47,7 +48,7 @@ import com.kigtts.plugin.runtime.*
     val project = manager.registry.plugin(pluginId)?.contributions?.managedPackages?.firstOrNull { it.id == projectId }
     val name = project?.name ?: native?.manifest?.name ?: pluginId
     val permissions = (project?.permissions ?: native?.manifest?.capabilities.orEmpty().toSet()).intersect(PluginPermissions.sensitive).sorted()
-    val purposes = project?.permissionPurposes ?: native?.manifest?.permissionPurposes.orEmpty()
+    val locale = LocalUiLocale.current
     val owner = manager.permissionOwner(pluginId, projectId)
     var revision by remember { mutableIntStateOf(0) }
     MotionAlertDialog(onDismissRequest = close, title = { Text(uiText("permission.settings", "plugin" to name)) },
@@ -56,7 +57,9 @@ import com.kigtts.plugin.runtime.*
             permissions.forEach { permission -> key(permission, revision) {
                 val label = pluginPermissionLabel(permission)
                 Text(label, style = MaterialTheme.typography.titleSmall)
-                purposes[permission]?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                val purpose = if (project != null) project.permissionPurposes[permission]
+                    else native?.manifest?.permissionPurpose(permission, locale)
+                purpose?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                 PermissionAccessChoices(label, manager.permissions.access(owner, permission),
                     onSelect = { manager.permissions.set(owner, permission, it); revision++ })
             } }

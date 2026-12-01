@@ -16,7 +16,7 @@ internal fun packageDetailsPage(id: String, sources: SourceStore, jobs: StoreJob
                     PageBlock.Notice(copy.text("incompatible_version")) })),
             PageBlock.Group(copy.text("release_notes"), listOf(markdown(release?.let { entry.item.localizedNotes(it, copy.locale) }?.ifBlank { copy.text("no_release_notes") } ?: copy.text("no_compatible"), catalog, jobs),
                 PageBlock.Actions(listOf(PageAction("versions", copy.text("all_versions"), PluginIcon.NONE, "history"))))),
-            if (entry.item.resourceType == null) permissionDetails(release) else PageBlock.Text(copy.text("resource_available", "section" to copy.categoryLabel(entry.category))),
+            if (entry.item.resourceType == null) permissionDetails(release, copy) else PageBlock.Text(copy.text("resource_available", "section" to copy.categoryLabel(entry.category))),
             PageBlock.Actions(listOf(PageAction("package-info", copy.text("compatibility"), PluginIcon.NONE, "info")))
         ), header = storeItem(entry, catalog, jobs, group = "").copy(primaryAction = null),
             headerAction = downloadAction(entry, jobs, device, release, detail = true, copy = copy))

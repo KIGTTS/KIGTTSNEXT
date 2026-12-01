@@ -1,6 +1,7 @@
 package com.kigtts.plugin.runtime
 
 import com.kigtts.plugin.api.PLUGIN_API_VERSION
+import com.kigtts.plugin.api.PluginStrings
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -9,8 +10,13 @@ data class PackageManifest(val id: String, val name: String, val version: String
     val runtime: String = "android-dex", val license: String = "MIT",
     val capabilities: List<String> = emptyList(), val abis: List<String> = emptyList(),
     val files: Map<String, String>, val permissionPurposes: Map<String, String> = emptyMap(),
-    val icon: PackageIcon? = null, val author: String? = null) {
+    val icon: PackageIcon? = null, val author: String? = null,
+    val permissionPurposeLocalizations: Map<String, Map<String, String>> = emptyMap()) {
     init { require(author == null || author.length <= 120) }
+
+    fun permissionPurpose(permission: String, locale: String): String? =
+        PluginStrings(permissionPurposeLocalizations + ("zh-CN" to permissionPurposes))
+            .text(permission, locale, fallback = "").takeIf(String::isNotBlank)
 }
 
 /** Signed presentation only. File paths are package-relative, never URLs or plugin code. */

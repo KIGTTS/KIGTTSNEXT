@@ -45,6 +45,11 @@ class ArtifactInspector(private val storage: PluginStorage) {
             require(actual == advertised.toSet()) { "签名清单的权限与目录不同" }
             val purposes = manifest["permissionPurposes"]?.jsonObject.orEmpty().mapValues { it.value.jsonPrimitive.content }
             require(release.permissionPurposes.all { (id, purpose) -> purposes[id] == purpose }) { "签名清单的权限用途与目录不同" }
+            val translated = manifest["permissionPurposeLocalizations"]?.jsonObject.orEmpty()
+            require(release.permissionPurposeLocalizations.all { (locale, items) ->
+                val signed = translated[locale]?.jsonObject.orEmpty()
+                items.all { (id, purpose) -> signed[id]?.jsonPrimitive?.content == purpose }
+            }) { "签名清单的权限用途翻译与目录不同" }
         }
         val declared = manifest.getValue("files").jsonObject.mapValues { it.value.jsonPrimitive.content }
         manifest["dependencies"]?.jsonObject?.let { require(it.mapValues { entry -> entry.value.jsonPrimitive.content } == release.dependencies) { "签名清单的依赖与目录不同" } }

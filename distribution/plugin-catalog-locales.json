@@ -14,6 +14,11 @@
       "name": "KIGTTS 公式プラグインソース",
       "description": "KIGTTS に読み上げ、字幕、制作ツールを追加できます。",
       "readme": "## KPM 公式ソース\n\nKIGTTS 向けの音声、AI、制作ツールを探せます。プラグインは KIGTTS のプラグインストアからインストールできます。"
+    },
+    "zh-TW": {
+      "name": "KIGTTS 官方外掛來源",
+      "description": "為 KIGTTS 加入朗讀、字幕和創作工具。",
+      "readme": "## KPM 官方外掛來源\n\n在這裡尋找朗讀、聆聽字幕和創作工具，再從 KIGTTS 的擴充市集安裝。"
     }
   },
   "packages": {
@@ -28,7 +33,8 @@
         "releaseNotes": {
           "0.1.3": "Localized backup previews, import confirmations, attachment checks and errors in four languages.",
           "0.1.1": "See instructions before importing and transfer images, audio and video together.",
-          "0.1.0": "No release notes are available."
+          "0.1.0": "No release notes are available.",
+          "1.0.0": "Added Traditional Chinese screens and localized permission explanations."
         },
         "name": "Kigusay preset compatibility"
       },
@@ -42,7 +48,8 @@
         "releaseNotes": {
           "0.1.3": "백업 미리보기, 가져오기 확인, 첨부 파일 검사 및 오류 안내를 네 가지 언어로 지원합니다.",
           "0.1.1": "가져오기 전에 안내를 확인하고 이미지, 오디오, 동영상을 함께 옮길 수 있습니다.",
-          "0.1.0": "업데이트 안내가 없습니다."
+          "0.1.0": "업데이트 안내가 없습니다.",
+          "1.0.0": "번체 중국어 화면과 다국어 권한 설명을 추가했습니다."
         },
         "name": "Kigusay 프리셋 호환"
       },
@@ -57,7 +64,20 @@
         "releaseNotes": {
           "0.1.3": "バックアップのプレビュー、インポート確認、添付ファイルの検証、エラー案内を4言語に対応しました。",
           "0.1.1": "インポート前に手順を確認し、画像、音声、動画をまとめて移行できます。",
-          "0.1.0": "更新情報はありません。"
+          "0.1.0": "更新情報はありません。",
+          "1.0.0": "繁体字中国語の画面表示と、権限の用途の多言語表示に対応しました。"
+        }
+      },
+      "zh-TW": {
+        "name": "娃語預設相容",
+        "summary": "在娃語與 KIGTTS 之間移轉常用短語、群組和媒體。",
+        "description": "## 娃語預設相容\n\n把娃語的預設內容匯入 KIGTTS，也能把快速文字匯出到娃語繼續使用。\n\n在「備份與還原」選擇匯入或匯出，即可查看兩款應用程式的操作步驟。儲存前也可以預覽轉換結果。",
+        "tags": [
+          "備份",
+          "格式相容"
+        ],
+        "releaseNotes": {
+          "1.0.0": "新增繁體中文介面與多語系權限說明。"
         }
       }
     },
@@ -70,7 +90,8 @@
         ],
         "releaseNotes": {
           "0.1.1": "Localized the debugging settings, extension controls and web example in four languages.",
-          "0.1.0": "Added tools to debug buttons, groups and layouts."
+          "0.1.0": "Added tools to debug buttons, groups and layouts.",
+          "1.0.0": "Added Traditional Chinese screens and localized permission explanations."
         },
         "name": "UI debugger"
       },
@@ -82,7 +103,8 @@
         ],
         "releaseNotes": {
           "0.1.1": "디버깅 설정, 확장 버튼 및 웹 예제를 네 가지 언어로 지원합니다.",
-          "0.1.0": "버튼, 그룹, 레이아웃을 디버깅하는 도구를 추가했습니다."
+          "0.1.0": "버튼, 그룹, 레이아웃을 디버깅하는 도구를 추가했습니다.",
+          "1.0.0": "번체 중국어 화면과 다국어 권한 설명을 추가했습니다."
         },
         "name": "UI 디버거"
       },
@@ -95,7 +117,19 @@
         ],
         "releaseNotes": {
           "0.1.1": "デバッグ設定、拡張操作、ウェブの例を4言語に対応しました。",
-          "0.1.0": "ボタン、グループ、レイアウトのデバッグ機能を追加しました。"
+          "0.1.0": "ボタン、グループ、レイアウトのデバッグ機能を追加しました。",
+          "1.0.0": "繁体字中国語の画面表示と、権限の用途の多言語表示に対応しました。"
+        }
+      },
+      "zh-TW": {
+        "name": "介面除錯外掛",
+        "summary": "檢查按鈕、群組和頁面配置，讓外掛介面更好用。",
+        "description": "## 介面除錯外掛\n\n用可調整的介面範例，查看按鈕、群組和配置在不同頁面中的呈現方式。",
+        "tags": [
+          "開發工具"
+        ],
+        "releaseNotes": {
+          "1.0.0": "新增繁體中文介面。"
         }
       }
     },
@@ -115,7 +149,8 @@
           "0.1.3": "Increased the maximum caption size and improved large LED dots.",
           "0.1.2": "Captions fill the card. Added dot style, scrolling, color and brightness settings.",
           "0.1.1": "Fixed Quick Text syncing and added style and full-screen controls. Captions and the toolbar stay visible when switching.",
-          "0.1.0": "No release notes are available."
+          "0.1.0": "No release notes are available.",
+          "1.0.0": "Added Traditional Chinese screens and localized permission explanations."
         },
         "name": "LED captions"
       },
@@ -134,7 +169,8 @@
           "0.1.3": "자막의 최대 글자 크기를 늘리고 큰 글자의 LED 표시를 개선했습니다.",
           "0.1.2": "자막이 카드를 채우며, 픽셀 스타일, 스크롤, 색상, 밝기 설정을 추가했습니다.",
           "0.1.1": "빠른 문구 동기화를 수정하고 스타일과 전체 화면 버튼을 추가했습니다. 전환 시 자막과 도구 모음이 유지됩니다.",
-          "0.1.0": "업데이트 안내가 없습니다."
+          "0.1.0": "업데이트 안내가 없습니다.",
+          "1.0.0": "번체 중국어 화면과 다국어 권한 설명을 추가했습니다."
         },
         "name": "LED 자막"
       },
@@ -154,7 +190,20 @@
           "0.1.3": "字幕の最大文字サイズを広げ、大きな文字の LED ドット表示を改善しました。",
           "0.1.2": "字幕がカード全体に広がり、ドット、スクロール、色、明るさの設定を追加しました。",
           "0.1.1": "定型文の同期を修正し、スタイル設定と全画面ボタンを追加しました。切り替え後も字幕とツールバーが維持されます。",
-          "0.1.0": "更新情報はありません。"
+          "0.1.0": "更新情報はありません。",
+          "1.0.0": "繁体字中国語の画面表示と、権限の用途の多言語表示に対応しました。"
+        }
+      },
+      "zh-TW": {
+        "name": "LED 燈珠字幕",
+        "summary": "把字幕變成發光的 LED 燈板，隨手調整色彩和燈珠質感。",
+        "description": "## LED 燈珠字幕\n\n點亮燈泡圖示，把輸入的文字、快速文字和聆聽字幕顯示成 LED 燈板。長句可以平順捲動，也能一鍵切換全螢幕。\n\n開啟後，可以在縮放按鈕左側調整燈光顏色、燈珠、光暈和捲動速度。",
+        "tags": [
+          "字幕",
+          "顯示樣式"
+        ],
+        "releaseNotes": {
+          "1.0.0": "新增繁體中文介面。"
         }
       }
     },
@@ -170,7 +219,8 @@
           "0.2.1": "Added Simplified Chinese, English and Korean text that follows the app language.",
           "0.1.2": "Added detailed permission explanations.",
           "0.1.1": "Reworked account settings, fixed configuration actions and integrated five cloud speech providers.",
-          "0.1.0": "Configure and manage recognition for five cloud providers separately."
+          "0.1.0": "Configure and manage recognition for five cloud providers separately.",
+          "1.0.0": "Added Traditional Chinese screens and localized permission explanations."
         },
         "name": "Cloud speech recognition"
       },
@@ -185,7 +235,8 @@
           "0.2.1": "앱 언어를 따르는 중국어 간체, 영어, 한국어 문구를 추가했습니다.",
           "0.1.2": "권한 사용 목적 안내를 보완했습니다.",
           "0.1.1": "계정 설정을 정리하고 설정 동작을 수정했으며, 클라우드 음성 서비스 다섯 곳을 연결했습니다.",
-          "0.1.0": "클라우드 서비스 다섯 곳의 음성 인식을 각각 추가하고 관리할 수 있습니다."
+          "0.1.0": "클라우드 서비스 다섯 곳의 음성 인식을 각각 추가하고 관리할 수 있습니다.",
+          "1.0.0": "번체 중국어 화면과 다국어 권한 설명을 추가했습니다."
         },
         "name": "클라우드 음성 인식"
       },
@@ -201,7 +252,19 @@
           "0.2.1": "アプリの表示言語に合わせた簡体字中国語、英語、韓国語の文言を追加しました。",
           "0.1.2": "権限の利用目的を補足しました。",
           "0.1.1": "アカウント設定を整理し、設定操作を修正しました。5つのクラウド音声サービスに対応しました。",
-          "0.1.0": "5つのクラウドサービスの音声認識を個別に設定、管理できます。"
+          "0.1.0": "5つのクラウドサービスの音声認識を個別に設定、管理できます。",
+          "1.0.0": "繁体字中国語の画面表示と、権限の用途の多言語表示に対応しました。"
+        }
+      },
+      "zh-TW": {
+        "name": "雲端語音辨識",
+        "summary": "連上熟悉的雲端服務，把語音轉成文字。",
+        "description": "## 雲端語音辨識\n\n設定騰訊雲、阿里雲、Azure、百度雲或訊飛的辨識介面，供聆聽字幕使用。你可以分別儲存各項服務的設定。",
+        "tags": [
+          "語音辨識"
+        ],
+        "releaseNotes": {
+          "1.0.0": "新增繁體中文介面與多語系權限說明。"
         }
       }
     },
@@ -217,7 +280,8 @@
           "0.1.3": "Added Simplified Chinese, English and Korean text that follows the app language.",
           "0.1.2": "Added detailed permission explanations.",
           "0.1.1": "Manage voice packs by account and add preset and cloned voices separately. Fixed voice setup and playback.",
-          "0.1.0": "Supports five cloud providers and separate management of preset and cloned voice packs."
+          "0.1.0": "Supports five cloud providers and separate management of preset and cloned voice packs.",
+          "1.0.0": "Added Traditional Chinese screens and localized permission explanations."
         },
         "name": "Cloud speech synthesis"
       },
@@ -232,7 +296,8 @@
           "0.1.3": "앱 언어를 따르는 중국어 간체, 영어, 한국어 문구를 추가했습니다.",
           "0.1.2": "권한 사용 목적 안내를 보완했습니다.",
           "0.1.1": "계정별로 음성 팩을 관리하고 기본 음성과 복제 음성을 따로 추가할 수 있습니다. 음성 설정과 읽어 주기를 수정했습니다.",
-          "0.1.0": "클라우드 서비스 다섯 곳을 지원하며 기본 음성 팩과 복제 음성 팩을 따로 관리할 수 있습니다."
+          "0.1.0": "클라우드 서비스 다섯 곳을 지원하며 기본 음성 팩과 복제 음성 팩을 따로 관리할 수 있습니다.",
+          "1.0.0": "번체 중국어 화면과 다국어 권한 설명을 추가했습니다."
         },
         "name": "클라우드 음성 합성"
       },
@@ -248,7 +313,19 @@
           "0.1.3": "アプリの表示言語に合わせた簡体字中国語、英語、韓国語の文言を追加しました。",
           "0.1.2": "権限の利用目的を補足しました。",
           "0.1.1": "アカウントごとに音声パックを管理し、プリセット音声とクローン音声を個別に追加できます。音声設定と読み上げを修正しました。",
-          "0.1.0": "5つのクラウドサービスに対応し、プリセット音声とクローン音声のパックを個別に管理できます。"
+          "0.1.0": "5つのクラウドサービスに対応し、プリセット音声とクローン音声のパックを個別に管理できます。",
+          "1.0.0": "繁体字中国語の画面表示と、権限の用途の多言語表示に対応しました。"
+        }
+      },
+      "zh-TW": {
+        "name": "雲端語音合成",
+        "summary": "選個喜歡的雲端聲音，讓它替你朗讀。",
+        "description": "## 雲端語音合成\n\n連線至騰訊雲、阿里雲、Azure、百度雲或訊飛，就能新增喜歡的預設聲音。也支援騰訊雲已有的複製聲音，以及 Azure 的自訂聲音。新增的聲音會出現在語音套件清單，方便選用和管理。",
+        "tags": [
+          "語音合成"
+        ],
+        "releaseNotes": {
+          "1.0.0": "新增繁體中文介面與多語系權限說明。"
         }
       }
     },
@@ -266,7 +343,8 @@
           "0.8.3": "Added detailed permission explanations.",
           "0.8.2": "Updated the guide for managing voices and checking device compatibility.",
           "0.8.1": "Automatically detects voice pack languages and keeps volume, pitch and pace settings per voice.",
-          "0.8.0": "No release notes are available."
+          "0.8.0": "No release notes are available.",
+          "1.0.0": "Added Traditional Chinese screens and localized permission explanations."
         },
         "name": "Piper voice engine"
       },
@@ -283,7 +361,8 @@
           "0.8.3": "권한 사용 목적 안내를 보완했습니다.",
           "0.8.2": "음성 관리와 기기 호환성 안내를 업데이트했습니다.",
           "0.8.1": "음성 팩 언어를 자동으로 감지하고 음량, 음높이, 속도 설정을 개별적으로 저장합니다.",
-          "0.8.0": "업데이트 안내가 없습니다."
+          "0.8.0": "업데이트 안내가 없습니다.",
+          "1.0.0": "번체 중국어 화면과 다국어 권한 설명을 추가했습니다."
         },
         "name": "Piper 음성 엔진"
       },
@@ -301,7 +380,19 @@
           "0.8.3": "権限の利用目的を補足しました。",
           "0.8.2": "音声管理と端末の互換性を確認する手順を更新しました。",
           "0.8.1": "音声パックの言語を自動で検出し、音量、音の高さ、速度を個別に保存します。",
-          "0.8.0": "更新情報はありません。"
+          "0.8.0": "更新情報はありません。",
+          "1.0.0": "繁体字中国語の画面表示と、権限の用途の多言語表示に対応しました。"
+        }
+      },
+      "zh-TW": {
+        "name": "Piper 語音引擎",
+        "summary": "為日常朗讀加上更多聲音。",
+        "description": "## Piper 語音引擎\n\n匯入喜歡的 Piper 語音套件，在語音合成設定中選擇聲音，再依喜好調整音量、音色和朗讀節奏。需搭配語音合成服務使用。",
+        "tags": [
+          "語音合成"
+        ],
+        "releaseNotes": {
+          "1.0.0": "新增繁體中文介面與多語系權限說明。"
         }
       }
     },
@@ -318,7 +409,8 @@
           "0.8.3": "Grouped options for language, importing resources and checking resources, with a single-choice language list.",
           "0.8.2": "Keep the model loaded to reduce waiting between uses.",
           "0.8.1": "Simplified recognition and resource settings and clarified how recording and continuous listening work.",
-          "0.8.0": "No release notes are available."
+          "0.8.0": "No release notes are available.",
+          "1.0.0": "Added Traditional Chinese screens and localized permission explanations."
         },
         "name": "SenseVoice speech recognition"
       },
@@ -334,7 +426,8 @@
           "0.8.3": "언어, 리소스 가져오기 및 검사를 한곳에 모으고 언어를 하나만 선택하도록 변경했습니다.",
           "0.8.2": "모델을 계속 불러온 상태로 유지해 다시 사용할 때 대기 시간을 줄일 수 있습니다.",
           "0.8.1": "인식 및 리소스 설정을 단순화하고 녹음과 연속 듣기 안내를 개선했습니다.",
-          "0.8.0": "업데이트 안내가 없습니다."
+          "0.8.0": "업데이트 안내가 없습니다.",
+          "1.0.0": "번체 중국어 화면과 다국어 권한 설명을 추가했습니다."
         },
         "name": "SenseVoice 음성 인식"
       },
@@ -351,7 +444,19 @@
           "0.8.3": "言語、リソースのインポートと確認を設定にまとめ、言語を単一選択にしました。",
           "0.8.2": "モデルを読み込んだままにして、続けて使うときの待ち時間を短縮できます。",
           "0.8.1": "認識設定とリソースの案内を簡潔にし、録音と連続認識の使い方を明確にしました。",
-          "0.8.0": "更新情報はありません。"
+          "0.8.0": "更新情報はありません。",
+          "1.0.0": "繁体字中国語の画面表示と、権限の用途の多言語表示に対応しました。"
+        }
+      },
+      "zh-TW": {
+        "name": "SenseVoice 語音辨識",
+        "summary": "把聲音轉成文字，方便日常交流和閱讀。",
+        "description": "## SenseVoice 語音辨識\n\n為語音辨識服務提供另一種辨識方式，把錄音轉成文字。",
+        "tags": [
+          "語音辨識"
+        ],
+        "releaseNotes": {
+          "1.0.0": "新增繁體中文介面與多語系權限說明。"
         }
       }
     },
@@ -371,7 +476,8 @@
           "0.8.3": "Added detailed permission explanations.",
           "0.8.2": "Keep the model loaded and unload it after recognition according to your idle settings.",
           "0.8.1": "Clarified the recognition pack and language settings.",
-          "0.8.0": "No release notes are available."
+          "0.8.0": "No release notes are available.",
+          "1.0.0": "Added Traditional Chinese screens and localized permission explanations."
         },
         "name": "Streaming speech recognition"
       },
@@ -390,7 +496,8 @@
           "0.8.3": "권한 사용 목적 안내를 보완했습니다.",
           "0.8.2": "모델을 불러온 상태로 유지하고 인식 종료 후 설정한 대기 시간에 따라 해제할 수 있습니다.",
           "0.8.1": "인식 팩과 언어 설정 안내를 개선했습니다.",
-          "0.8.0": "업데이트 안내가 없습니다."
+          "0.8.0": "업데이트 안내가 없습니다.",
+          "1.0.0": "번체 중국어 화면과 다국어 권한 설명을 추가했습니다."
         },
         "name": "실시간 음성 인식"
       },
@@ -410,7 +517,19 @@
           "0.8.3": "権限の利用目的を補足しました。",
           "0.8.2": "モデルを読み込んだままにし、認識終了後は設定した待機時間に従って解放できます。",
           "0.8.1": "認識パックと言語設定の説明を改善しました。",
-          "0.8.0": "更新情報はありません。"
+          "0.8.0": "更新情報はありません。",
+          "1.0.0": "繁体字中国語の画面表示と、権限の用途の多言語表示に対応しました。"
+        }
+      },
+      "zh-TW": {
+        "name": "串流語音辨識",
+        "summary": "內建輕量中文模型，裝好就能離線辨識語音。",
+        "description": "## 串流語音辨識\n\n邊說邊顯示字幕。內建輕量中文模型，無須另外下載，可離線使用。更新時會保留原本選用的模型。英文和中英雙語模型也能視需要新增。",
+        "tags": [
+          "語音辨識"
+        ],
+        "releaseNotes": {
+          "1.0.0": "新增繁體中文介面與多語系權限說明。"
         }
       }
     },
@@ -424,7 +543,8 @@
         ],
         "releaseNotes": {
           "0.3.7": "Localized voice pack management, import validation and synthesis feedback in four languages. The bundled model and native libraries are unchanged. The model is for noncommercial use only.",
-          "0.3.6": "Includes the ZipVoice CPU model, separate live and background synthesis settings, and silence trimming. The model is for noncommercial use only."
+          "0.3.6": "Includes the ZipVoice CPU model, separate live and background synthesis settings, and silence trimming. The model is for noncommercial use only.",
+          "1.0.0": "Added Traditional Chinese screens and localized permission explanations."
         },
         "name": "Voice cloning engine"
       },
@@ -437,7 +557,8 @@
         ],
         "releaseNotes": {
           "0.3.7": "음성 팩 관리, 가져오기 검사 및 합성 안내를 네 가지 언어로 지원합니다. 내장 모델과 네이티브 라이브러리는 이전 버전과 동일합니다. 모델은 비상업적 용도로만 사용할 수 있습니다.",
-          "0.3.6": "ZipVoice CPU 모델을 내장하고, 실시간과 백그라운드 합성 설정 분리 및 음성 앞뒤 무음 제거를 지원합니다. 모델은 비상업적 용도로만 사용할 수 있습니다."
+          "0.3.6": "ZipVoice CPU 모델을 내장하고, 실시간과 백그라운드 합성 설정 분리 및 음성 앞뒤 무음 제거를 지원합니다. 모델은 비상업적 용도로만 사용할 수 있습니다.",
+          "1.0.0": "번체 중국어 화면과 다국어 권한 설명을 추가했습니다."
         },
         "name": "음성 복제 엔진"
       },
@@ -451,7 +572,20 @@
         ],
         "releaseNotes": {
           "0.3.7": "音声パック管理、インポート検証、合成案内を4言語に対応しました。同梱モデルとネイティブライブラリは前の版と同じです。モデルは非商用利用に限ります。",
-          "0.3.6": "ZipVoice CPU モデルを同梱し、リアルタイムとバックグラウンドの合成設定を個別に調整できます。音声前後の無音を除去できます。モデルは非商用利用に限ります。"
+          "0.3.6": "ZipVoice CPU モデルを同梱し、リアルタイムとバックグラウンドの合成設定を個別に調整できます。音声前後の無音を除去できます。モデルは非商用利用に限ります。",
+          "1.0.0": "繁体字中国語の画面表示と、権限の用途の多言語表示に対応しました。"
+        }
+      },
+      "zh-TW": {
+        "name": "語音複製引擎",
+        "summary": "用參考錄音製作語音套件，直接在裝置上離線合成朗讀音訊。",
+        "description": "## 語音複製引擎\n\n內建 ZipVoice Distill INT8 和 Vocos，支援匯入本機語音套件。即時和背景合成的品質可以分別設定。\n\n**模型僅限非商業用途**。ZipVoice 模型使用 CC BY-NC 4.0 授權，程式碼採 MIT 授權。請只使用你有權使用的參考聲音。",
+        "tags": [
+          "朗讀",
+          "語音複製"
+        ],
+        "releaseNotes": {
+          "1.0.0": "新增繁體中文介面與多語系權限說明。"
         }
       }
     },
@@ -511,7 +645,8 @@
         ],
         "releaseNotes": {
           "0.9.2": "Added detailed permission explanations.",
-          "0.9.1": "No release notes are available."
+          "0.9.1": "No release notes are available.",
+          "1.0.0": "Added Traditional Chinese screens and localized permission explanations."
         },
         "name": "Plugin editor"
       },
@@ -523,7 +658,8 @@
         ],
         "releaseNotes": {
           "0.9.2": "권한 사용 목적 안내를 보완했습니다.",
-          "0.9.1": "업데이트 안내가 없습니다."
+          "0.9.1": "업데이트 안내가 없습니다.",
+          "1.0.0": "번체 중국어 화면과 다국어 권한 설명을 추가했습니다."
         },
         "name": "플러그인 편집기"
       },
@@ -536,7 +672,19 @@
         ],
         "releaseNotes": {
           "0.9.2": "権限の利用目的を補足しました。",
-          "0.9.1": "更新情報はありません。"
+          "0.9.1": "更新情報はありません。",
+          "1.0.0": "繁体字中国語の画面表示と、権限の用途の多言語表示に対応しました。"
+        }
+      },
+      "zh-TW": {
+        "name": "外掛編輯器",
+        "summary": "管理多個外掛專案，編輯檔案、除錯，並將作品打包分享。",
+        "description": "## 外掛編輯器\n\n從小工具開始，逐步做出自己的外掛。\n\n支援多專案和檔案管理、Lua 編輯、執行除錯與打包分享，也能連接 AI 協助創作。",
+        "tags": [
+          "開發工具"
+        ],
+        "releaseNotes": {
+          "1.0.0": "新增繁體中文介面與多語系權限說明。"
         }
       }
     },
@@ -655,7 +803,8 @@
           "0.9.4": "No release notes are available.",
           "0.9.3": "No release notes are available.",
           "0.9.2": "No release notes are available.",
-          "0.9.1": "No release notes are available."
+          "0.9.1": "No release notes are available.",
+          "1.0.0": "Added Traditional Chinese screens and localized permission explanations."
         },
         "name": "AI assistant"
       },
@@ -685,7 +834,8 @@
           "0.9.4": "업데이트 안내가 없습니다.",
           "0.9.3": "업데이트 안내가 없습니다.",
           "0.9.2": "업데이트 안내가 없습니다.",
-          "0.9.1": "업데이트 안내가 없습니다."
+          "0.9.1": "업데이트 안내가 없습니다.",
+          "1.0.0": "번체 중국어 화면과 다국어 권한 설명을 추가했습니다."
         },
         "name": "AI 도우미"
       },
@@ -716,7 +866,19 @@
           "0.9.4": "更新情報はありません。",
           "0.9.3": "更新情報はありません。",
           "0.9.2": "更新情報はありません。",
-          "0.9.1": "更新情報はありません。"
+          "0.9.1": "更新情報はありません。",
+          "1.0.0": "繁体字中国語の画面表示と、権限の用途の多言語表示に対応しました。"
+        }
+      },
+      "zh-TW": {
+        "name": "AI 助手",
+        "summary": "和 AI 聊天、看圖、找資料，也能請它協助製作快速文字和外掛。",
+        "description": "## AI 助手\n\n可以在對話中查資料、傳圖片、切換模型，同時處理多個對話。\n\n- 製作帶圖片的快速文字或互動網頁。\n- 整理常用內容，交給 AI 協助完成日常操作。\n- 回看過往訊息，接著聊之前的話題。\n\n支援音訊波形與節拍估算、影片取樣預覽，以及 SVG 和 3D 素材的結構分析。網頁可跟隨軟體主題，除錯對話也能持續操作。\n\n## 搜尋與網頁讀取\n\n可選擇 Bing、DeepSeek、博查、Tavily、Brave 或 Serper，分別設定 API 網址與金鑰、結果數量和備援來源。首次確認 DeepSeek 官方連線可用後，可以選擇將它設為預設搜尋來源。",
+        "tags": [
+          "AI"
+        ],
+        "releaseNotes": {
+          "1.0.0": "新增繁體中文介面與多語系權限說明。"
         }
       }
     },
@@ -730,7 +892,8 @@
         "releaseNotes": {
           "0.8.2": "Localized project and file management, build tools, progress messages and new templates in four languages.",
           "0.8.1": "Added detailed permission explanations.",
-          "0.8.0": "No release notes are available."
+          "0.8.0": "No release notes are available.",
+          "1.0.0": "Added Traditional Chinese screens and localized permission explanations."
         },
         "name": "Native build extension"
       },
@@ -743,7 +906,8 @@
         "releaseNotes": {
           "0.8.2": "프로젝트 및 파일 관리, 빌드 도구, 진행 안내와 새 템플릿을 네 가지 언어로 지원합니다.",
           "0.8.1": "권한 사용 목적 안내를 보완했습니다.",
-          "0.8.0": "업데이트 안내가 없습니다."
+          "0.8.0": "업데이트 안내가 없습니다.",
+          "1.0.0": "번체 중국어 화면과 다국어 권한 설명을 추가했습니다."
         },
         "name": "네이티브 빌드 확장"
       },
@@ -757,7 +921,19 @@
         "releaseNotes": {
           "0.8.2": "プロジェクトとファイル管理、ビルドツール、進捗の案内、新規テンプレートを4言語に対応しました。",
           "0.8.1": "権限の利用目的を補足しました。",
-          "0.8.0": "更新情報はありません。"
+          "0.8.0": "更新情報はありません。",
+          "1.0.0": "繁体字中国語の画面表示と、権限の用途の多言語表示に対応しました。"
+        }
+      },
+      "zh-TW": {
+        "name": "原生建置擴充功能",
+        "summary": "為外掛編輯器加上原生建置工具，製作功能更豐富的外掛。",
+        "description": "## 原生建置擴充功能\n\n為需要更多原生功能的外掛專案提供建置工具，可搭配外掛編輯器使用。",
+        "tags": [
+          "開發工具"
+        ],
+        "releaseNotes": {
+          "1.0.0": "新增繁體中文介面與多語系權限說明。"
         }
       }
     },
