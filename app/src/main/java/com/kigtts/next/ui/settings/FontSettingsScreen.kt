@@ -45,6 +45,7 @@ private data class FontWeightTarget(val key: String?, val name: String, val choi
     var remove by remember { mutableStateOf<InstalledFont?>(null) }
     var weightEditor by remember { mutableStateOf<FontWeightTarget?>(null) }
     val library by fontLibraryRevision.collectAsState()
+    val selectedWeights = rememberFontWeights(settings.font)
     val lazy = rememberLazyListState()
     LaunchedEffect(lazy.isScrollInProgress) { if (lazy.isScrollInProgress) revealed = null }
     suspend fun importFonts(uris: List<android.net.Uri>) {
@@ -91,6 +92,17 @@ private data class FontWeightTarget(val key: String?, val name: String, val choi
             } }
             if (busy != null) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
             error?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant) } }
+            selectedWeights?.let { weights -> item {
+                SettingItem(uiText("fonts.weight"), weights.resolve(settings.fontWeight).toString(), Icons.Default.Tune,
+                    SettingPosition.FIRST, Modifier.testTag("interface-font-weight"), onClick = {
+                        weightEditor = FontWeightTarget(settings.font, settings.fontName, weights)
+                    })
+            } }
+            item {
+                ToggleSetting(uiText("fonts.interface_bold"), "", Icons.Default.FormatBold, settings.fontBold,
+                    { onChange(current.copy(fontBold = it)) }, Modifier.testTag("interface-font-bold"),
+                    if (selectedWeights == null) SettingPosition.SINGLE else SettingPosition.LAST)
+            }
             item { Text(uiText("fonts.my_fonts"), Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.titleMedium) }
             item {
                 val name = uiText("fonts.system_default")
@@ -121,7 +133,7 @@ private data class FontWeightTarget(val key: String?, val name: String, val choi
             item { Spacer(Modifier.height(8.dp)) }
         }
     }
-    weightEditor?.let { (key, name, weights) -> FontWeightDialog(key, name, weights, settings.fontWeight, { weightEditor = null }) { weight ->
+    weightEditor?.let { (key, name, weights) -> FontWeightDialog(key, name, weights, settings.fontWeight, settings.fontBold, { weightEditor = null }) { weight ->
         onChange(current.copy(font = key, fontName = name, fontWeight = weight))
         weightEditor = null
     } }

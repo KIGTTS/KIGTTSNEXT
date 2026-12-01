@@ -1,6 +1,7 @@
 package com.kigtts.next
 
 import android.app.Application
+import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
@@ -19,6 +20,7 @@ import com.kigtts.next.i18n.LocalUiLocale
 import com.kigtts.next.i18n.UiLanguage
 import com.kigtts.next.state.*
 import com.kigtts.next.text.*
+import com.kigtts.next.theme.AppearanceAssets
 import com.kigtts.next.ui.home.*
 import com.kigtts.next.ui.components.ProvideIconTextContextMenu
 import org.junit.*
@@ -26,6 +28,7 @@ import org.junit.Assert.*
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.*
+import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE) @LooperMode(LooperMode.Mode.PAUSED)
@@ -96,6 +99,35 @@ class SubtitleAppearanceUiTest {
         compose.runOnIdle {
             assertEquals(SubtitleAlignment.BOTTOM_RIGHT, model.state.value.subtitleAppearance.alignment)
             assertEquals("测试字幕", model.state.value.editorText)
+        }
+    }
+
+    @Test fun variableFontMenuKeepsBothControlsAndResetPreservesBold() {
+        val model = show()
+        val fixture = File(app.cacheDir, "subtitle-weight-fixture.ttf").apply {
+            this@SubtitleAppearanceUiTest.javaClass.getResourceAsStream("/fixtures/variable-font/fixture.ttf")!!.use { input ->
+                outputStream().use(input::copyTo)
+            }
+        }
+        val key = AppearanceAssets(app).importFont(Uri.fromFile(fixture))
+        compose.runOnIdle {
+            model.theme(model.state.value.theme.copy(font = key, fontWeight = 400))
+            model.setSubtitleAppearance(SubtitleAppearance(customWeight = 1000))
+        }
+        compose.onNodeWithTag("editor-menu").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("subtitle-font-weight").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("subtitle-bold").performClick()
+        compose.runOnIdle {
+            assertTrue(model.state.value.subtitleAppearance.bold)
+            assertEquals(1000, model.state.value.subtitleAppearance.customWeight)
+        }
+        compose.onNodeWithTag("editor-menu").performClick()
+        compose.onNodeWithTag("subtitle-font-weight").performClick()
+        compose.onNodeWithTag("subtitle-weight-reset").performClick()
+        compose.onNodeWithText("完成").performClick()
+        compose.runOnIdle {
+            assertTrue(model.state.value.subtitleAppearance.bold)
+            assertNull(model.state.value.subtitleAppearance.customWeight)
         }
     }
 

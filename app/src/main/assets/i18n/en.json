@@ -1078,6 +1078,7 @@
   "album.remove_from_device": "This item will be removed from the device gallery",
   "feedback.exit_question": "Choose how Back works on the home screen. You can change it later in Interaction feedback.",
   "fonts.size": "Font size",
+  "fonts.interface_bold": "Bold interface text",
   "fonts.weight": "Font weight",
   "navigation.safe_mode": "Safe mode",
   "common.import": "Import",

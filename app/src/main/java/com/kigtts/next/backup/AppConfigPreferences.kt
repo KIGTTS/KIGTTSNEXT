@@ -26,7 +26,7 @@ internal class AppConfigPreferences(private val context: Context) {
 
     private val schema = mapOf(
         "appearance" to fields(text = "mode background font fontName subtitlePlaceholder",
-            bool = "deeperDark wallpaper backgroundColor askBackgroundColor secondaryPageBackground",
+            bool = "deeperDark wallpaper backgroundColor askBackgroundColor secondaryPageBackground fontBold",
             int = "fontWeight", long = "seed backgroundSeed", float = "contrast radius backgroundDim subtitleWidthPercent"),
         UI_LANGUAGE_PREFERENCES to fields(text = "locale"),
         "interaction" to fields(bool = "haptics quick-sort double-back-exit"),

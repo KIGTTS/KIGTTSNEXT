@@ -1078,6 +1078,7 @@
   "album.remove_from_device": "该项目会从设备相册中移除",
   "feedback.exit_question": "在主界面按返回键时，你更习惯哪种方式？可在设置的“操作反馈”中更改。",
   "fonts.size": "字号",
+  "fonts.interface_bold": "界面粗体",
   "fonts.weight": "字重",
   "navigation.safe_mode": "安全模式",
   "common.import": "导入",

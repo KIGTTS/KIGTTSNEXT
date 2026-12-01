@@ -34,6 +34,7 @@ data class ThemeSettings(
     val askBackgroundColor: Boolean = true,
     val secondaryPageBackground: Boolean = true,
     val fontWeight: Int = 400,
+    val fontBold: Boolean = false,
 ) {
     val cornerRadius: Float get() = cornerLevel.radius
     val hex: String get() = "#%06X".format(seed and 0xFFFFFF)
@@ -65,6 +66,7 @@ class ThemeSettingsStore(private val context: Context) {
         askBackgroundColor = preferences.getBoolean("askBackgroundColor", true),
         secondaryPageBackground = preferences.getBoolean("secondaryPageBackground", true),
         fontWeight = preferences.getInt("fontWeight", 400).coerceIn(1, 1000),
+        fontBold = preferences.getBoolean("fontBold", false),
     )
     fun save(settings: ThemeSettings) {
         preferences.edit().putLong("seed", settings.seed).putFloat("contrast", settings.contrast.value)
@@ -74,6 +76,7 @@ class ThemeSettingsStore(private val context: Context) {
             .putBoolean("secondaryPageBackground", settings.secondaryPageBackground)
             .putString("font", settings.font).putString("fontName", settings.fontName)
             .putInt("fontWeight", settings.fontWeight.coerceIn(1, 1000))
+            .putBoolean("fontBold", settings.fontBold)
             .putBoolean("backgroundColor", settings.backgroundColorEnabled)
             .putBoolean("askBackgroundColor", settings.askBackgroundColor).apply {
                 if (settings.backgroundSeed == null) remove("backgroundSeed") else putLong("backgroundSeed", settings.backgroundSeed)

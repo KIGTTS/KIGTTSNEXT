@@ -26,16 +26,14 @@ import com.kigtts.next.ui.settings.WeightSlider
 internal fun SubtitleWeightDialog(theme: ThemeSettings, subtitle: SubtitleAppearance, choices: FontWeights,
     change: (Int?) -> Unit, dismiss: () -> Unit) {
     val anchor = choices.resolve(theme.fontWeight)
-    var draft by remember(theme.font, choices) {
-        mutableStateOf(subtitle.customWeight ?: if (subtitle.bold) choices.max else null)
-    }
-    val preview = subtitle.copy(bold = false, customWeight = draft)
+    var draft by remember(theme.font, choices) { mutableStateOf(subtitle.customWeight?.let(choices::resolve)) }
+    val preview = subtitle.copy(customWeight = draft)
     val weight = preview.adjustableWeight(choices, theme.fontWeight)
     val font = rememberSubtitleTypeface(theme, preview)
     MotionAlertDialog(onDismissRequest = dismiss, title = { Text(uiText("subtitle.adjust_weight")) }, text = {
         Column(Modifier.testTag("subtitle-weight-dialog"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             SettingItem(uiText("fonts.weight"), uiText(if (draft == null) "subtitle.weight_theme" else "subtitle.weight_custom"),
-                MaterialSymbols.vector("format_bold"), SettingPosition.FIRST) {
+                MaterialSymbols.vector("tune"), SettingPosition.FIRST) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     WeightSlider(choices, weight, anchor, Modifier.weight(1f)) {
                         draft = it.takeUnless { it == anchor }

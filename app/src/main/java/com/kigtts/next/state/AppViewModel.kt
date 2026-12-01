@@ -618,18 +618,8 @@ class AppViewModel @JvmOverloads constructor(application: Application, engineFix
         update { it.copy(streaming = enabled, listening = false) }
     }
     fun theme(settings: ThemeSettings) {
-        val before = state.value
-        val subtitle = if (settings.font == before.theme.font) before.subtitleAppearance else {
-            val application = getApplication<Application>()
-            before.subtitleAppearance.onFontChanged(
-                com.kigtts.next.theme.fontWeightChoices(application, before.theme.font),
-                com.kigtts.next.theme.fontWeightChoices(application, settings.font),
-                before.theme.fontWeight,
-            )
-        }
-        if (subtitle != before.subtitleAppearance) subtitleAppearanceStore.save(subtitle)
         themeStore.save(settings)
-        update { it.copy(theme = settings, subtitleAppearance = subtitle) }
+        update { it.copy(theme = settings) }
     }
     internal fun answerSavedAppearance(request: SavedAppearanceRequest, accept: Boolean) {
         if (!savedAppearance.compareAndSet(request, null) || !accept) return

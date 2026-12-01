@@ -3,6 +3,7 @@ package com.kigtts.next.theme
 import android.graphics.Typeface
 import android.content.Context
 import android.util.LruCache
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.*
 import java.io.File
 
@@ -35,17 +36,46 @@ internal fun loadAppearanceFont(file: File, weight: Int): AppearanceFont {
         .also { fontCache.put(key, it) }
 }
 
-internal fun loadAppearanceFont(context: Context, key: String?, weight: Int): AppearanceFont {
-    if (key == null) return AppearanceFont(FontFamily.Default, nativeWeight = systemFontWeights?.resolve(weight))
+internal fun loadAppearanceFont(context: Context, key: String?, weight: Int, bold: Boolean = false,
+    includeRichText: Boolean = false): AppearanceFont {
+    if (key == null) {
+        val weights = systemFontWeights
+        val normal = AppearanceFont(FontFamily.Default, nativeWeight = weights?.resolve(weight), systemMetrics = true)
+        return normal.withPreparedWeights(systemFontSources, weights, weight, bold, includeRichText,
+            useAxis = weights?.axis != null)
+    }
     val members = fontFamilyFiles(context, key)
+    val weights = members.weightChoices()
     val face = members.variableFace()
-    if (face != null) return loadAppearanceFont(face.file, weight)
-    if (members.size <= 1) return members.firstOrNull()?.let { loadAppearanceFont(it.file, weight) } ?: AppearanceFont()
-    val normal = members.normalFaces().minBy { kotlin.math.abs(it.weight - weight) }
-    val metrics = AppearanceTypeface(normal.file, weight)
-    return AppearanceFont(staticFontFamily(members), metrics.heightScale,
-        members.weightChoices()?.resolve(weight), metrics.baselineCorrection)
+    val normal = when {
+        face != null -> loadAppearanceFont(face.file, weight)
+        members.isEmpty() -> AppearanceFont(FontFamily.Default)
+        members.size == 1 -> loadAppearanceFont(members.single().file, weight)
+        else -> {
+            val file = members.normalFaces().minBy { kotlin.math.abs(it.weight - weight) }.file
+            val metrics = AppearanceTypeface(file, weight)
+            AppearanceFont(staticFontFamily(members), metrics.heightScale, weights?.resolve(weight), metrics.baselineCorrection)
+        }
+    }
+    return normal.withPreparedWeights(members.map(FontFile::weightSource), weights, weight, bold, includeRichText)
 }
+
+private fun AppearanceFont.withPreparedWeights(sources: List<WeightFontSource>, weights: FontWeights?, base: Int,
+    bold: Boolean, includeRichText: Boolean, useAxis: Boolean = false): AppearanceFont {
+    if (sources.isEmpty()) return copy(fallbackBold = bold)
+    val selected = weights?.resolve(base) ?: 400
+    val prepared = if (bold || useAxis) copy(family = sources.appearanceFamily(selected, bold), nativeWeight = null) else this
+    if (!includeRichText) return prepared
+    val richEmphasis = if (bold) SpanStyle() else SpanStyle(
+        fontFamily = sources.appearanceFamily(selected, true, listOf(400, 500)), fontSynthesis = FontSynthesis.Style)
+    return prepared.copy(richEmphasis = richEmphasis)
+}
+
+private fun List<WeightFontSource>.appearanceFamily(selected: Int, bold: Boolean,
+    styles: Iterable<Int> = 100..900 step 100): FontFamily = FontFamily(styles.flatMap { style ->
+        val target = (selected + style - 400).coerceIn(1, 1000)
+        preparedFonts(target, FontWeight(style), bold)
+    })
 
 internal fun staticFontFamily(members: List<FontFile>): FontFamily = FontFamily(
     members.distinctBy { it.weight to it.italic }.map { member ->

@@ -2,13 +2,17 @@ package com.kigtts.next
 
 import android.app.Application
 import android.graphics.*
+import android.net.Uri
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.*
 import androidx.test.core.app.ApplicationProvider
 import com.kigtts.next.state.SubtitleAppearance
 import com.kigtts.next.state.SubtitleAppearanceStore
 import com.kigtts.next.state.adjustableWeight
-import com.kigtts.next.state.onFontChanged
 import com.kigtts.next.theme.*
+import com.kigtts.next.text.TextFormat
+import com.kigtts.next.text.TextFormatRun
+import com.kigtts.next.text.formattedText
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
@@ -58,29 +62,62 @@ class VariableFontTest {
     }
     @Test fun selectedWeightPersistsAndOlderPreferencesDefaultTo400() {
         val store = ThemeSettingsStore(app)
-        store.save(ThemeSettings(fontWeight = 650)); assertEquals(650, store.load().fontWeight)
-        app.getSharedPreferences("appearance", 0).edit().remove("fontWeight").commit()
+        store.save(ThemeSettings(fontWeight = 650, fontBold = true))
+        assertEquals(650, store.load().fontWeight)
+        assertTrue(store.load().fontBold)
+        app.getSharedPreferences("appearance", 0).edit().remove("fontWeight").remove("fontBold").commit()
         assertEquals(400, store.load().fontWeight)
+        assertFalse(store.load().fontBold)
     }
 
-    @Test fun subtitleWeightsFollowTheThemeUntilCustomizedAndSurviveFontChanges() {
+    @Test fun subtitleWeightAndBoldRemainIndependentWhenStoredOrResolved() {
         val variable = FontWeights.of(readFontWeightAxis(fixture()), emptyList())!!
         val staticFamily = FontWeights.of(null, listOf(400, 600, 900))!!
-        val original = SubtitleAppearance()
-        val follows = original.onFontChanged(null, variable, 500)
-        assertNull(follows.customWeight)
+        val follows = SubtitleAppearance(bold = true)
         assertEquals(650, follows.adjustableWeight(variable, 650))
         assertEquals(640, variable.snap(635f, 640))
         assertEquals(900, staticFamily.snap(840f, 600))
-        assertEquals(1000, original.copy(bold = true).onFontChanged(null, variable, 500).customWeight)
-        assertFalse(follows.copy(customWeight = 499).onFontChanged(variable, null, 500).bold)
-        assertFalse(follows.copy(customWeight = 500).onFontChanged(variable, null, 500).bold)
-        assertTrue(follows.copy(customWeight = 700).onFontChanged(variable, null, 500).bold)
-        assertEquals(600, follows.copy(customWeight = 650).onFontChanged(variable, staticFamily, 500).customWeight)
         val store = SubtitleAppearanceStore(app)
         store.save(follows.copy(customWeight = 635))
         assertEquals(635, store.load().customWeight)
+        assertTrue(store.load().bold)
+        assertEquals(600, store.load().adjustableWeight(staticFamily, 400))
+        assertEquals(635, store.load().adjustableWeight(variable, 400))
         store.save(follows)
         assertNull(store.load().customWeight)
+    }
+
+    @Test fun nativeBoldAddsInkAtTheMaximumForSettingsAndSubtitleSpans() {
+        val key = AppearanceAssets(app).importFont(Uri.fromFile(fixture()))
+        val theme = ThemeSettings(font = key, fontWeight = 1000)
+        val resolver = createFontFamilyResolver(app)
+        fun ink(style: TextStyle): Long {
+            val face = resolver.resolve(style.fontFamily, style.fontWeight ?: FontWeight.Normal,
+                FontStyle.Normal, FontSynthesis.Style).value as android.graphics.Typeface
+            val bitmap = Bitmap.createBitmap(640, 96, Bitmap.Config.ARGB_8888)
+            Canvas(bitmap).drawText("Ag KIGTTS", 4f, 76f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                textSize = 64f
+                typeface = face
+            })
+            val pixels = IntArray(bitmap.width * bitmap.height)
+            bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+            bitmap.recycle()
+            return pixels.sumOf { Color.alpha(it).toLong() }
+        }
+        val regular = loadAppearanceFont(app, key, 1000)
+        val bold = loadAppearanceFont(app, key, 1000, bold = true)
+        for (role in listOf(FontWeight.SemiBold, FontWeight.Normal)) {
+            val style = TextStyle(fontWeight = role)
+            assertTrue(ink(bold.apply(style)) > ink(regular.apply(style)))
+        }
+        val base = loadSubtitleTypeface(app, theme, SubtitleAppearance())
+        val allBold = loadSubtitleTypeface(app, theme, SubtitleAppearance(bold = true))
+        val text = formattedText("Ag KIGTTS", listOf(TextFormatRun(0, 2, TextFormat.BOLD)), base.emphasis)
+        val marked = text.spanStyles.single()
+        assertEquals(0, marked.start)
+        assertEquals(2, marked.end)
+        val plainStyle = base.apply(TextStyle())
+        assertEquals(ink(allBold.apply(TextStyle())), ink(plainStyle.merge(marked.item)))
+        assertTrue(ink(plainStyle.merge(marked.item)) > ink(plainStyle))
     }
 }

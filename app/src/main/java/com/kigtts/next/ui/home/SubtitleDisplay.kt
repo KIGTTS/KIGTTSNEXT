@@ -13,7 +13,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
@@ -24,7 +24,7 @@ import com.kigtts.next.theme.rememberThemeTint
 @Composable
 fun SubtitleDisplay(state: AppState, model: AppViewModel, text: String, style: TextStyle, width: Int, height: Int,
     hintOpacity: State<Float> = animateFloatAsState(if (state.editing) .28f else 1f, tween(180)),
-    emphasis: FontWeight = FontWeight.Bold) {
+    emphasis: SpanStyle = defaultRichTextEmphasis) {
     val placeholder = text.isEmpty()
     val paragraph = remember(text, state.subtitleFormats, state.subtitlePlaceholder, emphasis) {
         if (placeholder) AnnotatedString(state.subtitlePlaceholder) else formattedText(text, state.subtitleFormats, emphasis)

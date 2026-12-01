@@ -15,17 +15,7 @@ data class SubtitleAppearance(
 )
 
 internal fun SubtitleAppearance.adjustableWeight(choices: FontWeights, themeWeight: Int): Int =
-    choices.resolve(customWeight ?: if (bold) choices.max else themeWeight)
-
-internal fun SubtitleAppearance.onFontChanged(
-    previous: FontWeights?, next: FontWeights?, previousThemeWeight: Int,
-): SubtitleAppearance = when {
-    next == null -> copy(bold = if (previous != null) {
-        adjustableWeight(previous, previousThemeWeight) > previous.resolve(previousThemeWeight)
-    } else customWeight?.let { it > previousThemeWeight } ?: bold, customWeight = null)
-    previous == null -> copy(bold = false, customWeight = if (bold) next.max else customWeight?.let(next::resolve))
-    else -> copy(bold = false, customWeight = customWeight?.let(next::resolve) ?: if (bold) next.max else null)
-}
+    choices.resolve(customWeight ?: themeWeight)
 
 enum class SubtitleAlignment(val label: String, val row: Int, val column: Int) {
     TOP_LEFT("左上", 0, 0), TOP_CENTER("上中", 0, 1), TOP_RIGHT("右上", 0, 2),

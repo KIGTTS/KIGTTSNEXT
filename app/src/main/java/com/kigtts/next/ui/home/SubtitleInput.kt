@@ -28,7 +28,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.sp
@@ -40,7 +40,7 @@ import com.kigtts.next.ui.components.textMenuAnchor
 @Composable
 internal fun SubtitleInput(state: AppState, model: AppViewModel, style: TextStyle, width: Int, height: Int, focus: FocusRequester,
     hintOpacity: State<Float> = animateFloatAsState(if (state.editing) .28f else 1f, tween(180)),
-    emphasis: FontWeight = FontWeight.Bold) {
+    emphasis: SpanStyle = defaultRichTextEmphasis) {
     val formatted = remember(state.editorText, state.subtitleFormats, emphasis) { formattedText(state.editorText, state.subtitleFormats, emphasis) }
     // The departing hint belongs to a different paragraph. Never resize it using the
     // first typed character's metrics while AnimatedVisibility is fading it away.

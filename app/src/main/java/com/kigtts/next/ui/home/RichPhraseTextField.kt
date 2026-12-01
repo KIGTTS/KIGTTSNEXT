@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.*
 import androidx.compose.ui.text.input.*
 import com.kigtts.next.state.*
 import com.kigtts.next.text.*
+import com.kigtts.next.theme.LocalAppearanceFont
 import com.kigtts.next.ui.components.*
 import com.kigtts.next.ui.navigation.RegisterPageInput
 
@@ -27,7 +28,8 @@ internal fun RichPhraseTextField(draft: PhraseDraft, model: AppViewModel, enable
     RegisterPageInput(focused)
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
-    val base = remember(draft.formats) { RichTextVisualTransformation(draft.formats) }
+    val emphasis = LocalAppearanceFont.current.richEmphasis
+    val base = remember(draft.formats, emphasis) { RichTextVisualTransformation(draft.formats, emphasis) }
     val transform = rememberInputTextMotion(field, MaterialTheme.colorScheme.onSurface, base)
     val menu = Modifier.richTextMenu(enabled, { field.selection }, draft.formats) { range, kind, value ->
         model.content.editPhrase { it.copy(richText = true,

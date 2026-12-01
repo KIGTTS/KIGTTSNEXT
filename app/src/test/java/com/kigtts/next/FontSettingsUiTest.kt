@@ -51,18 +51,25 @@ class FontSettingsUiTest {
         var settings by mutableStateOf(ThemeSettings(fontWeight = 400))
         compose.setContent { MaterialTheme { FontSettingsScreen(settings, { settings = it }) } }
         compose.onNodeWithTag("font-weight-control", useUnmergedTree = true).assertDoesNotExist()
+        val list = compose.onNodeWithTag("font-settings-list")
+        fun show(tag: String) { list.performScrollToNode(hasTestTag(tag)) }
         fun openWeight() {
+            show("font-more/$variable")
             compose.onNodeWithTag("font-more/$variable").performClick()
             compose.waitUntil(10_000) { compose.onAllNodesWithTag("reveal-action/font/$variable/weight").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithTag("reveal-action/font/$variable/weight").performClick()
         }
-        compose.waitUntil(10_000) { compose.onAllNodesWithTag("font-more/$variable").fetchSemanticsNodes().isNotEmpty() }
+        show("font-more/$variable")
         compose.waitUntil(10_000) { compose.onAllNodesWithText("可变字重").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("你好，KIGTTS · Aa 123").assertDoesNotExist()
         compose.onNodeWithText("可变字体").performClick()
         compose.runOnIdle { Assert.assertEquals(variable, settings.font) }
         compose.onNode(isDialog()).assertDoesNotExist()
-        compose.onNodeWithText("可变字体").performClick()
+        show("interface-font-bold")
+        compose.onNodeWithTag("interface-font-bold").assertIsOff().performClick()
+        compose.runOnIdle { Assert.assertTrue(settings.fontBold); Assert.assertEquals(400, settings.fontWeight) }
+        show("interface-font-weight")
+        compose.onNodeWithTag("interface-font-weight").performClick()
         compose.onNode(isDialog()).captureRoboImage("build/previews/font-weight-dialog.png")
         compose.onNodeWithContentDescription("字重").performSemanticsAction(SemanticsActions.SetProgress) { it(700f) }
         compose.runOnIdle { Assert.assertEquals(400, settings.fontWeight) }
@@ -71,15 +78,18 @@ class FontSettingsUiTest {
         openWeight()
         compose.onNodeWithContentDescription("字重").performSemanticsAction(SemanticsActions.SetProgress) { it(700f) }
         compose.onNodeWithText("完成").performClick()
-        compose.runOnIdle { Assert.assertEquals(700, settings.fontWeight) }
+        compose.runOnIdle { Assert.assertEquals(700, settings.fontWeight); Assert.assertTrue(settings.fontBold) }
         openWeight()
         compose.onNodeWithText("恢复默认").performClick()
         compose.onNodeWithText("完成").performClick()
         compose.runOnIdle { Assert.assertEquals(200, settings.fontWeight) }
-        compose.onNodeWithText("静态字体").performScrollTo().performClick()
+        list.performScrollToNode(hasText("静态字体"))
+        compose.onNodeWithText("静态字体").performClick()
         compose.onNodeWithText("静态字体").performClick()
         compose.onNode(isDialog()).assertDoesNotExist()
         compose.onNodeWithTag("font-weight-control", useUnmergedTree = true).assertDoesNotExist()
+        show("interface-font-bold")
+        compose.onNodeWithTag("interface-font-bold").assertIsOn()
     }
 
     @Test fun anUnreadableFontCanBeDeletedAfterCancellingAndPreservesTheBackground() {

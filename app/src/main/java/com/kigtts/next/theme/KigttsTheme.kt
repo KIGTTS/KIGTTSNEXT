@@ -78,7 +78,7 @@ fun KigttsTheme(settings: ThemeSettings, publishWebTheme: Boolean = false, conte
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     val dark = settings.mode.usesDark(isSystemInDarkTheme())
-    val appearanceFont = rememberAppearanceFont(settings.font, settings.fontWeight)
+    val appearanceFont = rememberAppearanceFont(settings.font, settings.fontWeight, settings.fontBold, includeRichText = true)
     SystemBarAppearance(dark)
     val wallpaper = remember(settings.wallpaperEnabled, configuration, dark) {
         if (settings.wallpaperEnabled && Build.VERSION.SDK_INT >= 31) {

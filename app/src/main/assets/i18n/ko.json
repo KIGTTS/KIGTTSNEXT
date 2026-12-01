@@ -1078,6 +1078,7 @@
   "album.remove_from_device": "기기의 갤러리에서 이 항목을 삭제합니다",
   "feedback.exit_question": "홈 화면에서 뒤로 가기 동작을 선택하세요. 나중에 조작 피드백 설정에서 변경할 수 있습니다.",
   "fonts.size": "글자 크기",
+  "fonts.interface_bold": "화면 글자 굵게",
   "fonts.weight": "글자 굵기",
   "navigation.safe_mode": "안전 모드",
   "common.import": "가져오기",
