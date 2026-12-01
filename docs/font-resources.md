@@ -1,5 +1,22 @@
 # 字体资源
 
+## 2026-12-02 特色中文字体
+
+字体库从 40 款增加到 48 款，四个单独列出的官网导入入口已移除。新条目均保留上游 TTF 原件、OFL 1.1 和来源链接，资源包仍用 1.0.0、构建号 10000、API 1。
+
+| 字体 | 字形特点 | 上游 |
+| --- | --- | --- |
+| 辰宇落雁體 | 细笔原子笔手写 | [辰宇落雁體](https://github.com/Chenyu-otf/chenyuluoyan_thin) |
+| 狮尾四季春 | 三角形笔锋的标题宋体 | [狮尾四季春](https://github.com/max32002/swei-spring) |
+| 狮尾 B2 宋朝 | 硬朗的复古宋体 | [狮尾 B2 宋朝](https://github.com/max32002/swei-b2-serif) |
+| 內海字體 Lite | 圆笔繁中常用字 | [內海字體](https://github.com/max32002/naikaifont) |
+| 黃令東齊伋體 | 明代刻本复刻，原始齐伋字形 | [齐伋体](https://github.com/LingDong-/qiji-font) |
+| 萌神拼音手写体 | 汉字上方显示拼音 | [萌神拼音字体](https://github.com/MaruTama/Mengshen-pinyin-font) |
+| 宅在家粉條甜 | 柔软圆笔手写 | [宅在家系列](https://github.com/FWHP-Enfun/Star-Love-Font) |
+| 清松手寫體 4 | 粗笔 POP 手写 | [游清松](https://github.com/jasonhandwriting/JasonHandwriting) · [收录版本](https://github.com/max32002/JasonHandWritingFonts) |
+
+武汉英雄体的公开声明授权用字制作设计成品，字体软件的再分发需另获许可，故未收入目录。 [字绘中国发布的免费使用声明](https://www.uisdc.com/hangye/wuhan-hero-font)
+
 ## 2026-12-02 字体库扩充与来源
 
 字体库从 33 款增加到 40 款。已有思源黑体 CN，新增台湾繁体和韩文地区字形版本。新条目保留原字重范围或常规字面，全部使用正式资源格式 1.0.0、构建号 10000 和 API 1。旧版字体目录、旧包和发布记录继续可用。
@@ -15,12 +32,7 @@
 
 朱雀仿宋、TikTok Sans 和 Chewy 从自由字体发现候选，使用上游发布文件和许可。文泉驿微米黑选择 Apache 2.0 许可，将原 TTC 的常规字面提取为可导入的 TTF，保留原始轮廓、字形映射、度量和名称表，随包提供版权和转换说明。Chewy 保留上游 Apache 2.0 原文，其余新包保留各自的 OFL 1.1。
 
-每款字体的简介提供官方项目和许可证链接，简中、繁中、英文、日文和韩文可见。阿里巴巴普惠体、MiSans、鸿蒙黑体和贤二体在字体源说明列出权利方链接，用户可按各方条件取得后手动导入。公开授权未明确覆盖本字体库的独立包分发。
-
-- [阿里巴巴普惠体](https://www.alibabafonts.com/)
-- [MiSans 下载与许可](https://hyperos.mi.com/font/download)
-- [鸿蒙黑体](https://developer.huawei.com/consumer/cn/doc/design-guides/font-0000001828772001/)
-- [贤二体](https://www.hanyi.com.cn/productdetail.php?id=3102)
+每款已收录字体的简介提供官方项目和许可证链接，简中、繁中、英文、日文和韩文可见。
 
 更新发布目录时需保留官方现有 `kpm/index.json` 与原签名包。构建器沿用旧发布记录，只为新增条目构建签名包，避免将历史包的旧 API 和构建号写成当前值。
 
@@ -28,7 +40,7 @@
 
 商店字体库从 23 款增加到 33 款，新增刘建毛草、志莽行书、芫荽、jf open 粉圆、昭源黑体 HK、Chocolate Classical Sans、WDXL Lubrifont 简体、霞鹜文楷 TC、寒蝉全圆体与俐方体 11 号。新增字体均使用上游原始 OFL 1.1 字体文件，保留许可，固定上游提交及 SHA256；昭源黑体 HK 保留可变字重。
 
-独立字体仓库可通过 `licenseUpstream` 指定原始许可，字体与许可必须来自同仓库的同一完整提交。图标继续由实际“永”字轮廓生成主题色 SVG。
+独立字体仓库可通过 `licenseUpstream` 指定原始许可。仓库直链须与许可固定在同一提交，发布资产须使用同一仓库的正式标签及固定字节哈希。图标继续由实际“永”字轮廓生成主题色 SVG。
 
 API32 将字体作为 KPM 的 `FONT` 资源。每包一个 TTF/OTF，通过 `content.json.payload` 引用，随包保留原字体许可；文件上限 40 MB。
 

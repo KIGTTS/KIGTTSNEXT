@@ -27,23 +27,31 @@ def validate_license(locked, data):
         raise ValueError(f"Expected original {locked.get('license', 'SIL OFL 1.1')} notice")
 
 
+def _release_source(locked, url):
+    release, asset, license = map(urlparse, (locked["upstream"], url, locked["licenseUpstream"]))
+    release_parts = release.path.strip("/").split("/")
+    asset_parts = asset.path.strip("/").split("/")
+    license_parts = license.path.strip("/").split("/")
+    if (release.scheme != "https" or release.hostname != "github.com" or len(release_parts) != 5
+            or release_parts[2:4] != ["releases", "tag"] or asset.scheme != release.scheme
+            or asset.hostname != release.hostname or len(asset_parts) != 6
+            or asset_parts[:2] != release_parts[:2] or asset_parts[2:4] != ["releases", "download"]
+            or asset_parts[4] != release_parts[4] or license.scheme != "https"
+            or license.hostname != "raw.githubusercontent.com" or len(license_parts) < 4
+            or license_parts[:2] != release_parts[:2] or not re.fullmatch(r"[a-f0-9]{40}", license_parts[2])):
+        raise ValueError("Font release and license must use the same pinned upstream project")
+    return url, locked["licenseUpstream"]
+
+
 def _archive_source(locked):
     archive = locked["archive"]
     url = archive["url"]
     parsed = urlparse(url)
-    upstream = urlparse(locked["upstream"])
-    parts = parsed.path.strip("/").split("/")
-    prefix = upstream.path.strip("/").split("/")[:2]
     license_url = locked.get("licenseUpstream", url)
-    license_parsed = urlparse(license_url)
-    license_parts = license_parsed.path.strip("/").split("/")
     if not re.fullmatch(r"[a-f0-9]{64}", archive["sha256"]) or parsed.scheme != "https":
         raise ValueError("Expected a pinned upstream font archive")
-    if parsed.hostname == "github.com" and len(parts) == 6 and parts[:2] == prefix and parts[2:4] == ["releases", "download"]:
-        if (license_parsed.scheme != "https" or license_parsed.hostname != "raw.githubusercontent.com"
-                or len(license_parts) < 4 or license_parts[:2] != prefix
-                or not re.fullmatch(r"[a-f0-9]{40}", license_parts[2])):
-            raise ValueError("Font and license must use the same upstream project")
+    if parsed.hostname == "github.com":
+        _release_source(locked, url)
     elif not (parsed.hostname == "deb.debian.org" and
               parsed.path.startswith("/debian/pool/main/f/fonts-wqy-microhei/") and
               parsed.path.endswith(".orig.tar.gz") and license_url == url and "license" in archive):
@@ -59,6 +67,8 @@ def source_urls(locked):
     filename = None
     if "archive" in locked:
         font_url, license_url, filename = _archive_source(locked)
+    elif "releaseAsset" in locked:
+        font_url, license_url = _release_source(locked, locked["releaseAsset"])
     elif "legacyFiles" in locked:
         font_url = locked["downloadUrl"]
         license_url = locked["licenseDownloadUrl"]

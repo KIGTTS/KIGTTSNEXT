@@ -10,7 +10,7 @@ import hashlib
 import jsonschema
 import xml.etree.ElementTree as ET
 from font_icon import font_icon
-from font_source_copy import COPY, font_description, source_readme
+from font_source_copy import COPY, font_description
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://modelscope.cn/datasets/LHTSTUDIO/KIGTTS-Fonts/resolve/master/"
@@ -130,10 +130,12 @@ def build(folder, private_key):
         add_source_metadata(package, font, lock)
     catalog["packages"] = packages
     catalog["updatedAt"] = datetime.now(timezone.utc).isoformat()
-    catalog["readme"] = source_readme(source)
-    for locale in COPY:
-        if locale != "zh-CN":
-            catalog.setdefault("localizations", {}).setdefault(locale, {})["readme"] = source_readme(source, locale)
+    catalog.pop("readme", None)
+    for locale in list(catalog.get("localizations", {})):
+        variant = catalog["localizations"][locale]
+        variant.pop("readme", None)
+        if not variant:
+            del catalog["localizations"][locale]
     jsonschema.Draft202012Validator(json.loads((ROOT / "distribution/kpm-catalog.schema.json").read_text(encoding="utf-8"))).validate(catalog)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")

@@ -558,24 +558,160 @@
         "collectionIndex": 0
       },
       "noticeText": "WenQuanYi Micro Hei 0.2.0-beta\nDigitized data copyright 2007 Google Corporation.\nCopyright 2008–2009 WenQuanYi Project Board of Trustees. All rights reserved.\nSource: https://sourceforge.net/projects/wqy/files/wqy-microhei/0.2.0-beta/\nKIGTTS extracted the original regular face from the TrueType Collection as a standalone TTF for import. The glyph outlines are unchanged. This distribution uses the Apache 2.0 option."
-    }
-  ],
-  "externalFonts": [
-    {
-      "name": "阿里巴巴普惠体 / Alibaba PuHuiTi",
-      "url": "https://www.alibabafonts.com/"
     },
     {
-      "name": "MiSans",
-      "url": "https://hyperos.mi.com/font/download"
+      "id": "chenyu-luoyan",
+      "name": "辰宇落雁體",
+      "upstream": "https://raw.githubusercontent.com/Chenyu-otf/chenyuluoyan_thin/6e36815b0bec9f4f948298698d00b27a5f0b65c1/ChenYuluoyan-2.0-Thin.ttf",
+      "sha256": "1289e42a6d1ec995d0cb23aee89efc69fc95749fbd54a610057a3e992dc453db",
+      "licenseSha256": "393732512d2658fa5841dfaad325e002ccb6755b9037a818500434c0a5c4a6d1",
+      "licenseUpstream": "https://raw.githubusercontent.com/Chenyu-otf/chenyuluoyan_thin/6e36815b0bec9f4f948298698d00b27a5f0b65c1/license.txt",
+      "previewText": "今天也想見你",
+      "iconText": "永",
+      "homepage": "https://github.com/Chenyu-otf/chenyuluoyan_thin",
+      "publisher": "王立宇、劉韋辰",
+      "descriptions": {
+        "zh-CN": "细笔原子笔手写，为日常字幕和名片添一点书信感。",
+        "zh-TW": "細筆原子筆手寫，為日常字幕和名片添一點書信感。",
+        "en": "Fine ballpoint handwriting for everyday captions and personal cards.",
+        "ja": "細いボールペンの手書き文字。日常の字幕やプロフィールカードに。",
+        "ko": "가는 볼펜 손글씨로 일상 자막과 프로필 카드에 편지 같은 느낌을 더합니다."
+      }
     },
     {
-      "name": "鸿蒙黑体 / HarmonyOS Sans",
-      "url": "https://developer.huawei.com/consumer/cn/doc/design-guides/font-0000001828772001/"
+      "id": "swei-spring",
+      "name": "狮尾四季春",
+      "upstream": "https://raw.githubusercontent.com/max32002/swei-spring/365dde98b93b82fa809acb91587b63b0fbde1c0a/CJK%20SC/SweiSpringCJKsc-Regular.ttf",
+      "sha256": "a8e9e0f86d8004729cf505e80208e3931e85e7e6f872b2ca8d70d3f70d39dbc5",
+      "licenseSha256": "e564f06d018e7b95bc3594c96a17f1d41865af4038c375e7aa974dd69df38602",
+      "licenseUpstream": "https://raw.githubusercontent.com/max32002/swei-spring/365dde98b93b82fa809acb91587b63b0fbde1c0a/SIL_Open_Font_License_1.1.txt",
+      "previewText": "四季有春，随心写字",
+      "iconText": "永",
+      "homepage": "https://github.com/max32002/swei-spring",
+      "publisher": "狮尾数位",
+      "descriptions": {
+        "zh-CN": "宋体笔锋改成利落的三角造型，适合短标题。",
+        "zh-TW": "宋體筆鋒改成俐落的三角造形，適合短標題。",
+        "en": "Sharp triangular details give short titles a distinctive look.",
+        "ja": "三角形の筆先が際立つ明朝体。短い見出しに。",
+        "ko": "삼각형 획 끝이 돋보이는 명조체로 짧은 제목에 어울립니다."
+      }
     },
     {
-      "name": "贤二体 / Xian Er",
-      "url": "https://www.hanyi.com.cn/productdetail.php?id=3102"
+      "id": "swei-b2-serif",
+      "name": "狮尾 B2 宋朝",
+      "upstream": "https://raw.githubusercontent.com/max32002/swei-b2-serif/bbe96d19ee8b84b7ca6c64c1e85119a2c50e5aeb/CJK%20SC/SweiB2SerifCJKsc-Regular.ttf",
+      "sha256": "f94b7f7de5d263a0b3bb16b1503d0f3871da6ca41a89a0a38ae3df779187af01",
+      "licenseSha256": "e564f06d018e7b95bc3594c96a17f1d41865af4038c375e7aa974dd69df38602",
+      "licenseUpstream": "https://raw.githubusercontent.com/max32002/swei-b2-serif/bbe96d19ee8b84b7ca6c64c1e85119a2c50e5aeb/SIL_Open_Font_License_1.1.txt",
+      "previewText": "今天一起拍照吧",
+      "iconText": "永",
+      "homepage": "https://github.com/max32002/swei-b2-serif",
+      "publisher": "狮尾数位",
+      "descriptions": {
+        "zh-CN": "硬朗的复古宋朝字形，适合大字幕和海报标题。",
+        "zh-TW": "硬朗的復古宋朝字形，適合大字幕和海報標題。",
+        "en": "A strong vintage serif for large captions and poster titles.",
+        "ja": "力強いレトロな明朝体。大きな字幕やポスターの見出しに。",
+        "ko": "힘 있는 복고풍 명조체로 큰 자막이나 포스터 제목에 어울립니다."
+      }
+    },
+    {
+      "id": "naikai-lite",
+      "name": "內海字體 Lite",
+      "upstream": "https://raw.githubusercontent.com/max32002/naikaifont/7baa43a6adad4a82eab6fd27c9612b316f69d7c9/tw/NaikaiFont-Regular-Lite.ttf",
+      "sha256": "4e42aef5ab08f00bfcb5093205eda1d3e1da57c72ef3029fb1ae513050bfd402",
+      "licenseSha256": "e564f06d018e7b95bc3594c96a17f1d41865af4038c375e7aa974dd69df38602",
+      "licenseUpstream": "https://raw.githubusercontent.com/max32002/naikaifont/7baa43a6adad4a82eab6fd27c9612b316f69d7c9/SIL_Open_Font_License_1.1.txt",
+      "previewText": "來寫一封信",
+      "iconText": "永",
+      "homepage": "https://github.com/max32002/naikaifont",
+      "publisher": "狮尾数位",
+      "descriptions": {
+        "zh-CN": "源自濑户字体的繁中补字版，圆润字形配常用字精简字库。",
+        "zh-TW": "源自瀨戶字體的繁中補字版，圓潤字形配常用字精簡字庫。",
+        "en": "A rounded Seto-derived face with a compact set of common Traditional Chinese characters.",
+        "ja": "瀬戸フォントをもとにした丸い字形。よく使う繁体字を収録した軽量版。",
+        "ko": "세토 글꼴을 바탕으로 한 둥근 서체의 경량판으로 자주 쓰는 번체자를 담았습니다."
+      }
+    },
+    {
+      "id": "qiji",
+      "name": "黃令東齊伋體",
+      "upstream": "https://github.com/LingDong-/qiji-font/releases/tag/0.0.4",
+      "sha256": "2ee30738d37b102bfa90e56cd04fde2620ccef012b44390b77b0703cf995cf5b",
+      "licenseSha256": "eb78b6a2c5755bc873dc1857e4776e45b238768ed85c4a84fe78300f2451180d",
+      "licenseUpstream": "https://raw.githubusercontent.com/LingDong-/qiji-font/f7971a4345b1101796763092425ba10b8f5ad95e/LICENSE",
+      "previewText": "山月照古城",
+      "iconText": "永",
+      "homepage": "https://github.com/LingDong-/qiji-font",
+      "publisher": "Lingdong Huang",
+      "descriptions": {
+        "zh-CN": "从明代刻本复刻的繁体字库，保留木刻笔触。",
+        "zh-TW": "從明代刻本復刻的繁體字庫，保留木刻筆觸。",
+        "en": "Traditional Chinese glyphs reproduced from Ming-dynasty woodblock prints.",
+        "ja": "明代の木版印刷を再現した繁体字書体。",
+        "ko": "명나라 목판본의 획을 재현한 번체자 글꼴입니다."
+      },
+      "releaseAsset": "https://github.com/LingDong-/qiji-font/releases/download/0.0.4/qiji.ttf"
+    },
+    {
+      "id": "mengshen-handwritten",
+      "name": "萌神拼音手写体",
+      "upstream": "https://github.com/MaruTama/Mengshen-pinyin-font/releases/tag/v20261130-154725",
+      "sha256": "a7220b13cda5c69cf95e6fb6756dcf66cc4d9e7ddf0ba423cea71d9ba314ab6b",
+      "licenseSha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2",
+      "licenseUpstream": "https://raw.githubusercontent.com/MaruTama/Mengshen-pinyin-font/13bd9dc22e0c3726c97ae4f7878eca769f9f556c/LICENSE",
+      "previewText": "你好，一起去玩",
+      "iconText": "永",
+      "homepage": "https://github.com/MaruTama/Mengshen-pinyin-font",
+      "publisher": "Mengshen Project",
+      "descriptions": {
+        "zh-CN": "汉字上方同时显示拼音，适合发音提示和中文学习。",
+        "zh-TW": "漢字上方同時顯示拼音，適合發音提示與中文學習。",
+        "en": "A handwritten face with pinyin above Chinese characters for pronunciation guides.",
+        "ja": "漢字にピンインが付く手書き書体。中国語の発音ガイドに。",
+        "ko": "한자 위에 병음이 표시되는 손글씨 서체로 중국어 발음 안내에 사용할 수 있습니다."
+      },
+      "releaseAsset": "https://github.com/MaruTama/Mengshen-pinyin-font/releases/download/v20261130-154725/Mengshen-Handwritten.ttf"
+    },
+    {
+      "id": "star-love-sweety",
+      "name": "宅在家粉條甜",
+      "upstream": "https://raw.githubusercontent.com/FWHP-Enfun/Star-Love-Font/025894b9b3e87c30c9650613007a772e152b69bd/StarLoveSweety-Regular.ttf",
+      "sha256": "2fc0f003729b19929271a4b3d60684780c1140b54c99d680bf046ddb3d4bc567",
+      "licenseSha256": "91a12b6bc12ade73160f801a3e973fba16e23989db8a7a0408d22ad24d45f8be",
+      "licenseUpstream": "https://raw.githubusercontent.com/FWHP-Enfun/Star-Love-Font/025894b9b3e87c30c9650613007a772e152b69bd/LICENSE.txt",
+      "previewText": "甜甜的小日子",
+      "iconText": "永",
+      "homepage": "https://github.com/FWHP-Enfun/Star-Love-Font",
+      "publisher": "FWHP-Enfun",
+      "descriptions": {
+        "zh-CN": "柔软的圆笔手写，适合轻松的对白和小标题。",
+        "zh-TW": "柔軟的圓筆手寫，適合輕鬆的對白和小標題。",
+        "en": "Soft, rounded handwriting for friendly dialogue and short headings.",
+        "ja": "丸みのあるやわらかな手書き文字。会話や短い見出しに。",
+        "ko": "부드럽고 둥근 손글씨로 가벼운 대사와 작은 제목에 어울립니다."
+      }
+    },
+    {
+      "id": "jason-handwriting4",
+      "name": "清松手寫體 4",
+      "upstream": "https://raw.githubusercontent.com/max32002/JasonHandWritingFonts/4825ddcd2f7b01288c8a61001d524346c28128f6/tw/JasonHandwriting4-Regular.ttf",
+      "sha256": "e8f7860311ebd2d7945af8534465a486d3179cf274d809877c975bbc0e98e50c",
+      "licenseSha256": "e564f06d018e7b95bc3594c96a17f1d41865af4038c375e7aa974dd69df38602",
+      "licenseUpstream": "https://raw.githubusercontent.com/max32002/JasonHandWritingFonts/4825ddcd2f7b01288c8a61001d524346c28128f6/SIL_Open_Font_License_1.1.txt",
+      "previewText": "拍張照片吧",
+      "iconText": "永",
+      "homepage": "https://github.com/max32002/JasonHandWritingFonts",
+      "publisher": "游清松 / 狮尾数位",
+      "descriptions": {
+        "zh-CN": "粗笔 POP 手写，带有手持字牌的风格。",
+        "zh-TW": "粗筆 POP 手寫，帶有手持字牌的風格。",
+        "en": "Bold POP handwriting with the feel of a hand-lettered sign.",
+        "ja": "手書きのボードを思わせる、力強い POP 書体。",
+        "ko": "손으로 쓴 팻말처럼 굵고 힘 있는 POP 글꼴입니다."
+      }
     }
   ]
 }

@@ -10,7 +10,6 @@ from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from font_source_assets import license_filename, original_assets, source_urls
-from font_source_copy import source_readme
 
 BASE = "https://modelscope.cn/datasets/LHTSTUDIO/KIGTTS-Fonts/resolve/master/"
 LOCK = Path(__file__).resolve().parent.parent / "distribution/font-sources.json"
@@ -89,7 +88,7 @@ def main():
     (out / "index.json").write_text(json.dumps(dict(schemaVersion=1, name="KIGTTS 字体库", fonts=entries), ensure_ascii=False, indent=2)+"\n", encoding="utf-8", newline="\n")
     (out / "README.md").write_text("---\nlicense: other\n---\n# KIGTTS 字体库\n\n为 KIGTTS 提供字体、字形预览与上游许可证。带转换说明的字体随包保留 NOTICE。\n\n"
         +"\n".join(f"- [{e['name']}]({e['homepage']}) · [{e['license']}]({e['licenseUrl']})" for e in entries)
-        +"\n\n"+source_readme(source)+"\n", encoding="utf-8", newline="\n")
+        +"\n", encoding="utf-8", newline="\n")
     print(json.dumps(dict(fonts=len(entries), sourceLock=str(LOCK), output=str(out)), ensure_ascii=False))
 
 if __name__ == "__main__":

@@ -68,6 +68,17 @@ class FontSourceAssetsTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "pinned"):
             source_urls(dict(locked, licenseUpstream=locked["licenseUpstream"].replace("https:", "http:")))
 
+    def test_tagged_font_asset_requires_exact_release_and_same_upstream_license(self):
+        project = "https://github.com/example/font"
+        asset = project + "/releases/download/v1.0/Font.ttf"
+        notice = "https://raw.githubusercontent.com/example/font/" + "a" * 40 + "/LICENSE.txt"
+        locked = dict(upstream=project + "/releases/tag/v1.0", releaseAsset=asset, licenseUpstream=notice)
+        self.assertEqual((asset, notice, "Font.ttf"), source_urls(locked))
+        with self.assertRaisesRegex(ValueError, "pinned"):
+            source_urls(dict(locked, releaseAsset=asset.replace("v1.0", "v2.0")))
+        with self.assertRaisesRegex(ValueError, "pinned"):
+            source_urls(dict(locked, licenseUpstream=notice.replace("example/font", "someone/font")))
+
 
 if __name__ == "__main__":
     unittest.main()
