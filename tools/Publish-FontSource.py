@@ -29,6 +29,12 @@ def main():
             if not local.is_relative_to(folder) or hashlib.sha256(local.read_bytes()).hexdigest() != font[hashfield]: raise ValueError("Asset verification failed")
             files.add(path)
         files.add(unquote(font["licenseUrl"].removeprefix(BASE)))
+        if "noticeUrl" in font:
+            relative = unquote(font["noticeUrl"].removeprefix(BASE))
+            local = (folder / relative).resolve()
+            if not font["noticeUrl"].startswith(BASE) or not local.is_relative_to(folder) or hashlib.sha256(local.read_bytes()).hexdigest() != font["noticeSha256"]:
+                raise ValueError("Font notice verification failed")
+            files.add(relative)
     kpm_index = folder / "kpm/index.json"
     if kpm_index.is_file():
         kpm = json.loads(kpm_index.read_text(encoding="utf-8"))

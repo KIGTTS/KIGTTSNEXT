@@ -8,7 +8,9 @@
       "sha256": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da",
       "licenseSha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
       "previewText": "你好，KIGTTS",
-      "iconText": "永"
+      "iconText": "永",
+      "homepage": "https://github.com/notofonts/noto-cjk",
+      "publisher": "Noto CJK"
     },
     {
       "id": "ma-shan-zheng",
@@ -17,7 +19,9 @@
       "sha256": "6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb",
       "licenseSha256": "d7bdb1cee215b689e23c2f95672a6084c790542170648267a55114103d756a08",
       "previewText": "你好，KIGTTS",
-      "iconText": "永"
+      "iconText": "永",
+      "homepage": "https://fonts.google.com/specimen/Ma+Shan+Zheng",
+      "publisher": "Google Fonts"
     },
     {
       "id": "noto-serif-sc",
@@ -26,7 +30,9 @@
       "sha256": "050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9",
       "licenseSha256": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
       "previewText": "你好，KIGTTS",
-      "iconText": "永"
+      "iconText": "永",
+      "homepage": "https://github.com/notofonts/noto-cjk",
+      "publisher": "Noto CJK"
     },
     {
       "id": "zcool-xiaowei",
@@ -35,7 +41,9 @@
       "sha256": "a42b620140f493db42f741351dfbf343c0936d58588ee8004b8b2a218d997ff1",
       "licenseSha256": "a094514ca57cf8f9c5e8d8d1adab5d8cd3a377297ff016f9df2c05b3ecd77f0a",
       "previewText": "你好，KIGTTS",
-      "iconText": "永"
+      "iconText": "永",
+      "homepage": "https://fonts.google.com/specimen/ZCOOL+XiaoWei",
+      "publisher": "Google Fonts"
     },
     {
       "id": "zcool-kuaile",
@@ -44,7 +52,9 @@
       "sha256": "812a6fc1fe54b6d73a419245c32dfeba8aa33104d5be90d1cf6af082007cb71d",
       "licenseSha256": "538078469839b4a2e7ad22bef4ebe41681a4e53749bb2a072144024f1d6d703d",
       "previewText": "你好，KIGTTS",
-      "iconText": "永"
+      "iconText": "永",
+      "homepage": "https://fonts.google.com/specimen/ZCOOL+KuaiLe",
+      "publisher": "Google Fonts"
     },
     {
       "id": "zcool-qingke-huangyou",
@@ -53,7 +63,9 @@
       "sha256": "54f0c0df4308cd74cd0f2fd3494ae054dbc4a1fd6fa7d71f4807eb4cdd8b4136",
       "licenseSha256": "f1bce31b817dee01c1e4ef8bc45d8ecb95f01f4abbf0a985007cb3cd0fd8123d",
       "previewText": "你好，KIGTTS",
-      "iconText": "永"
+      "iconText": "永",
+      "homepage": "https://fonts.google.com/specimen/ZCOOL+QingKe+HuangYou",
+      "publisher": "Google Fonts"
     },
     {
       "id": "long-cang",
@@ -62,7 +74,9 @@
       "sha256": "e5bf2c3f24ef2327c6f136d8f73e2f9dfdf44896fdbeb35a9515f44777bb91bc",
       "licenseSha256": "603546b7219a94bb59bf8294458194a5010119486354092b66a09a3fd61aeacc",
       "previewText": "你好，KIGTTS",
-      "iconText": "永"
+      "iconText": "永",
+      "homepage": "https://fonts.google.com/specimen/Long+Cang",
+      "publisher": "Google Fonts"
     },
     {
       "id": "nunito",
@@ -71,7 +85,9 @@
       "sha256": "bb55a5ca5c2042335b3991af27c4d0705d0ef41cac6164ac737fd8f2a1e85207",
       "licenseSha256": "580df76c95a1ec5ab878ceb25bb3d85c6a076804e9c970c8c6972aea775fdf65",
       "previewText": "KIGTTS · Aa 0123",
-      "iconText": "Aa"
+      "iconText": "Aa",
+      "homepage": "https://fonts.google.com/specimen/Nunito",
+      "publisher": "Google Fonts"
     },
     {
       "id": "roboto",
@@ -80,7 +96,9 @@
       "sha256": "d7598e12c5dbef095ff8272cfc55da0250bd07fbdecbac8a530b9b277872a134",
       "licenseSha256": "061402327a96aadb0bfb694a960ed289ecd38d383e396243831ab81feb109c41",
       "previewText": "KIGTTS · Aa 0123",
-      "iconText": "Aa"
+      "iconText": "Aa",
+      "homepage": "https://fonts.google.com/specimen/Roboto",
+      "publisher": "Google Fonts"
     },
     {
       "id": "jetbrains-mono",
@@ -89,7 +107,9 @@
       "sha256": "48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda",
       "licenseSha256": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d",
       "previewText": "KIGTTS · Aa 0123",
-      "iconText": "Aa"
+      "iconText": "Aa",
+      "homepage": "https://www.jetbrains.com/lp/mono/",
+      "publisher": "JetBrains"
     },
     {
       "id": "noto-sans-jp",
@@ -98,7 +118,9 @@
       "sha256": "c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f",
       "licenseSha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
       "previewText": "こんにちは、KIGTTS",
-      "iconText": "あ"
+      "iconText": "あ",
+      "homepage": "https://github.com/notofonts/noto-cjk",
+      "publisher": "Noto CJK"
     },
     {
       "id": "source-han-sans-cn-regular",
@@ -115,7 +137,9 @@
       "legacyFiles": {
         "font": "fonts/source-han-sans-cn-vf.ttf",
         "license": "licenses/source-han-sans-cn.txt"
-      }
+      },
+      "homepage": "https://github.com/adobe-fonts/source-han-sans",
+      "publisher": "adobe-fonts"
     },
     {
       "id": "source-han-serif-cn-regular",
@@ -132,7 +156,9 @@
       "legacyFiles": {
         "font": "fonts/source-han-serif-cn-vf.ttf",
         "license": "licenses/source-han-serif-cn.txt"
-      }
+      },
+      "homepage": "https://github.com/adobe-fonts/source-han-serif",
+      "publisher": "adobe-fonts"
     },
     {
       "id": "smiley-sans-oblique",
@@ -149,7 +175,9 @@
       "legacyFiles": {
         "font": "fonts/smiley-sans-oblique.ttf",
         "license": "licenses/smiley-sans-OFL.txt"
-      }
+      },
+      "homepage": "https://github.com/atelier-anchor/smiley-sans",
+      "publisher": "atelier-anchor"
     },
     {
       "id": "lxgw-wenkai-gb-screen",
@@ -166,7 +194,9 @@
       "legacyFiles": {
         "font": "fonts/lxgw-wenkai-gb-screen.ttf",
         "license": "licenses/lxgw-wenkai-screen-OFL.txt"
-      }
+      },
+      "homepage": "https://github.com/lxgw/LxgwWenKai-Screen",
+      "publisher": "lxgw"
     },
     {
       "id": "fusion-pixel-12px-proportional-sc",
@@ -183,7 +213,9 @@
       "legacyFiles": {
         "font": "fonts/fusion-pixel-12px-proportional-sc.ttf",
         "license": "licenses/fusion-pixel-font-OFL.txt"
-      }
+      },
+      "homepage": "https://github.com/TakWolf/fusion-pixel-font",
+      "publisher": "TakWolf"
     },
     {
       "id": "xiaolai-regular",
@@ -200,7 +232,9 @@
       "legacyFiles": {
         "font": "fonts/xiaolai-regular.ttf",
         "license": "licenses/xiaolai.txt"
-      }
+      },
+      "homepage": "https://github.com/lxgw/kose-font",
+      "publisher": "lxgw"
     },
     {
       "id": "kn-yuanmo",
@@ -217,7 +251,9 @@
       "legacyFiles": {
         "font": "fonts/kn-yuanmo-regular.ttf",
         "license": "licenses/kn-yuanmo.txt"
-      }
+      },
+      "homepage": "https://github.com/maoken-fonts/KNYuanmo",
+      "publisher": "maoken-fonts"
     },
     {
       "id": "kn-maiyuan",
@@ -234,7 +270,9 @@
       "legacyFiles": {
         "font": "fonts/kn-maiyuan-regular.ttf",
         "license": "licenses/kn-maiyuan.txt"
-      }
+      },
+      "homepage": "https://github.com/maoken-fonts/KNMaiyuan",
+      "publisher": "maoken-fonts"
     },
     {
       "id": "lxgw-marker-gothic",
@@ -251,7 +289,9 @@
       "legacyFiles": {
         "font": "fonts/lxgw-marker-gothic.ttf",
         "license": "licenses/lxgw-marker-gothic.txt"
-      }
+      },
+      "homepage": "https://github.com/lxgw/LxgwMarkerGothic",
+      "publisher": "lxgw"
     },
     {
       "id": "lxgw-zhenkai-gb",
@@ -268,7 +308,9 @@
       "legacyFiles": {
         "font": "fonts/lxgw-zhenkai-gb.ttf",
         "license": "licenses/lxgw-zhenkai.txt"
-      }
+      },
+      "homepage": "https://github.com/lxgw/LxgwZhenKai",
+      "publisher": "lxgw"
     },
     {
       "id": "yozai",
@@ -285,7 +327,9 @@
       "legacyFiles": {
         "font": "fonts/yozai-regular.ttf",
         "license": "licenses/yozai.txt"
-      }
+      },
+      "homepage": "https://github.com/lxgw/yozai-font",
+      "publisher": "lxgw"
     },
     {
       "id": "tiejili-sc",
@@ -302,7 +346,9 @@
       "legacyFiles": {
         "font": "fonts/tiejili-sc.ttf",
         "license": "licenses/tiejili.txt"
-      }
+      },
+      "homepage": "https://github.com/Buernia/Tiejili",
+      "publisher": "Buernia"
     },
     {
       "id": "liujianmaocao",
@@ -311,7 +357,9 @@
       "sha256": "cab396b91a5b7c0b4005a35891180d06e6751f5ac261fe680aec65c1ae209033",
       "licenseSha256": "ff56684b0212481e7c3886c26d5a655de9b211c8119e5ccc756138a97b066acc",
       "previewText": "你好，KIGTTS",
-      "iconText": "永"
+      "iconText": "永",
+      "homepage": "https://fonts.google.com/specimen/Liu+Jian+Mao+Cao",
+      "publisher": "Google Fonts"
     },
     {
       "id": "zhimangxing",
@@ -320,7 +368,9 @@
       "sha256": "644e0cae9b40f0b10ab729a01bd32032e3973bac22be3dccae01bf6ae7fde969",
       "licenseSha256": "10947328199e369a3e6b4a67e8e5507ed99d5bbb264a1f156415aa9b665e4d15",
       "previewText": "你好，KIGTTS",
-      "iconText": "永"
+      "iconText": "永",
+      "homepage": "https://fonts.google.com/specimen/Zhi+Mang+Xing",
+      "publisher": "Google Fonts"
     },
     {
       "id": "iansui",
@@ -329,7 +379,9 @@
       "sha256": "6e6340d80d618a42b48ade9370c34fa37a8210750c6fbc8efe65f23716538a2b",
       "licenseSha256": "ba756a625db54032da8e4c8e58a19519964b93fac04267ec15e14ee8c5cc82a5",
       "previewText": "你好，KIGTTS",
-      "iconText": "永"
+      "iconText": "永",
+      "homepage": "https://fonts.google.com/specimen/Iansui",
+      "publisher": "Google Fonts"
     },
     {
       "id": "huninn",
@@ -338,7 +390,9 @@
       "sha256": "1bd770a5ffc0c06723b567686f8b5db5abf9ab54227f3bbc4e6fd648f4698805",
       "licenseSha256": "d71824aeb09afc4c2cac01acab5c3db79796e927ba37be40d69fb62a412639b6",
       "previewText": "你好，KIGTTS",
-      "iconText": "永"
+      "iconText": "永",
+      "homepage": "https://fonts.google.com/specimen/Huninn",
+      "publisher": "Google Fonts"
     },
     {
       "id": "chironheihk",
@@ -347,7 +401,9 @@
       "sha256": "0d788ded72dc88f478818182179af4c7cd143df0bf86557d29729ab132333930",
       "licenseSha256": "68b9a31cc191bb8f5f428f191209f7d08c6b5b0d4816a293e5bd230724e84f10",
       "previewText": "你好，KIGTTS",
-      "iconText": "永"
+      "iconText": "永",
+      "homepage": "https://fonts.google.com/specimen/Chiron+Hei+HK",
+      "publisher": "Google Fonts"
     },
     {
       "id": "chocolateclassicalsans",
@@ -356,7 +412,9 @@
       "sha256": "e6345f3d92c7a9b7044c31a87d9b61f50220b08c0f1dcc2736e94c2aa587ce03",
       "licenseSha256": "2e07464fdfc781cd68f976fcfab13ad30913c04465571c33eaddc7db20f74ad6",
       "previewText": "你好，KIGTTS",
-      "iconText": "永"
+      "iconText": "永",
+      "homepage": "https://fonts.google.com/specimen/Chocolate+Classical+Sans",
+      "publisher": "Google Fonts"
     },
     {
       "id": "wdxllubrifontsc",
@@ -365,7 +423,9 @@
       "sha256": "0134ed261d56aab8fa1860df677858c5d0d3ca899b2aa5430581c458a752e914",
       "licenseSha256": "048eba87d28b5d74c432cfa38ca44737e86a5508cf912c1b2cc211c45944e1d9",
       "previewText": "你好，KIGTTS",
-      "iconText": "永"
+      "iconText": "永",
+      "homepage": "https://fonts.google.com/specimen/WDXL+Lubrifont+SC",
+      "publisher": "Google Fonts"
     },
     {
       "id": "lxgwwenkaitc",
@@ -374,7 +434,9 @@
       "sha256": "4fcc5aec11cbbf737b0cfab7b63796f7f280087a7a656b2f13342cd5e5318d95",
       "licenseSha256": "4fff27d35db0e22cd81d58da6f20e09f415cf354a3338e3cf1fc0eb9222c7174",
       "previewText": "你好，KIGTTS",
-      "iconText": "永"
+      "iconText": "永",
+      "homepage": "https://github.com/lxgw/LxgwWenkaiTC",
+      "publisher": "LXGW"
     },
     {
       "id": "chill-round-gothic",
@@ -384,7 +446,9 @@
       "sha256": "b73776f591bae1b64a949ff9b527614919bfff7c6987367e68e57ad0af6468cc",
       "licenseSha256": "bdefa7c6496762298804550255762c4532124282910e976db960b24d04665ad4",
       "previewText": "你好，KIGTTS",
-      "iconText": "永"
+      "iconText": "永",
+      "homepage": "https://github.com/Warren2060/ChillRoundGothic",
+      "publisher": "Warren2060"
     },
     {
       "id": "cubic-11",
@@ -394,7 +458,124 @@
       "sha256": "0193f5f033612496df6b45ee92ac3b335bc6a5a24ff95da55ca87b33e57dcf62",
       "licenseSha256": "2b6e5938e5cffa0b9e183bd05f8c363e174e7ebed1a0556e2855fd1707fa2188",
       "previewText": "你好，KIGTTS",
-      "iconText": "永"
+      "iconText": "永",
+      "homepage": "https://github.com/ACh-K/Cubic-11",
+      "publisher": "ACh-K"
+    },
+    {
+      "id": "ibm-plex-sans",
+      "name": "IBM Plex Sans",
+      "upstream": "https://raw.githubusercontent.com/google/fonts/3be84ecb1cb6f259e6766badc72d86fcb28f5232/ofl/ibmplexsans/IBMPlexSans[wdth,wght].ttf",
+      "sha256": "3b031aa4216174205bd8471f88a49b91f093169e9e87bd5262242bc5967fe2e3",
+      "licenseSha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "previewText": "KIGTTS · Aa 0123",
+      "iconText": "Aa",
+      "homepage": "https://github.com/IBM/plex",
+      "publisher": "IBM Plex"
+    },
+    {
+      "id": "source-han-sans-tw",
+      "name": "思源黑體 TW",
+      "upstream": "https://raw.githubusercontent.com/adobe-fonts/source-han-sans/a4f7cf94edfb9d7ffbdfc4841de276358bd7e0f2/Variable/TTF/Subset/SourceHanSansTW-VF.ttf",
+      "sha256": "cf6889f4c0f1adeaf814ca3e98cc692d9e2d706501cf7545b9b58f6e3966b6ac",
+      "licenseSha256": "fcac737e761ec63dbfbdce11030a1780161920d80315edba9c8beff1c2bac5a2",
+      "previewText": "你好，KIGTTS",
+      "iconText": "永",
+      "homepage": "https://github.com/adobe-fonts/source-han-sans",
+      "publisher": "Adobe Fonts",
+      "licenseUpstream": "https://raw.githubusercontent.com/adobe-fonts/source-han-sans/a4f7cf94edfb9d7ffbdfc4841de276358bd7e0f2/LICENSE.txt"
+    },
+    {
+      "id": "source-han-sans-kr",
+      "name": "思源黑体 KR",
+      "upstream": "https://raw.githubusercontent.com/adobe-fonts/source-han-sans/a4f7cf94edfb9d7ffbdfc4841de276358bd7e0f2/Variable/TTF/Subset/SourceHanSansKR-VF.ttf",
+      "sha256": "35af3f67cf8c9c6cacd138a6a251b34317af1c601dfef4bc0ef4b64f7aa7a705",
+      "licenseSha256": "fcac737e761ec63dbfbdce11030a1780161920d80315edba9c8beff1c2bac5a2",
+      "previewText": "안녕하세요 KIGTTS",
+      "iconText": "한",
+      "homepage": "https://github.com/adobe-fonts/source-han-sans",
+      "publisher": "Adobe Fonts",
+      "licenseUpstream": "https://raw.githubusercontent.com/adobe-fonts/source-han-sans/a4f7cf94edfb9d7ffbdfc4841de276358bd7e0f2/LICENSE.txt"
+    },
+    {
+      "id": "tiktok-sans",
+      "name": "TikTok Sans",
+      "upstream": "https://raw.githubusercontent.com/google/fonts/3be84ecb1cb6f259e6766badc72d86fcb28f5232/ofl/tiktoksans/TikTokSans[opsz,slnt,wdth,wght].ttf",
+      "sha256": "0e7f0a3e924c9a86478fc6fc2946de2e4ab8fc704ed72ee40434ade94bb9b0c6",
+      "licenseSha256": "99e743f68f5eac487004c73aaca69c5d80d91ddb7b75c04bdf5f39331d9b7158",
+      "previewText": "KIGTTS · Aa 0123",
+      "iconText": "Aa",
+      "homepage": "https://github.com/tiktok/TikTokSans",
+      "publisher": "TikTok"
+    },
+    {
+      "id": "chewy",
+      "name": "Chewy",
+      "upstream": "https://raw.githubusercontent.com/google/fonts/3be84ecb1cb6f259e6766badc72d86fcb28f5232/apache/chewy/Chewy-Regular.ttf",
+      "sha256": "7cf75ea288f82fd20badea8ab4da7a656a96a7277c170811e813b3d3d6294147",
+      "licenseSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "previewText": "KIGTTS · Aa 0123",
+      "iconText": "Aa",
+      "homepage": "https://fonts.google.com/specimen/Chewy",
+      "publisher": "Google Fonts",
+      "license": "Apache-2.0",
+      "licenseUpstream": "https://raw.githubusercontent.com/google/fonts/3be84ecb1cb6f259e6766badc72d86fcb28f5232/apache/chewy/LICENSE.txt"
+    },
+    {
+      "id": "zhuque-fangsong",
+      "name": "朱雀仿宋",
+      "upstream": "https://github.com/TrionesType/zhuque/releases/tag/v0.212",
+      "sha256": "558c62730844fe54ba220146ed62f859d4e2880188d92d985f8921c6e3743bc4",
+      "licenseSha256": "66cc01ad4df62fca6936431a426104cb32a52ce8da49de9a7d643e02d7659043",
+      "previewText": "你好，KIGTTS",
+      "iconText": "永",
+      "homepage": "https://github.com/TrionesType/zhuque",
+      "publisher": "TrionesType / 璇玑造字",
+      "licenseUpstream": "https://raw.githubusercontent.com/TrionesType/zhuque/803217b9663d1c6e1402e91acc94e4f572713d73/LICENSE.txt",
+      "archive": {
+        "url": "https://github.com/TrionesType/zhuque/releases/download/v0.212/ZhuqueFangsong-v0.212.zip",
+        "sha256": "bb8b661a7643d2296a72d9d10530a00949419c4e527fb61783f73c2ba1a8c062",
+        "font": "ZhuqueFangsong-Regular.ttf"
+      }
+    },
+    {
+      "id": "wenquanyi-micro-hei",
+      "name": "文泉驿微米黑",
+      "upstream": "https://sourceforge.net/projects/wqy/files/wqy-microhei/0.2.0-beta/",
+      "sha256": "272435f569f3e7ffa7cea299d0b175346738b5922eccaedb168eadb63f8123da",
+      "licenseSha256": "1c19d8eb506a0e9d501d882fc9fe94eca99bc7b2f69f5e64fa79b7ec48cee54d",
+      "previewText": "你好，KIGTTS",
+      "iconText": "永",
+      "homepage": "https://wenq.org/wqy2/index.cgi?action=browse&id=Home&lang=en",
+      "publisher": "WenQuanYi Project",
+      "license": "Apache-2.0",
+      "filename": "WenQuanYiMicroHei-Regular.ttf",
+      "archive": {
+        "url": "https://deb.debian.org/debian/pool/main/f/fonts-wqy-microhei/fonts-wqy-microhei_0.2.0-beta.orig.tar.gz",
+        "sha256": "2802ac8023aa36a66ea6e7445854e3a078d377ffff42169341bd237871f7213e",
+        "font": "wqy-microhei/wqy-microhei.ttc",
+        "license": "wqy-microhei/LICENSE_Apache2.txt",
+        "collectionIndex": 0
+      },
+      "noticeText": "WenQuanYi Micro Hei 0.2.0-beta\nDigitized data copyright 2007 Google Corporation.\nCopyright 2008–2009 WenQuanYi Project Board of Trustees. All rights reserved.\nSource: https://sourceforge.net/projects/wqy/files/wqy-microhei/0.2.0-beta/\nKIGTTS extracted the original regular face from the TrueType Collection as a standalone TTF for import. The glyph outlines are unchanged. This distribution uses the Apache 2.0 option."
+    }
+  ],
+  "externalFonts": [
+    {
+      "name": "阿里巴巴普惠体 / Alibaba PuHuiTi",
+      "url": "https://www.alibabafonts.com/"
+    },
+    {
+      "name": "MiSans",
+      "url": "https://hyperos.mi.com/font/download"
+    },
+    {
+      "name": "鸿蒙黑体 / HarmonyOS Sans",
+      "url": "https://developer.huawei.com/consumer/cn/doc/design-guides/font-0000001828772001/"
+    },
+    {
+      "name": "贤二体 / Xian Er",
+      "url": "https://www.hanyi.com.cn/productdetail.php?id=3102"
     }
   ]
 }

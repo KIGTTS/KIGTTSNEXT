@@ -12,7 +12,8 @@ from cryptography.hazmat.primitives.asymmetric import padding
 from fontTools.ttLib import TTFont
 from PIL import Image, ImageDraw, ImageFont
 import resvg_py
-from font_source_assets import FONT_MIRROR
+from font_source_assets import FONT_MIRROR, license_filename, validate_license
+from font_source_copy import COPY
 
 
 def verify(folder, output):
@@ -49,12 +50,16 @@ def verify(folder, output):
         notice = local(font["licenseUrl"]).read_bytes()
         assert digest(original) == font["sha256"] == locked["sha256"]
         assert digest(notice) == locked["licenseSha256"]
-        assert "SIL OPEN FONT LICENSE" in notice.decode("utf-8-sig")
+        validate_license(locked, notice)
         with TTFont(io.BytesIO(original)) as face:
             axes = [dict(tag=a.axisTag, min=a.minValue, default=a.defaultValue, max=a.maxValue)
                     for a in face["fvar"].axes] if "fvar" in face else []
             assert font["axes"] == axes
         package = next(p for p in catalog["packages"] if p["id"] == "fonts." + key)
+        assert package["homepage"] == font["homepage"] == locked["homepage"]
+        assert f"]({package['homepage']})" in package["description"]
+        for locale in COPY.keys() - {"zh-CN"}:
+            assert f"]({package['homepage']})" in package["localizations"][locale]["description"]
         assert package["icon"]["monochrome"]
         icon = assets[package["icon"]["image"]]
         assert b"<text" not in icon and b"<path" in icon and b"<rect" not in icon
@@ -75,7 +80,11 @@ def verify(folder, output):
             assert set(z.namelist()) == set(manifest["files"]) | {"resource.json", "signature/public.der", "signature/manifest.sig"}
             for path, expected in manifest["files"].items():
                 assert digest(z.read(path)) == expected
-            assert z.read("OFL.txt") == notice
+            assert z.read(license_filename(locked)) == notice
+            if "noticeUrl" in font:
+                attribution = local(font["noticeUrl"]).read_bytes()
+                assert digest(attribution) == font["noticeSha256"]
+                assert z.read("NOTICE.txt") == attribution
             content = json.loads(z.read("content.json"))
             assert z.read(content["payload"]) == original
         checked.append(dict(id=package["id"], name=font["name"], sha256=release["sha256"], axes=axes))

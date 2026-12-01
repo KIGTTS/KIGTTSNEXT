@@ -1,5 +1,29 @@
 # 字体资源
 
+## 2026-12-02 字体库扩充与来源
+
+字体库从 33 款增加到 40 款。已有思源黑体 CN，新增台湾繁体和韩文地区字形版本。新条目保留原字重范围或常规字面，全部使用正式资源格式 1.0.0、构建号 10000 和 API 1。旧版字体目录、旧包和发布记录继续可用。
+
+| 字体 | 新增字面 | 上游 |
+| --- | --- | --- |
+| IBM Plex Sans | 可变字重 100–700 | [IBM Plex](https://github.com/IBM/plex) |
+| 思源黑体 TW、KR | 可变字重 250–900 | [Adobe](https://github.com/adobe-fonts/source-han-sans) |
+| 朱雀仿宋 | 常规字面 | [璇玑造字](https://github.com/TrionesType/zhuque/releases/tag/v0.212) |
+| 文泉驿微米黑 | 常规字面 | [文泉驿项目](https://sourceforge.net/projects/wqy/files/wqy-microhei/0.2.0-beta/) |
+| TikTok Sans | 可变字重 300–900 | [TikTok](https://github.com/tiktok/TikTokSans) |
+| Chewy | 常规字面 | [Google Fonts](https://fonts.google.com/specimen/Chewy) |
+
+朱雀仿宋、TikTok Sans 和 Chewy 从自由字体发现候选，使用上游发布文件和许可。文泉驿微米黑选择 Apache 2.0 许可，将原 TTC 的常规字面提取为可导入的 TTF，保留原始轮廓、字形映射、度量和名称表，随包提供版权和转换说明。Chewy 保留上游 Apache 2.0 原文，其余新包保留各自的 OFL 1.1。
+
+每款字体的简介提供官方项目和许可证链接，简中、繁中、英文、日文和韩文可见。阿里巴巴普惠体、MiSans、鸿蒙黑体和贤二体在字体源说明列出权利方链接，用户可按各方条件取得后手动导入。公开授权未明确覆盖本字体库的独立包分发。
+
+- [阿里巴巴普惠体](https://www.alibabafonts.com/)
+- [MiSans 下载与许可](https://hyperos.mi.com/font/download)
+- [鸿蒙黑体](https://developer.huawei.com/consumer/cn/doc/design-guides/font-0000001828772001/)
+- [贤二体](https://www.hanyi.com.cn/productdetail.php?id=3102)
+
+更新发布目录时需保留官方现有 `kpm/index.json` 与原签名包。构建器沿用旧发布记录，只为新增条目构建签名包，避免将历史包的旧 API 和构建号写成当前值。
+
 ## 2026-11-01 字体库扩充
 
 商店字体库从 23 款增加到 33 款，新增刘建毛草、志莽行书、芫荽、jf open 粉圆、昭源黑体 HK、Chocolate Classical Sans、WDXL Lubrifont 简体、霞鹜文楷 TC、寒蝉全圆体与俐方体 11 号。新增字体均使用上游原始 OFL 1.1 字体文件，保留许可，固定上游提交及 SHA256；昭源黑体 HK 保留可变字重。

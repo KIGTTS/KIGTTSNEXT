@@ -1,5 +1,6 @@
-"""Wrap the verified OFL font catalog as signed KPM resources; retain the legacy index."""
+"""Sign new KPM font resources and preserve existing releases."""
 import argparse
+from datetime import datetime, timezone
 import importlib.util
 import json
 from pathlib import Path
@@ -9,6 +10,7 @@ import hashlib
 import jsonschema
 import xml.etree.ElementTree as ET
 from font_icon import font_icon
+from font_source_copy import COPY, font_description, source_readme
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://modelscope.cn/datasets/LHTSTUDIO/KIGTTS-Fonts/resolve/master/"
@@ -51,9 +53,37 @@ def build(folder, private_key):
     spec = importlib.util.spec_from_file_location("resource_builder", ROOT / "tools/Build-ResourcePackage.py")
     builder = importlib.util.module_from_spec(spec); spec.loader.exec_module(builder)
     legacy = json.loads((folder / "index.json").read_text(encoding="utf-8"))
-    locked = {font["id"]: font for font in json.loads((ROOT / "distribution/font-sources.json").read_text(encoding="utf-8"))["fonts"]}
-    packages, assets = [], {}
+    source = json.loads((ROOT / "distribution/font-sources.json").read_text(encoding="utf-8"))
+    locked = {font["id"]: font for font in source["fonts"]}
+    target = folder / "kpm/index.json"
+    catalog = json.loads(target.read_text(encoding="utf-8")) if target.exists() else dict(
+        schemaVersion=2, kind="RESOURCES", id="kigtts.fonts", name="KIGTTS 字体库", description="给文字换一种表情。",
+        homepage="https://github.com/KIGTTS/KPM", icon=dict(symbol="font_download"), assets={}, packages=[])
+    if catalog["id"] != "kigtts.fonts":
+        raise ValueError("Invalid existing font source")
+    retained = {p["id"]: p for p in catalog["packages"]}
+    available = {"fonts." + font["id"] for font in legacy["fonts"]}
+    if not set(retained).issubset(available):
+        raise ValueError("Published font is missing from the source lock")
+    packages, assets = [], catalog["assets"]
+
+    def add_source_metadata(package, font, definition):
+        package["homepage"] = definition["homepage"]
+        package["description"] = font_description(font, definition, "zh-CN")
+        localizations = package.setdefault("localizations", {})
+        for locale in COPY:
+            if locale == "zh-CN":
+                continue
+            localizations.setdefault(locale, {})["description"] = font_description(font, definition, locale)
+        packages.append(package)
+
     for font in legacy["fonts"]:
+        key = font["id"]
+        package_id = "fonts." + key
+        lock = locked[key]
+        if package_id in retained:
+            add_source_metadata(retained[package_id], font, lock)
+            continue
         def verified(field, digest_field=None):
             if not font[field].startswith(BASE): raise ValueError("Unexpected font source")
             local = (folder / unquote(font[field][len(BASE):])).resolve()
@@ -63,12 +93,19 @@ def build(folder, private_key):
         original = verified("url", "sha256")
         preview = verified("preview", "previewSha256")
         license_file = verified("licenseUrl")
-        project = ROOT / ".tools/font-kpm-projects" / font["id"]
+        if builder.digest(license_file.read_bytes()) != lock["licenseSha256"]:
+            raise ValueError("Font license differs from source lock")
+        project = ROOT / ".tools/font-kpm-projects" / key
         project.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(original, project / original.name)
-        shutil.copyfile(license_file, project / "OFL.txt")
-        definition = dict(id="fonts." + font["id"], name=font["name"], version="1.0.0", versionCode=10000,
-                          resourceType="FONT", licenses=["OFL.txt"])
+        shutil.copyfile(license_file, project / license_file.name)
+        notices = [license_file.name]
+        if "noticeUrl" in font:
+            notice = verified("noticeUrl", "noticeSha256")
+            shutil.copyfile(notice, project / notice.name)
+            notices.append(notice.name)
+        definition = dict(id=package_id, name=font["name"], version="1.0.0", versionCode=10000,
+                          resourceType="FONT", licenses=notices)
         (project / "package.json").write_text(json.dumps(definition, ensure_ascii=False), encoding="utf-8")
         (project / "content.json").write_text(json.dumps(dict(payload=original.name)), encoding="utf-8")
         relative = "kpm/" + definition["id"] + "-1.0.0.kigresource"
@@ -87,13 +124,18 @@ def build(folder, private_key):
         assets[icon_key] = assets_icon
         weight = next((a for a in font.get("axes", []) if a["tag"] == "wght"), None)
         weight_note = f" · 可变字重 {weight['min']:g}–{weight['max']:g}" if weight else ""
-        packages.append(dict(id=definition["id"], name=font["name"], summary=font.get("previewText", "你好，KIGTTS") + weight_note, resourceType="FONT",
+        package = dict(id=definition["id"], name=font["name"], summary=font.get("previewText", "你好，KIGTTS") + weight_note, resourceType="FONT",
                              category="外观", license=font["license"], icon=dict(image=icon_key, monochrome=True),
-                             thumbnails=[font["id"]], releases=[release]))
-    catalog = dict(schemaVersion=2, kind="RESOURCES", id="kigtts.fonts", name="KIGTTS 字体库", description="给文字换一种表情。",
-                   homepage="https://github.com/KIGTTS/KPM", icon=dict(symbol="font_download"), assets=assets, packages=packages)
+                             thumbnails=[font["id"]], releases=[release])
+        add_source_metadata(package, font, lock)
+    catalog["packages"] = packages
+    catalog["updatedAt"] = datetime.now(timezone.utc).isoformat()
+    catalog["readme"] = source_readme(source)
+    for locale in COPY:
+        if locale != "zh-CN":
+            catalog.setdefault("localizations", {}).setdefault(locale, {})["readme"] = source_readme(source, locale)
     jsonschema.Draft202012Validator(json.loads((ROOT / "distribution/kpm-catalog.schema.json").read_text(encoding="utf-8"))).validate(catalog)
-    target = folder / "kpm/index.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     return target
 
