@@ -1,13 +1,18 @@
 package com.kigtts.next
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import com.kigtts.next.ui.plugins.PluginControlsDialog
 import com.kigtts.next.ui.plugins.PluginPageScreen
+import com.kigtts.next.ui.plugins.RenderBlock
+import com.kigtts.next.ui.settings.SettingPosition
 import androidx.compose.ui.geometry.Offset
 import com.kigtts.plugin.api.*
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -25,6 +30,27 @@ import org.robolectric.annotation.*
 @Config(sdk = [35], qualifiers = "zh-rCN-w393dp-h852dp-xxhdpi")
 class PluginControlsUiTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
+    @Test fun untitledMarketGroupOnlyAddsTheCardPaddingAroundItsAction() {
+        val entry = PageBlock.Input("从市场添加合成引擎", "", "market-engines", symbol = "storefront")
+        val actions = mutableListOf<String>()
+        compose.setContent {
+            MaterialTheme {
+                Box(Modifier.testTag("market-group")) {
+                    RenderBlock(PageBlock.Group("", listOf(entry)), true, { action, _ -> actions += action },
+                        SettingPosition.SINGLE, { null })
+                }
+            }
+        }
+        val card = compose.onNodeWithTag("market-group").getUnclippedBoundsInRoot()
+        val action = compose.onNode(hasText(entry.title) and hasClickAction())
+        val row = action.getUnclippedBoundsInRoot()
+        assertEquals(8f, (row.top - card.top).value, 0.5f)
+        assertEquals(8f, (card.bottom - row.bottom).value, 0.5f)
+        action.performClick()
+        compose.runOnIdle { assertEquals(listOf(entry.actionId), actions) }
+    }
+
     @Test fun speechGainUsesHalfTheTrackForZeroToOneAndCommitsOnce() {
         val changes = mutableListOf<Float>()
         val page = PluginPage("audio", "朗读", listOf(PageBlock.Slider(PluginControl.Slider(

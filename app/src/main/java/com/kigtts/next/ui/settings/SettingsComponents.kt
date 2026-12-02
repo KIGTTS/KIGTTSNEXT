@@ -82,12 +82,19 @@ internal fun SettingsGroup(title: String, subtitle: String = "", headerAction: (
     content: @Composable ColumnScope.() -> Unit) {
     com.kigtts.next.theme.AppearanceCardSurface(modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().settingFocus(title).padding(8.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-            Column(Modifier.padding(8.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    ThemeText(title,Modifier.weight(1f).semantics { heading() },style=MaterialTheme.typography.titleMedium)
-                    headerAction?.invoke()
+            if (title.isNotBlank() || subtitle.isNotBlank() || headerAction != null) {
+                Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (title.isNotBlank() || headerAction != null) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically) {
+                            if (title.isNotBlank()) ThemeText(title, Modifier.weight(1f).semantics { heading() },
+                                style = MaterialTheme.typography.titleMedium)
+                            headerAction?.invoke()
+                        }
+                    }
+                    if (subtitle.isNotBlank()) ThemeText(subtitle, style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if(subtitle.isNotBlank())ThemeText(subtitle,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(2.dp),content=content)
         }
