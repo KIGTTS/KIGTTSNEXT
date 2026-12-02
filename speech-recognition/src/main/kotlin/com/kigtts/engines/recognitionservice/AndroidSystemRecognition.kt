@@ -68,8 +68,10 @@ internal class AndroidSystemRecognition(private val context: Context, private va
                 if (stop.isCompleted) return@withLock ""
                 if (!isAvailable()) throw EngineException(EngineError.NOT_CONFIGURED, systemRecognitionUnavailable())
                 withContext(Dispatchers.Main.immediate) {
-                    retrySystemRecognitionStartup(stop, { RecognitionCopy.text("system_starting", locale()) }, continuousCaptions) {
-                        utterance(intent(config), stop = stop, continuousCaptions = continuousCaptions, preview = preview).text
+                    retryLiveSystemRecognition(stop, { RecognitionCopy.text("system_starting", locale()) }, onRetry = {
+                        if (preview != null) send(RecognitionEvent.Partial(""))
+                    }) {
+                        utterance(intent(config), stop = stop, preview = preview).text
                     }
                 }
             }
@@ -93,7 +95,7 @@ internal class AndroidSystemRecognition(private val context: Context, private va
         }, source = source)
 
     private suspend fun utterance(request: Intent, source: ParcelFileDescriptor? = null, stop: Deferred<Unit>? = null,
-        continuousCaptions: Boolean = false, preview: ((String) -> Unit)? = null): RecognitionResult = coroutineScope {
+        preview: ((String) -> Unit)? = null): RecognitionResult = coroutineScope {
         val result = CompletableDeferred<RecognitionResult>()
         val recognizer = SpeechRecognizer.createSpeechRecognizer(context)
         var ready = false
@@ -114,9 +116,9 @@ internal class AndroidSystemRecognition(private val context: Context, private va
                     (stop?.isCompleted == true && (!ready || error == SpeechRecognizer.ERROR_CLIENT))) finish("")
                 else if (error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS && stop != null)
                     result.completeExceptionally(systemRecognitionPermissionIssue(context))
-                else if (stop != null && shouldRetrySystemRecognition(error, ready, continuousCaptions)) {
-                    if (continuousCaptions) Log.d("SystemCaptionRecognition", "Transient recognizer error $error")
-                    result.completeExceptionally(SystemRecognitionStarting())
+                else if (stop != null && shouldRetrySystemRecognition(error)) {
+                    Log.d("SystemLiveRecognition", "Transient recognizer error $error")
+                    result.completeExceptionally(SystemRecognitionInterrupted())
                 } else result.completeExceptionally(systemRecognitionError(error))
             }
             override fun onReadyForSpeech(params: Bundle?) { ready = true }
@@ -147,7 +149,8 @@ internal class AndroidSystemRecognition(private val context: Context, private va
                 }
             }
             withTimeoutOrNull(20_000) { result.await() }
-                ?: throw EngineException(EngineError.TIMEOUT, "系统识别超时，请重试或切换识别引擎")
+                ?: if (stop != null) throw SystemRecognitionInterrupted()
+                else throw EngineException(EngineError.TIMEOUT, "系统识别超时，请重试或切换识别引擎")
         } finally {
             withContext(NonCancellable) {
                 finish?.cancelAndJoin()

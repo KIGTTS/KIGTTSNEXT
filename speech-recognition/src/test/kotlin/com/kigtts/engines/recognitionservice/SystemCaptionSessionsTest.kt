@@ -1,6 +1,8 @@
 package com.kigtts.engines.recognitionservice
 
 import android.speech.SpeechRecognizer
+import com.kigtts.plugin.api.EngineError
+import com.kigtts.plugin.api.EngineException
 import com.kigtts.plugin.api.RecognitionConfig
 import com.kigtts.plugin.api.RecognitionEvent
 import kotlinx.coroutines.CompletableDeferred
@@ -17,53 +19,65 @@ class SystemCaptionSessionsTest {
     @Test fun transientStartupErrorCanRecoverWithoutShowingAnError() = runTest {
         val stop = CompletableDeferred<Unit>()
         var requests = 0
-        val result = retrySystemRecognitionStartup(stop, { error("unexpected error") }) {
-            if (++requests == 1) throw SystemRecognitionStarting()
+        val result = retryLiveSystemRecognition(stop, { error("unexpected error") }) {
+            if (++requests == 1) throw SystemRecognitionInterrupted()
             "识别成功"
         }
         assertEquals("识别成功", result)
         assertEquals(2, requests)
-        assertTrue(shouldRetrySystemRecognition(SpeechRecognizer.ERROR_CLIENT, ready = false))
-        assertFalse(shouldRetrySystemRecognition(SpeechRecognizer.ERROR_CLIENT, ready = true))
-        assertFalse(shouldRetrySystemRecognition(SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS, ready = false))
+        assertTrue(shouldRetrySystemRecognition(SpeechRecognizer.ERROR_CLIENT))
+        assertFalse(shouldRetrySystemRecognition(SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS))
     }
 
     @Test fun releaseWhileTheSystemStartsDoesNotLaunchAnotherRequest() = runTest {
         val stop = CompletableDeferred<Unit>()
         var requests = 0
         launch { delay(50); stop.complete(Unit) }
-        val result = retrySystemRecognitionStartup(stop, { error("unexpected error") }) {
+        val result = retryLiveSystemRecognition(stop, { error("unexpected error") }) {
             requests++
-            throw SystemRecognitionStarting()
+            throw SystemRecognitionInterrupted()
         }
         assertEquals("", result)
         assertEquals(1, requests)
     }
 
-    @Test fun liveCaptionsCanRecoverFromATemporaryInterruptionAfterTheRecognizerWasReady() {
-        assertTrue(shouldRetrySystemRecognition(SpeechRecognizer.ERROR_SERVER_DISCONNECTED, ready = true, continuousCaptions = true))
-        assertTrue(shouldRetrySystemRecognition(SpeechRecognizer.ERROR_AUDIO, ready = true, continuousCaptions = true))
-        assertTrue(shouldRetrySystemRecognition(SpeechRecognizer.ERROR_NETWORK_TIMEOUT, ready = true, continuousCaptions = true))
-        assertTrue(shouldRetrySystemRecognition(SpeechRecognizer.ERROR_SERVER, ready = false, continuousCaptions = true))
-        assertFalse(shouldRetrySystemRecognition(SpeechRecognizer.ERROR_AUDIO, ready = true))
-        assertFalse(shouldRetrySystemRecognition(SpeechRecognizer.ERROR_NETWORK_TIMEOUT, ready = false))
-        assertFalse(shouldRetrySystemRecognition(SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS, ready = true, continuousCaptions = true))
+    @Test fun liveMicRetriesTemporaryErrorsAndSurfacesActionableFailures() {
+        assertTrue(shouldRetrySystemRecognition(SpeechRecognizer.ERROR_SERVER_DISCONNECTED))
+        assertTrue(shouldRetrySystemRecognition(SpeechRecognizer.ERROR_AUDIO))
+        assertTrue(shouldRetrySystemRecognition(SpeechRecognizer.ERROR_NETWORK_TIMEOUT))
+        assertTrue(shouldRetrySystemRecognition(SpeechRecognizer.ERROR_SERVER))
+        assertFalse(shouldRetrySystemRecognition(SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED))
+        assertFalse(shouldRetrySystemRecognition(SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS))
     }
 
-    @Test fun liveCaptionsKeepPriorLinesAndCanRetryLongerThanVoiceInput() = runTest {
+    @Test fun liveRecognitionKeepsPriorLinesAcrossAllThreeRetries() = runTest {
         val stop = CompletableDeferred<Unit>()
         var sentence = 0
         var attempts = 0
         val received = systemCaptionSessions(stop, RecognitionConfig()) {
             if (++sentence == 1) "第一句"
-            else retrySystemRecognitionStartup(stop, { error("unexpected error") }, continuousCaptions = true) {
-                if (++attempts <= 3) throw SystemRecognitionStarting()
+            else retryLiveSystemRecognition(stop, { error("unexpected error") }) {
+                if (++attempts <= 3) throw SystemRecognitionInterrupted()
                 stop.complete(Unit)
                 "恢复后的句子"
             }
         }.toList()
         assertEquals(4, attempts)
         assertEquals(RecognitionEvent.Transcript("第一句\n恢复后的句子", "", 2, "恢复后的句子"), received.last())
+    }
+
+    @Test fun unreachableServiceStopsAfterBoundedRetries() = runTest {
+        var attempts = 0
+        var interruptions = 0
+        val failure = runCatching {
+            retryLiveSystemRecognition(CompletableDeferred(), { "offline" }, onRetry = { interruptions++ }) {
+                attempts++
+                throw SystemRecognitionInterrupted()
+            }
+        }.exceptionOrNull() as EngineException
+        assertEquals(EngineError.UNAVAILABLE, failure.code)
+        assertEquals(4, attempts)
+        assertEquals(3, interruptions)
     }
 
     @Test fun usesFinalUtterancesAndFlushesTheActiveOneOnSubmit() = runTest {
