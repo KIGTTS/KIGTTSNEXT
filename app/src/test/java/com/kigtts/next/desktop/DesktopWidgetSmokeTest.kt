@@ -9,6 +9,7 @@ import android.graphics.Outline
 import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.view.ViewGroup
+import android.util.TypedValue
 import android.widget.FrameLayout
 import android.widget.TextView
 import android.util.Xml
@@ -85,10 +86,16 @@ class DesktopWidgetSmokeTest {
             val saved = repo.create().copy(nickname = "Preview card", bio = "Widget smoke test", tiles =
                 listOf(ProfileTile(kind = ProfileTileKind.QR, text = "https://example.org/")))
             repo.save(saved)
-            for (size in listOf(DpSize(280.dp, 112.dp), DpSize(190.dp, 210.dp))) {
+            for (size in listOf(DpSize(280.dp, 112.dp), DpSize(174.dp, 104.dp), DpSize(190.dp, 210.dp))) {
                 val card = ProfileCardWidget.compose(context, size = size).apply(context, FrameLayout(context))
-                assertNotNull(card.findContent(saved.nickname))
-                assertNotNull(card.findContent(saved.bio))
+                val nickname = card.findContent(saved.nickname) as TextView
+                val bio = card.findContent(saved.bio) as TextView
+                val compact = size.height < 140.dp
+                val metrics = context.resources.displayMetrics
+                assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, if (compact) 20f else 24f, metrics),
+                    nickname.textSize, 0.01f)
+                assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, if (compact) 14f else 16f, metrics),
+                    bio.textSize, 0.01f)
                 assertNotNull(card.findContent(context.uiCopy(DesktopEntry.PROFILE_QR.label)))
                 assertNotNull(card.findContent(context.uiCopy(DesktopEntry.PROFILE_SHARE.label)))
                 assertNotNull(card.findViewById<View>(android.R.id.background))

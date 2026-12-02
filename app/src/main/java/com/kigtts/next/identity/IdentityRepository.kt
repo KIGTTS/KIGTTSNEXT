@@ -2,6 +2,7 @@ package com.kigtts.next.identity
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.kigtts.next.R
 import com.kigtts.next.cards.CardRepository
 import com.kigtts.plugin.api.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,8 +45,13 @@ class IdentityRepository(private val context: Context, private val cards: CardRe
         synchronized(stickers) {
             if (stickers.frameStyles.value.none { it.id == "identity.banner" })
                 stickers.apply(listOf(StickerEdit.PutFrameStyle(PolaroidFrameStyle("identity.banner", "个人名片", format = PolaroidFormat.WIDE))))
+            val imageId = preferences.getString(DEFAULT_BACKGROUND_KEY, null)
+                ?.takeIf { stickers.imageFile(it) != null }
+                ?: stickers.importDrawable(R.drawable.profile_default_background).id.also {
+                    preferences.edit().putString(DEFAULT_BACKGROUND_KEY, it).apply()
+                }
             val design = stickers.identityDesigns.put(PolaroidCard(title = "", frameColor = 0xFF245E63,
-                frameStyleId = "identity.banner", photoBackdrop = PhotoBackdropMode.BLUR))
+                frameStyleId = "identity.banner", photoBackdrop = PhotoBackdropMode.BLUR, imageId = imageId))
             return profile.on(IdentityCard(designId = design.id)).also { save(it); select(it.id) }
         }
     }
@@ -81,6 +87,8 @@ class IdentityRepository(private val context: Context, private val cards: CardRe
     }
 
     companion object {
+        private const val DEFAULT_BACKGROUND_KEY = "default-background-image-v1"
+
         internal fun storedCard(context: Context): IdentityCard? {
             val preferences = context.getSharedPreferences("personal-cards", Context.MODE_PRIVATE)
             val cards = load(preferences)

@@ -79,7 +79,7 @@ private data class ProfileWidgetData(
                         cover = renderIdentityCover(identity, stickers, background, 320)
                         ink = Color(identityInk(background))
                     }
-                    avatar = identity.avatar?.let(stickers::imageFile)?.let { MediaBitmapDecoder.decode(it, 132) }
+                    avatar = identity.avatar?.let(stickers::imageFile)?.let { MediaBitmapDecoder.decode(it, PROFILE_WIDGET_AVATAR_PIXELS) }
                         ?.let { source ->
                             try { desktopAvatar(source, identity.avatarFrame) }
                             finally { source.recycle() }
@@ -140,17 +140,17 @@ private fun ProfileWidgetContent(data: ProfileWidgetData) {
 private fun ProfileWidgetIdentity(data: ProfileWidgetData, card: IdentityCard, ink: Color) {
     val compact = LocalSize.current.height < 140.dp
     val spacing = if (compact) 8.dp else 12.dp
-    val avatarSize = if (compact) 34 else 42
+    val avatarSize = if (compact) 48 else 60
     Row(GlanceModifier.fillMaxWidth().padding(spacing), verticalAlignment = Alignment.Vertical.CenterVertically) {
         if (data.avatar != null) Image(ImageProvider(data.avatar), null, GlanceModifier.size(avatarSize.dp))
         else DesktopGlyph(DesktopEntry.PROFILE.icon, ink, avatarSize)
         Spacer(GlanceModifier.width(spacing))
         Column(GlanceModifier.defaultWeight()) {
             Text(card.nickname.ifBlank { data.defaultName },
-                style = TextStyle(color = ColorProvider(ink), fontSize = if (compact) 16.sp else 19.sp,
+                style = TextStyle(color = ColorProvider(ink), fontSize = if (compact) 20.sp else 24.sp,
                     fontWeight = FontWeight.Bold), maxLines = 1)
             if (card.bio.isNotBlank()) Text(card.bio,
-                style = TextStyle(color = ColorProvider(ink.copy(alpha = .86f)), fontSize = 12.sp),
+                style = TextStyle(color = ColorProvider(ink.copy(alpha = .86f)), fontSize = if (compact) 14.sp else 16.sp),
                 maxLines = if (compact) 1 else 2)
         }
     }

@@ -2,6 +2,7 @@ package com.kigtts.next.cards
 
 import android.content.Context
 import android.net.Uri
+import androidx.annotation.DrawableRes
 import com.kigtts.next.media.MediaRepository
 import com.kigtts.plugin.api.*
 import com.kigtts.plugin.runtime.PluginPaths
@@ -155,6 +156,8 @@ class StickerRepository(val context:Context,val paths:PluginPaths,val media:Medi
     suspend fun importPhoto(uri:Uri):StickerImage=resources.import(openPhotoSource(context,uri))
     fun importMedia(mediaId:String):StickerImage=resources.importMedia(mediaId)
     fun importResource(source:File):StickerImage=resources.import(source.inputStream())
+    internal fun importDrawable(@DrawableRes resource: Int): StickerImage =
+        resources.import(context.resources.openRawResource(resource))
     fun imageFile(id:String):File?=resources.file(id)
     fun publishQuickMedia(imageId:String):QuickMedia=resources.quickMedia(imageId)
     fun exportCard(cardId:String):File=PolaroidRenderer.export(this,requireNotNull(cards.value.firstOrNull {it.id==cardId}) {"拍立得不存在"})

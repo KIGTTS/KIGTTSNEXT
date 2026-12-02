@@ -37,13 +37,29 @@ class IdentityDesignSeparationTest {
             assertFalse(AvatarFrames.svgPath("flower") == AvatarFrames.svgPath("circle"))
         } finally { f.scope.cancel() }
     }
-    @Test fun newPersonalBackgroundNeverAppearsInPhotoLibrary() {
+    @Test fun newPersonalBackgroundUsesEditableArtworkWithoutAddingAnAlbumEntry() {
         val f = CardPrintCoordinatorTest.Fixture()
         try {
-            val repo = IdentityRepository(f.app, f.cards); val card = repo.create()
-            assertTrue(f.cards.cards.value.isEmpty()); assertNotNull(f.stickers.identityDesigns.get(card.designId))
+            val repo = IdentityRepository(f.app, f.cards)
+            val card = repo.create()
+            val design = requireNotNull(f.stickers.identityDesigns.get(card.designId))
+            val imageId = requireNotNull(design.imageId)
+            val image = f.stickers.images.value.single { it.id == imageId }
+            assertEquals("image/webp", image.mime)
+            assertEquals(960, image.width)
+            assertEquals(540, image.height)
+            assertTrue(f.cards.cards.value.isEmpty())
             assertFalse(card.gradient)
-            repo.remove(card.id); assertTrue(f.stickers.identityDesigns.items.value.isEmpty())
+
+            val custom = design.copy(imageId = null, frameColor = 0xFF112233)
+            f.stickers.identityDesigns.put(custom)
+            val reloaded = IdentityRepository(f.app, f.cards)
+            assertEquals(custom, f.stickers.identityDesigns.get(reloaded.create().designId))
+
+            reloaded.remove(card.id)
+            assertTrue(f.stickers.identityDesigns.items.value.isEmpty())
+            assertEquals(imageId, f.stickers.identityDesigns.get(reloaded.create().designId)?.imageId)
+            assertEquals(listOf(image), f.stickers.images.value)
         } finally { f.scope.cancel() }
     }
 }

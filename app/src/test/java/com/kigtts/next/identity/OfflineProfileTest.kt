@@ -114,6 +114,8 @@ class OfflineProfileTest {
             bitmap.recycle()
         }
         val design = model.identities.create()
+        val background = requireNotNull(model.stickers.identityDesigns.get(design.designId))
+        model.stickers.identityDesigns.put(background.copy(imageId = null))
         val person = design.copy(nickname = "可以还原的长图", bio = "独立的签名", avatar = model.stickers.importResource(photo).id,
             gradient = true, gradientColor = 0xff7346ab,
             contacts = listOf(ContactLink("首页", "https://example.org")), tiles = listOf(

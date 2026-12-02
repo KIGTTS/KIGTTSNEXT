@@ -11,8 +11,10 @@ import androidx.core.graphics.PathParser
 import com.kigtts.next.identity.AvatarFrames
 import kotlin.math.roundToInt
 
+internal const val PROFILE_WIDGET_AVATAR_PIXELS = 192
+
 internal fun desktopAvatar(source: Bitmap, shape: String): Bitmap {
-    val edge = 100
+    val edge = PROFILE_WIDGET_AVATAR_PIXELS
     val path = PathParser.createPathFromPathData(AvatarFrames.svgPath(shape)).apply {
         transform(Matrix().apply { setScale(edge.toFloat(), edge.toFloat()) })
     }

@@ -68,7 +68,8 @@ class PersonalCardsTest {
             val first = identities.create(); val next = identities.create()
             val image = f.stickers.importResource(f.photo())
             val design = requireNotNull(f.stickers.identityDesigns.get(first.designId))
-            f.stickers.identityDesigns.put(design.copy(frameColor = 0xFF3F6A62, layers = listOf(CardLayer(kind = CardLayerKind.IMAGE, imageId = image.id, x = .75, y = .25, width = .2))))
+            f.stickers.identityDesigns.put(design.copy(imageId = null, frameColor = 0xFF3F6A62,
+                layers = listOf(CardLayer(kind = CardLayerKind.IMAGE, imageId = image.id, x = .75, y = .25, width = .2))))
             identities.save(first.copy(nickname = "测试名片", bio = "你好", contacts = listOf(ContactLink("微信", "example"))))
             identities.select(first.id)
             val reloaded = IdentityRepository(f.app, f.cards)
