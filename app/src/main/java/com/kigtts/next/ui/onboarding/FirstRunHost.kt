@@ -27,9 +27,15 @@ import kotlinx.coroutines.flow.map
 internal fun FirstRunHost(model: AppViewModel, progress: FirstRunStore, startup: NativeStartup,
     complete: () -> Unit, exit: () -> Unit) {
     val startedInHome = remember(progress) { progress.step() == FirstRunStep.COMPLETE }
-    val themeFlow = remember(model) { model.state.map { it.theme }.distinctUntilChanged() }
-    val settings by themeFlow.collectAsStateWithLifecycle(model.state.value.theme)
-    LaunchedEffect(startup, settings.mode, settings.deeperDark) { startup.updatePlatformTheme(settings.mode, settings.deeperDark) }
+    val appearance = remember(model) {
+        model.state.map { it.theme to it.subtitleAppearance.reducedMotion }.distinctUntilChanged()
+    }
+    val initial = model.state.value
+    val startupAppearance by appearance.collectAsStateWithLifecycle(initial.theme to initial.subtitleAppearance.reducedMotion)
+    val (settings, reduceMotion) = startupAppearance
+    LaunchedEffect(startup, settings.mode, settings.deeperDark, reduceMotion) {
+        startup.updatePlatformTheme(settings.mode, settings.deeperDark, reduceMotion)
+    }
     var firstContentCommitted by remember(startup) { mutableStateOf(!startup.coldStart) }
     if (!firstContentCommitted) {
         val secondary = remember { !startedInHome || model.state.value.destination != Destination.Home || model.state.value.sidePage != null }

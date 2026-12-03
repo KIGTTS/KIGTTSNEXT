@@ -3,7 +3,9 @@
     <style name="Theme.KigttsNext.Starting" parent="Theme.KigttsNext">
         <item name="android:windowBackground">@color/startup_background_color</item>
         <item name="android:windowSplashScreenBackground">@color/startup_background_color</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/startup_mark</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/startup_wordmark_growth</item>
+        <item name="android:windowSplashScreenAnimationDuration">445</item>
+        <item name="android:windowSplashScreenBehavior">icon_preferred</item>
         <item name="android:windowLightStatusBar">@bool/startup_light_bars</item>
         <item name="android:windowLightNavigationBar">@bool/startup_light_bars</item>
         <item name="android:colorForeground">@color/startup_foreground_color</item>
@@ -25,5 +27,17 @@
     <style name="Theme.KigttsNext.Starting.Black" parent="Theme.KigttsNext.Starting.Dark">
         <item name="android:windowBackground">@android:color/black</item>
         <item name="android:windowSplashScreenBackground">@android:color/black</item>
+    </style>
+    <style name="Theme.KigttsNext.Starting.Still" parent="Theme.KigttsNext.Starting">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/startup_mark</item>
+    </style>
+    <style name="Theme.KigttsNext.Starting.Light.Still" parent="Theme.KigttsNext.Starting.Light">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/startup_mark</item>
+    </style>
+    <style name="Theme.KigttsNext.Starting.Dark.Still" parent="Theme.KigttsNext.Starting.Dark">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/startup_mark</item>
+    </style>
+    <style name="Theme.KigttsNext.Starting.Black.Still" parent="Theme.KigttsNext.Starting.Black">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/startup_mark</item>
     </style>
 </resources>

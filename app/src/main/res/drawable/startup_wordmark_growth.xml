@@ -1,0 +1,446 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The original wordmark silhouettes clip the animated centerlines, preserving the brand contours.
+     The 180 x 45 dp drawing is centered inside the system's 288 dp square icon viewport. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="288dp" android:height="288dp"
+            android:viewportWidth="6553.6" android:viewportHeight="6553.6"
+            android:tint="?android:attr/colorForeground">
+        <group android:translateX="1228.8" android:translateY="2764.8">
+            <!-- KIGTTS letter strokes in the original wordmark coordinates. -->
+            <group android:scaleX="1.21867" android:scaleY="1.21867"
+                android:translateX="-223.596" android:translateY="-344.967">
+                <group>
+                    <clip-path android:pathData="M428.468,876.214L428.468,1024L332.17,1024L332.17,513.265L428.468,513.265L428.468,742.298L621.063,513.265L737.334,513.265L737.334,518.972L553.568,731.52L756.593,1018.293L756.593,1024L638.896,1024L487.28,808.191L428.468,876.214Z" />
+                    <path android:name="k_1" android:pathData="M380,505 V1030"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="132"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                    <path android:name="k_2" android:pathData="M687,506 L481,746"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="150"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                    <path android:name="k_3" android:pathData="M460,737 L707,1038"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="184"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                </group>
+                <group>
+                    <clip-path android:pathData="M820.792,1024L820.792,513.265L917.09,513.265L917.09,1024L820.792,1024Z" />
+                    <path android:name="i_1" android:pathData="M870,507 V1030"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="128"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                </group>
+                <group>
+                    <clip-path android:pathData="M1276.601,1035.413C1239.985,1035.413 1205.389,1028.755 1172.814,1015.44C1140.239,1002.125 1111.469,983.579 1086.502,959.801C1061.536,936.024 1042.039,907.848 1028.01,875.273C1013.982,842.699 1006.968,807.152 1006.968,768.633C1006.968,730.113 1013.982,694.566 1028.01,661.992C1042.039,629.417 1061.418,601.241 1086.146,577.464C1110.874,553.686 1139.526,535.14 1172.101,521.825C1204.675,508.51 1239.509,501.852 1276.601,501.852C1317.498,501.852 1354.353,508.985 1387.166,523.251C1419.978,537.518 1448.035,557.253 1471.337,582.457L1404.999,647.369C1394.061,635.48 1382.172,625.612 1369.333,617.766C1356.493,609.919 1342.464,603.856 1327.247,599.576C1312.03,595.296 1294.91,593.157 1275.888,593.157C1252.586,593.157 1230.593,597.318 1209.906,605.64C1189.22,613.962 1170.912,625.85 1154.981,641.305C1139.05,656.761 1126.567,675.188 1117.532,696.587C1108.496,717.987 1103.979,742.002 1103.979,768.633C1103.979,795.263 1108.496,819.278 1117.532,840.678C1126.567,862.077 1139.05,880.504 1154.981,895.96C1170.912,911.415 1189.339,923.303 1210.263,931.625C1231.187,939.947 1253.538,944.108 1277.315,944.108C1301.092,944.108 1322.254,940.78 1340.8,934.122C1359.346,927.464 1375.158,918.429 1388.236,907.016C1401.313,895.603 1411.775,882.882 1419.622,868.854C1427.468,854.825 1432.58,840.44 1434.958,825.698L1274.462,825.698L1274.462,743.666L1524.836,743.666C1526.262,748.422 1527.451,755.555 1528.402,765.066C1529.353,774.577 1529.829,782.423 1529.829,788.605C1529.829,826.173 1523.528,860.175 1510.926,890.61C1498.324,921.045 1480.729,947.081 1458.141,968.718C1435.552,990.355 1408.803,1006.88 1377.892,1018.293C1346.982,1029.707 1313.218,1035.413 1276.601,1035.413Z" />
+                    <path android:name="g_1" android:pathData="M1436,619 C1381,555 1336,547 1277,547 C1154,541 1054,640 1054,768 C1054,885 1151,990 1277,990 C1411,990 1487,889 1484,785 H1262"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="142"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                </group>
+                <group>
+                    <clip-path android:pathData="M1716.718,604.57L1574.055,604.57L1574.055,513.265L1955.679,513.265L1955.679,604.57L1813.016,604.57L1813.016,1024L1716.718,1024L1716.718,604.57Z" />
+                    <path android:name="t_first_1" android:pathData="M1572,557 H1961"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="110"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                    <path android:name="t_first_2" android:pathData="M1764,555 V1031"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="132"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                </group>
+                <group>
+                    <clip-path android:pathData="M2129.729,604.57L1987.065,604.57L1987.065,513.265L2368.69,513.265L2368.69,604.57L2226.026,604.57L2226.026,1024L2129.729,1024L2129.729,604.57Z" />
+                    <path android:name="t_second_1" android:pathData="M1985,556 H2371"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="110"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                    <path android:name="t_second_2" android:pathData="M2176,555 V1031"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="132"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                </group>
+                <group>
+                    <clip-path android:pathData="M2596.238,1035.413C2567.23,1035.413 2540.005,1029.944 2514.563,1019.007C2489.121,1008.069 2467.009,991.782 2448.225,970.145C2429.441,948.507 2415.293,921.996 2405.782,890.61L2496.374,854.944C2503.031,880.148 2514.682,901.309 2531.326,918.429C2547.97,935.549 2569.845,944.108 2596.951,944.108C2610.266,944.108 2622.868,941.85 2634.757,937.332C2646.646,932.814 2656.275,926.038 2663.646,917.002C2671.017,907.967 2674.703,896.792 2674.703,883.477C2674.703,870.637 2671.612,859.58 2665.43,850.307C2659.248,841.034 2648.904,832.237 2634.4,823.915C2619.896,815.593 2600.28,806.914 2575.552,797.879L2544.166,786.465C2530.375,781.234 2516.465,774.696 2502.437,766.849C2488.408,759.003 2475.568,749.254 2463.918,737.603C2452.267,725.952 2442.875,712.518 2435.742,697.301C2428.608,682.083 2425.042,664.726 2425.042,645.229C2425.042,618.598 2431.937,594.464 2445.728,572.827C2459.519,551.19 2478.778,533.951 2503.507,521.112C2528.235,508.272 2557.005,501.852 2589.818,501.852C2624.057,501.852 2652.352,507.677 2674.703,519.328C2697.053,530.979 2714.53,545.127 2727.132,561.771C2739.734,578.415 2748.65,594.583 2753.881,610.276L2668.996,645.942C2666.143,636.431 2661.388,627.396 2654.73,618.836C2648.072,610.276 2639.512,603.381 2629.051,598.15C2618.589,592.919 2605.987,590.303 2591.245,590.303C2577.454,590.303 2565.09,592.562 2554.152,597.08C2543.215,601.597 2534.655,607.78 2528.473,615.626C2522.291,623.473 2519.2,632.627 2519.2,643.089C2519.2,658.306 2525.738,671.384 2538.816,682.321C2551.893,693.259 2572.936,703.483 2601.944,712.994L2634.044,723.694C2652.114,729.876 2669.353,737.128 2685.759,745.45C2702.166,753.772 2716.789,764.115 2729.628,776.479C2742.468,788.843 2752.573,803.585 2759.944,820.705C2767.315,837.824 2771.001,858.273 2771.001,882.05C2771.001,908.205 2765.77,931.031 2755.308,950.528C2744.846,970.026 2731.055,985.956 2713.935,998.321C2696.816,1010.685 2677.913,1019.958 2657.227,1026.14C2636.54,1032.322 2616.211,1035.413 2596.238,1035.413Z" />
+                    <path android:name="s_1" android:pathData="M2722,608 C2687,543 2625,542 2582,546 C2509,547 2472,589 2470,634 C2461,709 2531,732 2592,753 C2689,780 2722,821 2722,882 C2722,948 2676,992 2594,993 C2538,994 2475,956 2449,879"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="170"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                </group>
+            </group>
+            <!-- The square grows inward from its top-right pin, then the mascot and wave are cut out. -->
+            <group android:scaleX="1.41282" android:scaleY="1.41282"
+                android:translateX="-716.469" android:translateY="39.348">
+                <group android:name="emblem_square" android:pivotX="3278.022" android:pivotY="160.867"
+                    android:scaleX="0" android:scaleY="0">
+                    <path android:name="emblem_art" android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+                        android:pathData="M3278.022,160.867L3278.022,621.105L2817.784,621.105L2817.784,160.867L3278.022,160.867ZM2883.571,364.124L2883.571,364.124L2883.571,364.124C2883.571,364.124 2883.571,364.124 2883.571,364.124C2883.571,364.124 2883.571,364.124 2883.571,364.124C2883.571,364.124 2883.571,364.124 2883.571,364.124C2883.571,364.124 2883.571,364.124 2883.571,364.124L2883.571,364.124L2907.23,387.783L2907.23,387.783C2907.23,387.783 2907.23,387.783 2907.23,387.783C2907.23,387.783 2907.23,387.783 2907.23,387.783C2907.23,387.783 2907.23,387.783 2907.23,387.783C2907.23,387.783 2907.23,387.783 2907.23,387.783L2907.23,387.783L2907.23,387.783ZM2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793ZM3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793ZM3188.201,364.496L3212.235,364.496L3212.235,364.496L3188.201,364.496ZM3043.997,340.462L3068.031,340.462L3068.031,340.462L3043.997,340.462ZM3092.065,460.631L3116.099,460.631L3116.099,460.631L3092.065,460.631ZM3140.133,412.563L3164.167,412.563L3164.167,412.563L3140.133,412.563ZM2995.93,340.462L3019.963,340.462L3019.963,340.462L2995.93,340.462Z" />
+                </group>
+            </group>
+            <!-- The smaller LHT STUDIO signature uses overlapping, staggered strokes. -->
+            <group android:scaleX="0.764278" android:scaleY="0.764278"
+                android:translateX="-2254.77" android:translateY="23.3869">
+                <group>
+                    <clip-path android:pathData="M3187.301,104.838L3229.087,104.838L3229.087,251.09L3187.301,251.09L3187.301,104.838ZM3239.534,104.838L3239.534,198.857L3291.767,198.857L3291.767,251.09L3333.553,251.09L3333.553,157.071L3281.32,157.071L3281.32,104.838L3239.534,104.838ZM3291.767,104.838L3291.767,146.624L3333.553,146.624L3333.553,104.838L3291.767,104.838ZM3239.534,209.304L3239.534,251.09L3281.32,251.09L3281.32,209.304L3239.534,209.304ZM3344,104.838L3344,251.09L3385.786,251.09L3385.786,146.624L3438.019,146.624L3438.019,104.838L3344,104.838ZM3438.019,157.071L3396.233,157.071L3396.233,251.09L3438.019,251.09L3438.019,157.071Z" />
+                    <path android:name="lht_studio_mark_1" android:pathData="M3208,106 V253"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="52"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                    <path android:name="lht_studio_mark_2" android:pathData="M3260,108 V180 H3314 V253"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="52"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                    <path android:name="lht_studio_mark_3" android:pathData="M3312,102 V149"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="52"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                    <path android:name="lht_studio_mark_4" android:pathData="M3260,204 V252"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="52"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                    <path android:name="lht_studio_mark_5" android:pathData="M3365,249 V126 H3418 V255"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="52"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                </group>
+                <group>
+                    <clip-path android:pathData="M3469.36,104.838h10.447v146.252h-10.447z" />
+                    <path android:name="divider_1" android:pathData="M3474,103 V254"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="18"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                </group>
+                <group>
+                    <clip-path android:pathData="M3511.145,104.942L3511.145,251.194L3657.397,251.194L3657.397,240.748L3521.592,240.748L3521.592,104.942L3511.145,104.942Z" />
+                    <path android:name="studio_l_1" android:pathData="M3516,102 V246 H3658"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="22"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                </group>
+                <group>
+                    <clip-path android:pathData="M3657.397,104.838L3657.397,251.09L3667.844,251.09L3667.844,177.964L3793.203,177.964L3793.203,251.09L3803.65,251.09L3803.65,104.838L3793.203,104.838L3793.203,167.517L3667.844,167.517L3667.844,104.838L3657.397,104.838Z" />
+                    <path android:name="studio_h_1" android:pathData="M3662,100 V255"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="22"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                    <path android:name="studio_h_2" android:pathData="M3799,103 V251"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="22"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                    <path android:name="studio_h_3" android:pathData="M3659,174 H3803"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="22"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                </group>
+                <group>
+                    <clip-path android:pathData="M3803.65,104.838L3803.65,115.284L3876.776,115.284L3876.776,251.09L3887.222,251.09L3887.222,115.284L3960.348,115.284L3960.348,104.838L3803.65,104.838Z" />
+                    <path android:name="studio_t_1" android:pathData="M3802,110 H3962"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="22"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                    <path android:name="studio_t_2" android:pathData="M3882,108 V254"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="22"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                </group>
+                <group>
+                    <clip-path android:pathData="M4169.28,104.838L4023.028,104.838L4023.028,177.964L4158.833,177.964L4158.833,240.643L4023.028,240.643L4023.028,251.09L4169.28,251.09L4169.28,167.517L4033.474,167.517L4033.474,115.284L4169.28,115.284L4169.28,104.838Z" />
+                    <path android:name="studio_s_1" android:pathData="M4171,110 H4028 V172 H4164 V246 H4021"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="24"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                </group>
+                <group>
+                    <clip-path android:pathData="M4169.28,104.838L4169.28,115.284L4242.406,115.284L4242.406,251.09L4252.853,251.09L4252.853,115.284L4325.979,115.284L4325.979,104.838L4169.28,104.838Z" />
+                    <path android:name="studio_t_second_1" android:pathData="M4168,110 H4327"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="22"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                    <path android:name="studio_t_second_2" android:pathData="M4247,108 V253"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="22"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                </group>
+                <group>
+                    <clip-path android:pathData="M4325.979,104.838L4325.979,251.09L4472.231,251.09L4472.231,104.838L4461.784,104.838L4461.784,240.643L4336.425,240.643L4336.425,104.838L4325.979,104.838Z" />
+                    <path android:name="studio_u_1" android:pathData="M4330,101 V246 H4467 V102"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="22"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                </group>
+                <group>
+                    <clip-path android:pathData="M4493.124,104.838L4493.124,251.09L4597.59,251.09L4639.376,209.304L4639.376,146.624L4597.59,104.838L4493.124,104.838ZM4591.322,115.284L4628.93,152.892L4628.93,203.036L4591.322,240.643L4503.571,240.643L4503.571,115.284L4591.322,115.284Z" />
+                    <path android:name="studio_d_1" android:pathData="M4498,252 V110 H4596 L4634,149 V207 L4596,246 H4498"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="24"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                </group>
+                <group>
+                    <clip-path android:pathData="M4806.522,104.838L4660.269,104.838L4660.269,115.284L4728.172,115.284L4728.172,240.643L4660.269,240.643L4660.269,251.09L4806.522,251.09L4806.522,240.643L4738.619,240.643L4738.619,115.284L4806.522,115.284L4806.522,104.838Z" />
+                    <path android:name="studio_i_1" android:pathData="M4659,109 H4808"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="18"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                    <path android:name="studio_i_2" android:pathData="M4733,109 V246"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="18"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                    <path android:name="studio_i_3" android:pathData="M4659,246 H4808"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="18"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                </group>
+                <group>
+                    <clip-path android:pathData="M4827.415,104.838L4827.415,251.09L4973.667,251.09L4973.667,104.838L4827.415,104.838ZM4963.22,115.284L4963.22,240.643L4837.861,240.643L4837.861,115.284L4963.22,115.284Z" />
+                    <path android:name="studio_o_1" android:pathData="M4832,254 V109 H4968 V246 H4830"
+                        android:strokeColor="#FFFFFFFF" android:strokeWidth="24"
+                        android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+                </group>
+            </group>
+        </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="k_1">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="0" android:duration="116"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="k_2">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="42" android:duration="103"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="k_3">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="75" android:duration="113"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="i_1">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="25" android:duration="147"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="g_1">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="54" android:duration="258"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="t_first_1">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="88" android:duration="111"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="t_first_2">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="133" android:duration="132"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="t_second_1">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="115" android:duration="111"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="t_second_2">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="161" android:duration="132"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="s_1">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="141" android:duration="246"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="lht_studio_mark_1">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="184" android:duration="134"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="lht_studio_mark_2">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="194" android:duration="141"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="lht_studio_mark_3">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="208" android:duration="64"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="lht_studio_mark_4">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="232" android:duration="61"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="lht_studio_mark_5">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="233" android:duration="130"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="divider_1">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="205" android:duration="160"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="studio_l_1">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="214" android:duration="138"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="studio_h_1">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="218" android:duration="146"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="studio_h_2">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="245" android:duration="151"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="studio_h_3">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="281" android:duration="121"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="studio_t_1">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="235" android:duration="122"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="studio_t_2">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="269" android:duration="139"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="studio_s_1">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="250" android:duration="170"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="studio_t_second_1">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="258" android:duration="119"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="studio_t_second_2">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="286" android:duration="133"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="studio_u_1">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="272" android:duration="149"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="studio_d_1">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="282" android:duration="151"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="studio_i_1">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="295" android:duration="63"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="studio_i_2">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="318" android:duration="83"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="studio_i_3">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="372" android:duration="71"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="studio_o_1">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:valueType="floatType" android:startOffset="302" android:duration="143"
+                android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="emblem_square">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:propertyName="scaleX" android:valueFrom="0" android:valueTo="1"
+                    android:valueType="floatType" android:startOffset="72" android:duration="116"
+                    android:interpolator="@android:interpolator/fast_out_slow_in" />
+                <objectAnimator android:propertyName="scaleY" android:valueFrom="0" android:valueTo="1"
+                    android:valueType="floatType" android:startOffset="72" android:duration="116"
+                    android:interpolator="@android:interpolator/fast_out_slow_in" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="emblem_art">
+        <aapt:attr name="android:animation">
+            <set android:ordering="sequentially">
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="27" android:startOffset="188" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M3278.022,160.867L3278.022,621.105L2817.784,621.105L2817.784,160.867L3278.022,160.867ZM2883.571,364.124L2883.571,364.124L2883.571,364.124C2883.571,364.124 2883.571,364.124 2883.571,364.124C2883.571,364.124 2883.571,364.124 2883.571,364.124C2883.571,364.124 2883.571,364.124 2883.571,364.124C2883.571,364.124 2883.571,364.124 2883.571,364.124L2883.571,364.124L2907.23,387.783L2907.23,387.783C2907.23,387.783 2907.23,387.783 2907.23,387.783C2907.23,387.783 2907.23,387.783 2907.23,387.783C2907.23,387.783 2907.23,387.783 2907.23,387.783C2907.23,387.783 2907.23,387.783 2907.23,387.783L2907.23,387.783L2907.23,387.783ZM2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793ZM3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793ZM3188.201,364.496L3212.235,364.496L3212.235,364.496L3188.201,364.496ZM3043.997,340.462L3068.031,340.462L3068.031,340.462L3043.997,340.462ZM3092.065,460.631L3116.099,460.631L3116.099,460.631L3092.065,460.631ZM3140.133,412.563L3164.167,412.563L3164.167,412.563L3140.133,412.563ZM2995.93,340.462L3019.963,340.462L3019.963,340.462L2995.93,340.462Z"
+                    android:valueTo="M3278.022,160.867L3278.022,621.105L2817.784,621.105L2817.784,160.867L3278.022,160.867ZM2883.571,364.124L3068.114,364.124L3068.114,364.124C3068.114,364.124 3068.114,364.124 3068.114,364.124C3068.114,364.124 3068.114,364.124 3068.114,364.124C3068.114,364.124 3068.114,364.124 3068.114,364.124C3068.114,364.124 3068.114,364.124 3068.114,364.124L3068.114,364.124L3044.454,387.783L3044.454,387.783C3044.454,387.783 3044.454,387.783 3044.454,387.783C3044.454,387.783 3044.454,387.783 3044.454,387.783C3044.454,387.783 3044.454,387.783 3044.454,387.783C3044.454,387.783 3044.454,387.783 3044.454,387.783L3044.454,387.783L2907.23,387.783ZM2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793ZM3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793ZM3188.201,364.496L3212.235,364.496L3212.235,364.496L3188.201,364.496ZM3043.997,340.462L3068.031,340.462L3068.031,340.462L3043.997,340.462ZM3092.065,460.631L3116.099,460.631L3116.099,460.631L3092.065,460.631ZM3140.133,412.563L3164.167,412.563L3164.167,412.563L3140.133,412.563ZM2995.93,340.462L3019.963,340.462L3019.963,340.462L2995.93,340.462Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="24" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M3278.022,160.867L3278.022,621.105L2817.784,621.105L2817.784,160.867L3278.022,160.867ZM2883.571,364.124L3068.114,364.124L3068.114,364.124C3068.114,364.124 3068.114,364.124 3068.114,364.124C3068.114,364.124 3068.114,364.124 3068.114,364.124C3068.114,364.124 3068.114,364.124 3068.114,364.124C3068.114,364.124 3068.114,364.124 3068.114,364.124L3068.114,364.124L3044.454,387.783L3044.454,387.783C3044.454,387.783 3044.454,387.783 3044.454,387.783C3044.454,387.783 3044.454,387.783 3044.454,387.783C3044.454,387.783 3044.454,387.783 3044.454,387.783C3044.454,387.783 3044.454,387.783 3044.454,387.783L3044.454,387.783L2907.23,387.783ZM2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793ZM3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793ZM3188.201,364.496L3212.235,364.496L3212.235,364.496L3188.201,364.496ZM3043.997,340.462L3068.031,340.462L3068.031,340.462L3043.997,340.462ZM3092.065,460.631L3116.099,460.631L3116.099,460.631L3092.065,460.631ZM3140.133,412.563L3164.167,412.563L3164.167,412.563L3140.133,412.563ZM2995.93,340.462L3019.963,340.462L3019.963,340.462L2995.93,340.462Z"
+                    android:valueTo="M3278.022,160.867L3278.022,621.105L2817.784,621.105L2817.784,160.867L3278.022,160.867ZM2883.571,364.124L3068.114,364.124L3068.114,469.408C3068.114,469.408 3068.114,469.408 3068.114,469.408C3068.114,469.408 3068.114,469.408 3068.114,469.408C3068.114,469.408 3068.114,469.408 3068.114,469.408C3068.114,469.408 3068.114,469.408 3068.114,469.408L3068.114,469.408L3044.454,469.408L3044.454,469.408C3044.454,469.408 3044.454,469.408 3044.454,469.408C3044.454,469.408 3044.454,469.408 3044.454,469.408C3044.454,469.408 3044.454,469.408 3044.454,469.408C3044.454,469.408 3044.454,469.408 3044.454,469.408L3044.454,387.783L2907.23,387.783ZM2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793ZM3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793ZM3188.201,364.496L3212.235,364.496L3212.235,364.496L3188.201,364.496ZM3043.997,340.462L3068.031,340.462L3068.031,340.462L3043.997,340.462ZM3092.065,460.631L3116.099,460.631L3116.099,460.631L3092.065,460.631ZM3140.133,412.563L3164.167,412.563L3164.167,412.563L3140.133,412.563ZM2995.93,340.462L3019.963,340.462L3019.963,340.462L2995.93,340.462Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="23" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M3278.022,160.867L3278.022,621.105L2817.784,621.105L2817.784,160.867L3278.022,160.867ZM2883.571,364.124L3068.114,364.124L3068.114,469.408C3068.114,469.408 3068.114,469.408 3068.114,469.408C3068.114,469.408 3068.114,469.408 3068.114,469.408C3068.114,469.408 3068.114,469.408 3068.114,469.408C3068.114,469.408 3068.114,469.408 3068.114,469.408L3068.114,469.408L3044.454,469.408L3044.454,469.408C3044.454,469.408 3044.454,469.408 3044.454,469.408C3044.454,469.408 3044.454,469.408 3044.454,469.408C3044.454,469.408 3044.454,469.408 3044.454,469.408C3044.454,469.408 3044.454,469.408 3044.454,469.408L3044.454,387.783L2907.23,387.783ZM2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793ZM3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793ZM3188.201,364.496L3212.235,364.496L3212.235,364.496L3188.201,364.496ZM3043.997,340.462L3068.031,340.462L3068.031,340.462L3043.997,340.462ZM3092.065,460.631L3116.099,460.631L3116.099,460.631L3092.065,460.631ZM3140.133,412.563L3164.167,412.563L3164.167,412.563L3140.133,412.563ZM2995.93,340.462L3019.963,340.462L3019.963,340.462L2995.93,340.462Z"
+                    android:valueTo="M3278.022,160.867L3278.022,621.105L2817.784,621.105L2817.784,160.867L3278.022,160.867ZM2883.571,364.124L3068.114,364.124L3068.114,469.408C3068.114,494.119 3059.143,515.675 3041.201,534.077C3041.201,534.077 3041.201,534.077 3041.201,534.077C3041.201,534.077 3041.201,534.077 3041.201,534.077C3041.201,534.077 3041.201,534.077 3041.201,534.077L3041.201,534.077L3024.344,517.318L3024.344,517.318C3024.344,517.318 3024.344,517.318 3024.344,517.318C3024.344,517.318 3024.344,517.318 3024.344,517.318C3024.344,517.318 3024.344,517.318 3024.344,517.318C3037.751,503.517 3044.454,487.547 3044.454,469.408L3044.454,387.783L2907.23,387.783ZM2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793ZM3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793ZM3188.201,364.496L3212.235,364.496L3212.235,364.496L3188.201,364.496ZM3043.997,340.462L3068.031,340.462L3068.031,340.462L3043.997,340.462ZM3092.065,460.631L3116.099,460.631L3116.099,460.631L3092.065,460.631ZM3140.133,412.563L3164.167,412.563L3164.167,412.563L3140.133,412.563ZM2995.93,340.462L3019.963,340.462L3019.963,328.178L2995.93,328.178Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="22" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M3278.022,160.867L3278.022,621.105L2817.784,621.105L2817.784,160.867L3278.022,160.867ZM2883.571,364.124L3068.114,364.124L3068.114,469.408C3068.114,494.119 3059.143,515.675 3041.201,534.077C3041.201,534.077 3041.201,534.077 3041.201,534.077C3041.201,534.077 3041.201,534.077 3041.201,534.077C3041.201,534.077 3041.201,534.077 3041.201,534.077L3041.201,534.077L3024.344,517.318L3024.344,517.318C3024.344,517.318 3024.344,517.318 3024.344,517.318C3024.344,517.318 3024.344,517.318 3024.344,517.318C3024.344,517.318 3024.344,517.318 3024.344,517.318C3037.751,503.517 3044.454,487.547 3044.454,469.408L3044.454,387.783L2907.23,387.783ZM2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793ZM3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793ZM3188.201,364.496L3212.235,364.496L3212.235,364.496L3188.201,364.496ZM3043.997,340.462L3068.031,340.462L3068.031,340.462L3043.997,340.462ZM3092.065,460.631L3116.099,460.631L3116.099,460.631L3092.065,460.631ZM3140.133,412.563L3164.167,412.563L3164.167,412.563L3140.133,412.563ZM2995.93,340.462L3019.963,340.462L3019.963,328.178L2995.93,328.178Z"
+                    android:valueTo="M3278.022,160.867L3278.022,621.105L2817.784,621.105L2817.784,160.867L3278.022,160.867ZM2883.571,364.124L3068.114,364.124L3068.114,469.408C3068.114,494.119 3059.143,515.675 3041.201,534.077C3023.259,552.478 3001.473,561.679 2975.842,561.679C2975.842,561.679 2975.842,561.679 2975.842,561.679C2975.842,561.679 2975.842,561.679 2975.842,561.679L2975.842,561.679L2975.905,538.02L2975.905,538.02C2975.905,538.02 2975.905,538.02 2975.905,538.02C2975.905,538.02 2975.905,538.02 2975.905,538.02C2994.791,538.02 3010.937,531.119 3024.344,517.318C3037.751,503.517 3044.454,487.547 3044.454,469.408L3044.454,387.783L2907.23,387.783ZM2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793ZM3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793ZM3188.201,364.496L3212.235,364.496L3212.235,364.496L3188.201,364.496ZM3043.997,340.462L3068.031,340.462L3068.031,316.428L3043.997,316.428ZM3092.065,460.631L3116.099,460.631L3116.099,460.631L3092.065,460.631ZM3140.133,412.563L3164.167,412.563L3164.167,412.563L3140.133,412.563ZM2995.93,340.462L3019.963,340.462L3019.963,316.428L2995.93,316.428Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="22" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M3278.022,160.867L3278.022,621.105L2817.784,621.105L2817.784,160.867L3278.022,160.867ZM2883.571,364.124L3068.114,364.124L3068.114,469.408C3068.114,494.119 3059.143,515.675 3041.201,534.077C3023.259,552.478 3001.473,561.679 2975.842,561.679C2975.842,561.679 2975.842,561.679 2975.842,561.679C2975.842,561.679 2975.842,561.679 2975.842,561.679L2975.842,561.679L2975.905,538.02L2975.905,538.02C2975.905,538.02 2975.905,538.02 2975.905,538.02C2975.905,538.02 2975.905,538.02 2975.905,538.02C2994.791,538.02 3010.937,531.119 3024.344,517.318C3037.751,503.517 3044.454,487.547 3044.454,469.408L3044.454,387.783L2907.23,387.783ZM2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793C2942.325,428.793 2942.325,428.793 2942.325,428.793ZM3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793ZM3188.201,364.496L3212.235,364.496L3212.235,364.496L3188.201,364.496ZM3043.997,340.462L3068.031,340.462L3068.031,316.428L3043.997,316.428ZM3092.065,460.631L3116.099,460.631L3116.099,460.631L3092.065,460.631ZM3140.133,412.563L3164.167,412.563L3164.167,412.563L3140.133,412.563ZM2995.93,340.462L3019.963,340.462L3019.963,316.428L2995.93,316.428Z"
+                    android:valueTo="M3278.022,160.867L3278.022,621.105L2817.784,621.105L2817.784,160.867L3278.022,160.867ZM2883.571,364.124L3068.114,364.124L3068.114,469.408C3068.114,494.119 3059.143,515.675 3041.201,534.077C3023.259,552.478 3001.473,561.679 2975.842,561.679C2950.211,561.679 2928.425,552.478 2910.483,534.077C2910.483,534.077 2910.483,534.077 2910.483,534.077L2910.483,534.077L2927.404,517.318L2927.404,517.318C2927.404,517.318 2927.404,517.318 2927.404,517.318C2940.853,531.119 2957.02,538.02 2975.905,538.02C2994.791,538.02 3010.937,531.119 3024.344,517.318C3037.751,503.517 3044.454,487.547 3044.454,469.408L3044.454,387.783L2907.23,387.783ZM2942.325,435.102C2944.113,435.102 2945.611,434.498 2946.82,433.288C2948.029,432.079 2948.634,430.581 2948.634,428.793C2948.634,427.005 2948.029,425.507 2946.82,424.298C2945.611,423.089 2944.113,422.483 2942.325,422.483C2940.537,422.483 2939.039,423.089 2937.829,424.298C2936.62,425.507 2936.016,427.005 2936.016,428.793C2936.016,430.581 2936.62,432.079 2937.829,433.288C2939.039,434.498 2940.537,435.102 2942.325,435.102ZM3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793ZM3188.201,364.496L3212.235,364.496L3212.235,364.496L3188.201,364.496ZM3043.997,340.462L3068.031,340.462L3068.031,292.394L3043.997,292.394ZM3092.065,460.631L3116.099,460.631L3116.099,406.677L3092.065,406.677ZM3140.133,412.563L3164.167,412.563L3164.167,412.563L3140.133,412.563ZM2995.93,340.462L3019.963,340.462L3019.963,316.428L2995.93,316.428Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="22" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M3278.022,160.867L3278.022,621.105L2817.784,621.105L2817.784,160.867L3278.022,160.867ZM2883.571,364.124L3068.114,364.124L3068.114,469.408C3068.114,494.119 3059.143,515.675 3041.201,534.077C3023.259,552.478 3001.473,561.679 2975.842,561.679C2950.211,561.679 2928.425,552.478 2910.483,534.077C2910.483,534.077 2910.483,534.077 2910.483,534.077L2910.483,534.077L2927.404,517.318L2927.404,517.318C2927.404,517.318 2927.404,517.318 2927.404,517.318C2940.853,531.119 2957.02,538.02 2975.905,538.02C2994.791,538.02 3010.937,531.119 3024.344,517.318C3037.751,503.517 3044.454,487.547 3044.454,469.408L3044.454,387.783L2907.23,387.783ZM2942.325,435.102C2944.113,435.102 2945.611,434.498 2946.82,433.288C2948.029,432.079 2948.634,430.581 2948.634,428.793C2948.634,427.005 2948.029,425.507 2946.82,424.298C2945.611,423.089 2944.113,422.483 2942.325,422.483C2940.537,422.483 2939.039,423.089 2937.829,424.298C2936.62,425.507 2936.016,427.005 2936.016,428.793C2936.016,430.581 2936.62,432.079 2937.829,433.288C2939.039,434.498 2940.537,435.102 2942.325,435.102ZM3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793C3010.543,428.793 3010.543,428.793 3010.543,428.793ZM3188.201,364.496L3212.235,364.496L3212.235,364.496L3188.201,364.496ZM3043.997,340.462L3068.031,340.462L3068.031,292.394L3043.997,292.394ZM3092.065,460.631L3116.099,460.631L3116.099,406.677L3092.065,406.677ZM3140.133,412.563L3164.167,412.563L3164.167,412.563L3140.133,412.563ZM2995.93,340.462L3019.963,340.462L3019.963,316.428L2995.93,316.428Z"
+                    android:valueTo="M3278.022,160.867L3278.022,621.105L2817.784,621.105L2817.784,160.867L3278.022,160.867ZM2883.571,364.124L3068.114,364.124L3068.114,469.408C3068.114,494.119 3059.143,515.675 3041.201,534.077C3023.259,552.478 3001.473,561.679 2975.842,561.679C2950.211,561.679 2928.425,552.478 2910.483,534.077C2892.542,515.675 2883.571,494.119 2883.571,469.408L2883.571,469.408L2907.23,469.408L2907.23,469.408C2907.23,487.547 2913.955,503.517 2927.404,517.318C2940.853,531.119 2957.02,538.02 2975.905,538.02C2994.791,538.02 3010.937,531.119 3024.344,517.318C3037.751,503.517 3044.454,487.547 3044.454,469.408L3044.454,387.783L2907.23,387.783ZM2942.325,441.411C2945.9,441.411 2948.897,440.202 2951.315,437.783C2953.734,435.365 2954.943,432.368 2954.943,428.793C2954.943,425.218 2953.734,422.221 2951.315,419.802C2948.897,417.384 2945.9,416.174 2942.325,416.174C2938.75,416.174 2935.753,417.384 2933.334,419.802C2930.916,422.221 2929.707,425.218 2929.707,428.793C2929.707,432.368 2930.916,435.365 2933.334,437.783C2935.753,440.202 2938.75,441.411 2942.325,441.411ZM3014.977,433.188C3016.133,432.006 3016.712,430.541 3016.712,428.793C3016.712,427.045 3016.121,425.58 3014.938,424.397C3013.756,423.215 3012.291,422.624 3010.543,422.624C3008.795,422.624 3007.33,423.215 3006.147,424.397C3004.965,425.58 3004.374,427.045 3004.374,428.793C3004.374,430.541 3004.952,432.006 3006.109,433.188C3007.265,434.371 3008.743,434.962 3010.543,434.962C3012.342,434.962 3013.82,434.371 3014.977,433.188ZM3188.201,364.496L3212.235,364.496L3212.235,364.496L3188.201,364.496ZM3043.997,340.462L3068.031,340.462L3068.031,268.36L3043.997,268.36ZM3092.065,460.631L3116.099,460.631L3116.099,352.724L3092.065,352.724ZM3140.133,412.563L3164.167,412.563L3164.167,382.914L3140.133,382.914ZM2995.93,340.462L3019.963,340.462L3019.963,316.428L2995.93,316.428Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="23" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M3278.022,160.867L3278.022,621.105L2817.784,621.105L2817.784,160.867L3278.022,160.867ZM2883.571,364.124L3068.114,364.124L3068.114,469.408C3068.114,494.119 3059.143,515.675 3041.201,534.077C3023.259,552.478 3001.473,561.679 2975.842,561.679C2950.211,561.679 2928.425,552.478 2910.483,534.077C2892.542,515.675 2883.571,494.119 2883.571,469.408L2883.571,469.408L2907.23,469.408L2907.23,469.408C2907.23,487.547 2913.955,503.517 2927.404,517.318C2940.853,531.119 2957.02,538.02 2975.905,538.02C2994.791,538.02 3010.937,531.119 3024.344,517.318C3037.751,503.517 3044.454,487.547 3044.454,469.408L3044.454,387.783L2907.23,387.783ZM2942.325,441.411C2945.9,441.411 2948.897,440.202 2951.315,437.783C2953.734,435.365 2954.943,432.368 2954.943,428.793C2954.943,425.218 2953.734,422.221 2951.315,419.802C2948.897,417.384 2945.9,416.174 2942.325,416.174C2938.75,416.174 2935.753,417.384 2933.334,419.802C2930.916,422.221 2929.707,425.218 2929.707,428.793C2929.707,432.368 2930.916,435.365 2933.334,437.783C2935.753,440.202 2938.75,441.411 2942.325,441.411ZM3014.977,433.188C3016.133,432.006 3016.712,430.541 3016.712,428.793C3016.712,427.045 3016.121,425.58 3014.938,424.397C3013.756,423.215 3012.291,422.624 3010.543,422.624C3008.795,422.624 3007.33,423.215 3006.147,424.397C3004.965,425.58 3004.374,427.045 3004.374,428.793C3004.374,430.541 3004.952,432.006 3006.109,433.188C3007.265,434.371 3008.743,434.962 3010.543,434.962C3012.342,434.962 3013.82,434.371 3014.977,433.188ZM3188.201,364.496L3212.235,364.496L3212.235,364.496L3188.201,364.496ZM3043.997,340.462L3068.031,340.462L3068.031,268.36L3043.997,268.36ZM3092.065,460.631L3116.099,460.631L3116.099,352.724L3092.065,352.724ZM3140.133,412.563L3164.167,412.563L3164.167,382.914L3140.133,382.914ZM2995.93,340.462L3019.963,340.462L3019.963,316.428L2995.93,316.428Z"
+                    android:valueTo="M3278.022,160.867L3278.022,621.105L2817.784,621.105L2817.784,160.867L3278.022,160.867ZM2883.571,364.124L3068.114,364.124L3068.114,469.408C3068.114,494.119 3059.143,515.675 3041.201,534.077C3023.259,552.478 3001.473,561.679 2975.842,561.679C2950.211,561.679 2928.425,552.478 2910.483,534.077C2892.542,515.675 2883.571,494.119 2883.571,469.408L2883.571,364.124L2907.23,387.783L2907.23,469.408C2907.23,487.547 2913.955,503.517 2927.404,517.318C2940.853,531.119 2957.02,538.02 2975.905,538.02C2994.791,538.02 3010.937,531.119 3024.344,517.318C3037.751,503.517 3044.454,487.547 3044.454,469.408L3044.454,387.783L2907.23,387.783ZM2942.325,441.411C2945.9,441.411 2948.897,440.202 2951.315,437.783C2953.734,435.365 2954.943,432.368 2954.943,428.793C2954.943,425.218 2953.734,422.221 2951.315,419.802C2948.897,417.384 2945.9,416.174 2942.325,416.174C2938.75,416.174 2935.753,417.384 2933.334,419.802C2930.916,422.221 2929.707,425.218 2929.707,428.793C2929.707,432.368 2930.916,435.365 2933.334,437.783C2935.753,440.202 2938.75,441.411 2942.325,441.411ZM3019.612,437.783C3021.978,435.365 3023.161,432.368 3023.161,428.793C3023.161,425.218 3021.952,422.221 3019.533,419.802C3017.115,417.384 3014.118,416.174 3010.543,416.174C3006.967,416.174 3003.971,417.384 3001.552,419.802C2999.133,422.221 2997.924,425.218 2997.924,428.793C2997.924,432.368 2999.107,435.365 3001.473,437.783C3003.839,440.202 3006.862,441.411 3010.543,441.411C3014.223,441.411 3017.246,440.202 3019.612,437.783ZM3188.201,364.496L3212.235,364.496L3212.235,364.496L3188.201,364.496ZM3043.997,340.462L3068.031,340.462L3068.031,268.36L3043.997,268.36ZM3092.065,460.631L3116.099,460.631L3116.099,296.318L3092.065,296.318ZM3140.133,412.563L3164.167,412.563L3164.167,351.917L3140.133,351.917ZM2995.93,340.462L3019.963,340.462L3019.963,316.428L2995.93,316.428Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="31" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M3278.022,160.867L3278.022,621.105L2817.784,621.105L2817.784,160.867L3278.022,160.867ZM2883.571,364.124L3068.114,364.124L3068.114,469.408C3068.114,494.119 3059.143,515.675 3041.201,534.077C3023.259,552.478 3001.473,561.679 2975.842,561.679C2950.211,561.679 2928.425,552.478 2910.483,534.077C2892.542,515.675 2883.571,494.119 2883.571,469.408L2883.571,364.124L2907.23,387.783L2907.23,469.408C2907.23,487.547 2913.955,503.517 2927.404,517.318C2940.853,531.119 2957.02,538.02 2975.905,538.02C2994.791,538.02 3010.937,531.119 3024.344,517.318C3037.751,503.517 3044.454,487.547 3044.454,469.408L3044.454,387.783L2907.23,387.783ZM2942.325,441.411C2945.9,441.411 2948.897,440.202 2951.315,437.783C2953.734,435.365 2954.943,432.368 2954.943,428.793C2954.943,425.218 2953.734,422.221 2951.315,419.802C2948.897,417.384 2945.9,416.174 2942.325,416.174C2938.75,416.174 2935.753,417.384 2933.334,419.802C2930.916,422.221 2929.707,425.218 2929.707,428.793C2929.707,432.368 2930.916,435.365 2933.334,437.783C2935.753,440.202 2938.75,441.411 2942.325,441.411ZM3019.612,437.783C3021.978,435.365 3023.161,432.368 3023.161,428.793C3023.161,425.218 3021.952,422.221 3019.533,419.802C3017.115,417.384 3014.118,416.174 3010.543,416.174C3006.967,416.174 3003.971,417.384 3001.552,419.802C2999.133,422.221 2997.924,425.218 2997.924,428.793C2997.924,432.368 2999.107,435.365 3001.473,437.783C3003.839,440.202 3006.862,441.411 3010.543,441.411C3014.223,441.411 3017.246,440.202 3019.612,437.783ZM3188.201,364.496L3212.235,364.496L3212.235,364.496L3188.201,364.496ZM3043.997,340.462L3068.031,340.462L3068.031,268.36L3043.997,268.36ZM3092.065,460.631L3116.099,460.631L3116.099,296.318L3092.065,296.318ZM3140.133,412.563L3164.167,412.563L3164.167,351.917L3140.133,351.917ZM2995.93,340.462L3019.963,340.462L3019.963,316.428L2995.93,316.428Z"
+                    android:valueTo="M3278.022,160.867L3278.022,621.105L2817.784,621.105L2817.784,160.867L3278.022,160.867ZM2883.571,364.124L3068.114,364.124L3068.114,469.408C3068.114,494.119 3059.143,515.675 3041.201,534.077C3023.259,552.478 3001.473,561.679 2975.842,561.679C2950.211,561.679 2928.425,552.478 2910.483,534.077C2892.542,515.675 2883.571,494.119 2883.571,469.408L2883.571,364.124L2907.23,387.783L2907.23,469.408C2907.23,487.547 2913.955,503.517 2927.404,517.318C2940.853,531.119 2957.02,538.02 2975.905,538.02C2994.791,538.02 3010.937,531.119 3024.344,517.318C3037.751,503.517 3044.454,487.547 3044.454,469.408L3044.454,387.783L2907.23,387.783ZM2942.325,441.411C2945.9,441.411 2948.897,440.202 2951.315,437.783C2953.734,435.365 2954.943,432.368 2954.943,428.793C2954.943,425.218 2953.734,422.221 2951.315,419.802C2948.897,417.384 2945.9,416.174 2942.325,416.174C2938.75,416.174 2935.753,417.384 2933.334,419.802C2930.916,422.221 2929.707,425.218 2929.707,428.793C2929.707,432.368 2930.916,435.365 2933.334,437.783C2935.753,440.202 2938.75,441.411 2942.325,441.411ZM3019.612,437.783C3021.978,435.365 3023.161,432.368 3023.161,428.793C3023.161,425.218 3021.952,422.221 3019.533,419.802C3017.115,417.384 3014.118,416.174 3010.543,416.174C3006.967,416.174 3003.971,417.384 3001.552,419.802C2999.133,422.221 2997.924,425.218 2997.924,428.793C2997.924,432.368 2999.107,435.365 3001.473,437.783C3003.839,440.202 3006.862,441.411 3010.543,441.411C3014.223,441.411 3017.246,440.202 3019.612,437.783ZM3188.201,364.496L3212.235,364.496L3212.235,340.462L3188.201,340.462ZM3043.997,340.462L3068.031,340.462L3068.031,268.36L3043.997,268.36ZM3092.065,460.631L3116.099,460.631L3116.099,220.292L3092.065,220.292ZM3140.133,412.563L3164.167,412.563L3164.167,310.138L3140.133,310.138ZM2995.93,340.462L3019.963,340.462L3019.963,316.428L2995.93,316.428Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="31" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M3278.022,160.867L3278.022,621.105L2817.784,621.105L2817.784,160.867L3278.022,160.867ZM2883.571,364.124L3068.114,364.124L3068.114,469.408C3068.114,494.119 3059.143,515.675 3041.201,534.077C3023.259,552.478 3001.473,561.679 2975.842,561.679C2950.211,561.679 2928.425,552.478 2910.483,534.077C2892.542,515.675 2883.571,494.119 2883.571,469.408L2883.571,364.124L2907.23,387.783L2907.23,469.408C2907.23,487.547 2913.955,503.517 2927.404,517.318C2940.853,531.119 2957.02,538.02 2975.905,538.02C2994.791,538.02 3010.937,531.119 3024.344,517.318C3037.751,503.517 3044.454,487.547 3044.454,469.408L3044.454,387.783L2907.23,387.783ZM2942.325,441.411C2945.9,441.411 2948.897,440.202 2951.315,437.783C2953.734,435.365 2954.943,432.368 2954.943,428.793C2954.943,425.218 2953.734,422.221 2951.315,419.802C2948.897,417.384 2945.9,416.174 2942.325,416.174C2938.75,416.174 2935.753,417.384 2933.334,419.802C2930.916,422.221 2929.707,425.218 2929.707,428.793C2929.707,432.368 2930.916,435.365 2933.334,437.783C2935.753,440.202 2938.75,441.411 2942.325,441.411ZM3019.612,437.783C3021.978,435.365 3023.161,432.368 3023.161,428.793C3023.161,425.218 3021.952,422.221 3019.533,419.802C3017.115,417.384 3014.118,416.174 3010.543,416.174C3006.967,416.174 3003.971,417.384 3001.552,419.802C2999.133,422.221 2997.924,425.218 2997.924,428.793C2997.924,432.368 2999.107,435.365 3001.473,437.783C3003.839,440.202 3006.862,441.411 3010.543,441.411C3014.223,441.411 3017.246,440.202 3019.612,437.783ZM3188.201,364.496L3212.235,364.496L3212.235,340.462L3188.201,340.462ZM3043.997,340.462L3068.031,340.462L3068.031,268.36L3043.997,268.36ZM3092.065,460.631L3116.099,460.631L3116.099,220.292L3092.065,220.292ZM3140.133,412.563L3164.167,412.563L3164.167,310.138L3140.133,310.138ZM2995.93,340.462L3019.963,340.462L3019.963,316.428L2995.93,316.428Z"
+                    android:valueTo="M3278.022,160.867L3278.022,621.105L2817.784,621.105L2817.784,160.867L3278.022,160.867ZM2883.571,364.124L3068.114,364.124L3068.114,469.408C3068.114,494.119 3059.143,515.675 3041.201,534.077C3023.259,552.478 3001.473,561.679 2975.842,561.679C2950.211,561.679 2928.425,552.478 2910.483,534.077C2892.542,515.675 2883.571,494.119 2883.571,469.408L2883.571,364.124L2907.23,387.783L2907.23,469.408C2907.23,487.547 2913.955,503.517 2927.404,517.318C2940.853,531.119 2957.02,538.02 2975.905,538.02C2994.791,538.02 3010.937,531.119 3024.344,517.318C3037.751,503.517 3044.454,487.547 3044.454,469.408L3044.454,387.783L2907.23,387.783ZM2942.325,441.411C2945.9,441.411 2948.897,440.202 2951.315,437.783C2953.734,435.365 2954.943,432.368 2954.943,428.793C2954.943,425.218 2953.734,422.221 2951.315,419.802C2948.897,417.384 2945.9,416.174 2942.325,416.174C2938.75,416.174 2935.753,417.384 2933.334,419.802C2930.916,422.221 2929.707,425.218 2929.707,428.793C2929.707,432.368 2930.916,435.365 2933.334,437.783C2935.753,440.202 2938.75,441.411 2942.325,441.411ZM3019.612,437.783C3021.978,435.365 3023.161,432.368 3023.161,428.793C3023.161,425.218 3021.952,422.221 3019.533,419.802C3017.115,417.384 3014.118,416.174 3010.543,416.174C3006.967,416.174 3003.971,417.384 3001.552,419.802C2999.133,422.221 2997.924,425.218 2997.924,428.793C2997.924,432.368 2999.107,435.365 3001.473,437.783C3003.839,440.202 3006.862,441.411 3010.543,441.411C3014.223,441.411 3017.246,440.202 3019.612,437.783ZM3188.201,364.496L3212.235,364.496L3212.235,316.428L3188.201,316.428ZM3043.997,340.462L3068.031,340.462L3068.031,268.36L3043.997,268.36ZM3092.065,460.631L3116.099,460.631L3116.099,220.292L3092.065,220.292ZM3140.133,412.563L3164.167,412.563L3164.167,268.36L3140.133,268.36ZM2995.93,340.462L3019.963,340.462L3019.963,316.428L2995.93,316.428Z" />
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>

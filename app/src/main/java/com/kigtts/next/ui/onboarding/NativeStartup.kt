@@ -4,8 +4,10 @@ import android.animation.ValueAnimator
 import android.app.Activity
 import android.content.res.ColorStateList
 import android.content.res.Configuration
+import android.graphics.drawable.Animatable
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
+import android.os.SystemClock
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -31,9 +33,13 @@ internal class NativeStartup(private val activity: Activity, val coldStart: Bool
     private var cover: FrameLayout? = null
     private var platformTheme: Int? = null
     private var reducedMotion = false
+    private var platformCover: View? = null
+    private var platformBackgroundFade: ValueAnimator? = null
+    private var wordmarkEndsAt = 0L
 
     fun install(settings: ThemeSettings, reduceMotion: Boolean = false) {
         reducedMotion = reduceMotion
+        val movingMark = !reduceMotion && ValueAnimator.areAnimatorsEnabled()
         val configuration = activity.resources.configuration
         val dark = settings.mode.usesDark(configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES)
         val wallpaper = themeWallpaperColors(activity, settings.wallpaperEnabled, dark)
@@ -44,23 +50,47 @@ internal class NativeStartup(private val activity: Activity, val coldStart: Bool
             isAppearanceLightStatusBars = !dark
             isAppearanceLightNavigationBars = !dark
         }
-        updatePlatformTheme(settings.mode, settings.deeperDark)
+        updatePlatformTheme(settings.mode, settings.deeperDark, reduceMotion)
         if (!coldStart) return
         val root = activity.findViewById<FrameLayout>(android.R.id.content)
         cover = FrameLayout(activity).apply {
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
             isClickable = true
-            paint(this, current)
+            setBackgroundColor(current.background)
+            if (Build.VERSION.SDK_INT < 31 || !movingMark) addWordmark(this, current.wordmark, movingMark)
             root.addView(this, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         }
         if (Build.VERSION.SDK_INT >= 31) {
-            activity.splashScreen.setOnExitAnimationListener { splash -> dismiss(splash, splash::remove) }
+            activity.splashScreen.setOnExitAnimationListener { splash ->
+                val frame = cover
+                if (movingMark && frame != null && splash.iconView != null) {
+                    // Preserve the platform's animation surface while the app prepares its background.
+                    // The retained cover supplies the theme color behind that single wordmark.
+                    platformCover = splash
+                    val remaining = splash.iconAnimationStart?.let { start ->
+                        val elapsed = System.currentTimeMillis() - start.toEpochMilli()
+                        (WORDMARK_MILLIS - elapsed).coerceIn(0L, WORDMARK_MILLIS)
+                    } ?: 0L
+                    wordmarkEndsAt = SystemClock.uptimeMillis() + remaining
+                    val backdrop = splash.background?.mutate()
+                    if (backdrop != null) {
+                        platformBackgroundFade = ValueAnimator.ofInt(255, 0).apply {
+                            duration = FADE_MILLIS
+                            addUpdateListener { backdrop.alpha = it.animatedValue as Int }
+                            start()
+                        }
+                    }
+                } else {
+                    if (movingMark && frame != null) addWordmark(frame, current.wordmark, animate = true)
+                    dismiss(splash, splash::remove)
+                }
+            }
         }
     }
 
-    fun updatePlatformTheme(mode: ThemeMode, deeperDark: Boolean) {
+    fun updatePlatformTheme(mode: ThemeMode, deeperDark: Boolean, reduceMotion: Boolean) {
         if (Build.VERSION.SDK_INT < 31) return
-        val style = platformStartupTheme(mode, deeperDark)
+        val style = platformStartupTheme(mode, deeperDark, reduceMotion)
         if (style == platformTheme) return
         activity.splashScreen.setSplashScreenTheme(style)
         platformTheme = style
@@ -68,30 +98,60 @@ internal class NativeStartup(private val activity: Activity, val coldStart: Bool
 
     fun ready() {
         val view = cover ?: return
-        cover = null
-        view.doOnPreDraw { dismiss(view) { (view.parent as? ViewGroup)?.removeView(view) } }
+        view.doOnPreDraw {
+            if (reducedMotion || !ValueAnimator.areAnimatorsEnabled()) finish(view)
+            else view.post { finish(view) }
+        }
     }
 
-    private fun paint(frame: FrameLayout, colors: StartupColors) {
-        frame.setBackgroundColor(colors.background)
+    private fun finish(view: FrameLayout) {
+        if (cover !== view) return
+        val remaining = wordmarkEndsAt - SystemClock.uptimeMillis()
+        if (remaining > 0 && ValueAnimator.areAnimatorsEnabled()) {
+            view.postDelayed({ finish(view) }, remaining)
+            return
+        }
+        cover = null
+        val splash = platformCover
+        platformCover = null
+        if (Build.VERSION.SDK_INT >= 31 && splash is android.window.SplashScreenView) {
+            platformBackgroundFade?.cancel()
+            platformBackgroundFade = null
+            (view.parent as? ViewGroup)?.removeView(view)
+            dismiss(splash, splash::remove)
+        } else dismiss(view) { (view.parent as? ViewGroup)?.removeView(view) }
+    }
+
+    private fun addWordmark(frame: FrameLayout, tint: Int, animate: Boolean) {
         val metrics = activity.resources.displayMetrics
         val preferredWidth = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 180f, metrics)
-        val width = minOf(preferredWidth, metrics.widthPixels * 0.75f).roundToInt().coerceAtLeast(1)
-        frame.addView(ImageView(activity).apply {
-            setImageResource(R.drawable.logo_horizontal)
-            imageTintList = ColorStateList.valueOf(colors.wordmark)
+        val width = minOf(preferredWidth, metrics.widthPixels * 0.75f)
+        val frameWidth = (if (animate) width * (288f / 180f) else width).roundToInt().coerceAtLeast(1)
+        val frameHeight = if (animate) frameWidth else (width / 4f).roundToInt().coerceAtLeast(1)
+        val mark = ImageView(activity).apply {
+            setImageResource(if (animate) R.drawable.startup_wordmark_growth else R.drawable.logo_horizontal)
+            imageTintList = ColorStateList.valueOf(tint)
             scaleType = ImageView.ScaleType.FIT_CENTER
-        }, FrameLayout.LayoutParams(width, (width / 4f).roundToInt().coerceAtLeast(1), Gravity.CENTER))
+        }
+        frame.addView(mark, FrameLayout.LayoutParams(frameWidth, frameHeight, Gravity.CENTER))
+        if (animate) mark.doOnPreDraw {
+            wordmarkEndsAt = SystemClock.uptimeMillis() + WORDMARK_MILLIS
+            (mark.drawable as? Animatable)?.start()
+        }
     }
 
     private fun dismiss(view: View, remove: () -> Unit) {
         if (reducedMotion || !ValueAnimator.areAnimatorsEnabled()) remove()
-        else view.animate().alpha(0f).setDuration(160).withEndAction(remove).start()
+        else view.animate().alpha(0f).setDuration(FADE_MILLIS).withEndAction(remove).start()
     }
 }
 
-internal fun platformStartupTheme(mode: ThemeMode, deeperDark: Boolean): Int = when (mode) {
-    ThemeMode.LIGHT -> R.style.Theme_KigttsNext_Starting_Light
-    ThemeMode.DARK -> if (deeperDark) R.style.Theme_KigttsNext_Starting_Black else R.style.Theme_KigttsNext_Starting_Dark
-    ThemeMode.SYSTEM -> R.style.Theme_KigttsNext_Starting
+private const val WORDMARK_MILLIS = 445L
+private const val FADE_MILLIS = 160L
+
+internal fun platformStartupTheme(mode: ThemeMode, deeperDark: Boolean, reduceMotion: Boolean = false): Int = when {
+    mode == ThemeMode.LIGHT -> if (reduceMotion) R.style.Theme_KigttsNext_Starting_Light_Still else R.style.Theme_KigttsNext_Starting_Light
+    mode == ThemeMode.DARK && deeperDark -> if (reduceMotion) R.style.Theme_KigttsNext_Starting_Black_Still else R.style.Theme_KigttsNext_Starting_Black
+    mode == ThemeMode.DARK -> if (reduceMotion) R.style.Theme_KigttsNext_Starting_Dark_Still else R.style.Theme_KigttsNext_Starting_Dark
+    else -> if (reduceMotion) R.style.Theme_KigttsNext_Starting_Still else R.style.Theme_KigttsNext_Starting
 }
