@@ -21,7 +21,7 @@
     {
       "project": "distribution/resources/star-expressions",
       "name": "星光表情",
-      "summary": "眼睛变成星星",
+      "summary": "给瞳孔加颗星",
       "symbol": "face_retouching_natural",
       "icon": {"file":"distribution/resources/previews/star-expressions-icon.svg","width":320,"height":320,"alt":"一对星星眼"},
       "license": "CC0-1.0",
@@ -29,10 +29,10 @@
       "width": 480,
       "height": 900,
       "localizations": {
-        "zh-TW": {"name":"星光表情","summary":"眼睛變成星星"},
-        "en": {"name":"Starry Face","summary":"Turns your eyes into stars"},
-        "ja": {"name":"星あかりの表情","summary":"目が星になります"},
-        "ko": {"name":"별빛 표정","summary":"눈이 별 모양으로 바뀌어요"}
+        "zh-TW": {"name":"星光表情","summary":"給瞳孔加顆星"},
+        "en": {"name":"Starry Face","summary":"A little star over each pupil"},
+        "ja": {"name":"星あかりの表情","summary":"瞳に小さな星を重ねます"},
+        "ko": {"name":"별빛 표정","summary":"눈동자 위에 작은 별을 얹어요"}
       }
     },
     {"project":"distribution/resources/amber-watermark","name":"琥珀相机水印","summary":"暖色边框搭配 KIGTTS 字标，可显示时间和拍摄参数。","symbol":"branding_watermark","license":"CC0-1.0","preview":"amber-watermark.svg","width":1200,"height":800},
