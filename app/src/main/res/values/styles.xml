@@ -9,6 +9,8 @@
     </style>
     <style name="Theme.KigttsNext.Starting" parent="Theme.KigttsNext">
         <item name="android:windowBackground">@drawable/startup_background</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:colorForeground">@color/startup_foreground_color</item>
         <item name="android:windowLightStatusBar">@bool/startup_light_bars</item>
         <item name="android:windowLightNavigationBar">@bool/startup_light_bars</item>
     </style>

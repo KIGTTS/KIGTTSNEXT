@@ -10,23 +10,37 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kigtts.next.i18n.LocalUiLocale
 import com.kigtts.next.i18n.UiLanguage
 import com.kigtts.next.state.AppViewModel
+import com.kigtts.next.state.Destination
 import com.kigtts.next.theme.KigttsTheme
 import com.kigtts.next.ui.KigttsApp
 import com.kigtts.next.ui.components.ProvideButtonFeedback
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 @Composable
 internal fun FirstRunHost(model: AppViewModel, progress: FirstRunStore, startup: NativeStartup,
     complete: () -> Unit, exit: () -> Unit) {
     val startedInHome = remember(progress) { progress.step() == FirstRunStep.COMPLETE }
+    val themeFlow = remember(model) { model.state.map { it.theme }.distinctUntilChanged() }
+    val settings by themeFlow.collectAsStateWithLifecycle(model.state.value.theme)
+    LaunchedEffect(startup, settings.mode, settings.deeperDark) { startup.updatePlatformTheme(settings.mode, settings.deeperDark) }
+    var firstContentCommitted by remember(startup) { mutableStateOf(!startup.coldStart) }
+    if (!firstContentCommitted) {
+        val secondary = remember { !startedInHome || model.state.value.destination != Destination.Home || model.state.value.sidePage != null }
+        if (!rememberStartupBackdropReady(settings, startedInHome, secondary)) return
+        SideEffect {
+            firstContentCommitted = true
+            startup.ready()
+        }
+    }
     if (startedInHome) {
-        KigttsApp(model, progress, startup)
+        KigttsApp(model, progress)
         return
     }
     var finished by remember(progress) { mutableStateOf(false) }
@@ -45,19 +59,17 @@ internal fun FirstRunHost(model: AppViewModel, progress: FirstRunStore, startup:
         },
         label = "Onboarding completion",
     ) { showHome ->
-        if (showHome) KigttsApp(model, progress, startup)
-        else FirstRunGuide(model, progress, startup, active = !finished,
+        if (showHome) KigttsApp(model, progress)
+        else FirstRunGuide(model, progress, active = !finished,
             complete = { finished = true; complete() }, exit = exit)
     }
 }
 
 @Composable
-private fun FirstRunGuide(model: AppViewModel, progress: FirstRunStore, startup: NativeStartup, active: Boolean,
+private fun FirstRunGuide(model: AppViewModel, progress: FirstRunStore, active: Boolean,
     complete: () -> Unit, exit: () -> Unit) {
     val state by model.state.collectAsStateWithLifecycle()
     KigttsTheme(state.theme) {
-        val colors = MaterialTheme.colorScheme
-        SideEffect { startup.ready(colors) }
         CompositionLocalProvider(LocalUiLocale provides state.uiLocale) {
             ProvideButtonFeedback(state.hapticsEnabled) {
                 val language = if (state.followsSystemUiLanguage) UiLanguage.SYSTEM else UiLanguage.fromTag(state.uiLocale)

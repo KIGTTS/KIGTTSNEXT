@@ -6,11 +6,13 @@ import android.graphics.drawable.InsetDrawable
 import android.view.Gravity
 import android.widget.FrameLayout
 import android.widget.ImageView
-import androidx.compose.material3.lightColorScheme
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
+import com.kigtts.next.theme.ThemeMode
+import com.kigtts.next.theme.ThemeSettings
+import com.kigtts.next.theme.themeColors
 import com.kigtts.next.ui.onboarding.NativeStartup
+import com.kigtts.next.ui.onboarding.platformStartupTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
@@ -23,19 +25,15 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [29], qualifiers = "w393dp-h852dp-mdpi")
 class NativeStartupTest {
-    @Test fun legacyCoverUsesTheAppPaletteAndFullWordmarkAtHandoff() {
+    @Test @Config(sdk = [29, 35])
+    fun coverUsesSavedColorsBeforeTheFirstContentFrameAndRemovesWhenReady() {
         Robolectric.buildActivity(Activity::class.java).setup().use { controller ->
             val activity = controller.get()
             activity.setContentView(FrameLayout(activity))
             val startup = NativeStartup(activity)
-            val colors = lightColorScheme(
-                background = Color(0xFFF0ECD8),
-                onSurfaceVariant = Color(0xFF4C514B),
-                primary = Color(0xFF986500),
-            )
-
-            startup.install()
-            startup.ready(colors)
+            val settings = ThemeSettings(seed = 0xFF986500, mode = ThemeMode.LIGHT)
+            val colors = themeColors(settings, isDark = false)
+            startup.install(settings, reduceMotion = true)
 
             val content = activity.findViewById<FrameLayout>(android.R.id.content)
             val cover = content.getChildAt(1) as FrameLayout
@@ -48,6 +46,11 @@ class NativeStartupTest {
             assertEquals(45, markLayout.height)
             assertEquals(lerp(colors.onSurfaceVariant, colors.primary, 0.16f).toArgb(), mark.imageTintList?.defaultColor)
             assertNotEquals(colors.primary.toArgb(), mark.imageTintList?.defaultColor)
+            cover.viewTreeObserver.dispatchOnPreDraw()
+            assertEquals(2, content.childCount)
+            startup.ready()
+            cover.viewTreeObserver.dispatchOnPreDraw()
+            assertEquals(1, content.childCount)
         }
     }
 
@@ -64,5 +67,13 @@ class NativeStartupTest {
             assertEquals(144, bounds.centerX())
             assertEquals(144, bounds.centerY())
         }
+    }
+
+    @Test @Config(sdk = [35])
+    fun platformStartupStyleTracksSavedLightDarkAndPureBlackModes() {
+        assertEquals(R.style.Theme_KigttsNext_Starting, platformStartupTheme(ThemeMode.SYSTEM, false))
+        assertEquals(R.style.Theme_KigttsNext_Starting_Light, platformStartupTheme(ThemeMode.LIGHT, true))
+        assertEquals(R.style.Theme_KigttsNext_Starting_Dark, platformStartupTheme(ThemeMode.DARK, false))
+        assertEquals(R.style.Theme_KigttsNext_Starting_Black, platformStartupTheme(ThemeMode.DARK, true))
     }
 }

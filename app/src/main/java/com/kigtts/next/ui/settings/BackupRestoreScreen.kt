@@ -18,12 +18,10 @@ import com.kigtts.next.i18n.uiText
 import com.kigtts.next.i18n.rememberUiCopy
 import com.kigtts.next.plugins.quicktext.groups
 import com.kigtts.next.state.AppViewModel
-import com.kigtts.next.state.Destination
 import com.kigtts.next.state.localizedQuickTextPresets
 import com.kigtts.next.ui.components.MotionAlertDialog
 import com.kigtts.next.ui.components.dialogFeedbackClick
 import com.kigtts.next.ui.navigation.RegisterPageLoading
-import com.kigtts.plugin.api.QuickTextReply
 import com.kigtts.plugin.api.QuickGroup
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -42,7 +40,6 @@ internal fun BackupRestoreScreen(model: AppViewModel) {
     var exportName by rememberSaveable { mutableStateOf<String?>(null) }
     var exportGroups by remember { mutableStateOf<List<QuickGroup>?>(null) }
     var pickingPresets by rememberSaveable { mutableStateOf(false) }
-    val importing by texts.pendingImport.collectAsStateWithLifecycle()
     val config by restore.pendingConfig.collectAsStateWithLifecycle()
     val restoring by restore.busy.collectAsStateWithLifecycle()
     val restoringLegacy by model.legacyImports.busy.collectAsStateWithLifecycle()
@@ -157,20 +154,6 @@ internal fun BackupRestoreScreen(model: AppViewModel) {
             dismiss = { exportGroups = null }) { selected ->
             exportGroups = null
             export(quickFilename) { texts.prepareExport(groupIds = selected.toList()) }
-        }
-    }
-    importing?.let { selection ->
-        QuickBackupGroupPicker(uiText("backup.pick_restore"), selection.groups, uiText("backup.continue"), dismiss = {
-            texts.clearPending()
-            scope.launch(Dispatchers.IO) { texts.discardImport(selection) }
-        }) { selected ->
-            texts.clearPending()
-            work(errorImport) {
-                when (val reply = texts.importSelected(selection, selected)) {
-                    is QuickTextReply.Prepared -> model.navigate(Destination.QuickTextReview(reply.value.token))
-                    else -> model.message(errorImport)
-                }
-            }
         }
     }
     config?.let {

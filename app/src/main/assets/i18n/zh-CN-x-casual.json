@@ -1,4 +1,7 @@
 {
+  "backup.quick_phrase_import": "导入快捷短语",
+  "backup.quick_phrase_count": "{count} 条",
+  "backup.quick_import_done": "快捷短语导入好了",
   "desktop.captions": "字幕板",
   "permission.web-presentation": "临时调整界面",
   "permission.web-presentation-purpose": "这个网页词条想临时调整主题、背景和主界面控件，或进入全屏。离开网页就会恢复。",

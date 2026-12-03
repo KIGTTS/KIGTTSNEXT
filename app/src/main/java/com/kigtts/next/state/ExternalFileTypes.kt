@@ -5,7 +5,7 @@ import java.util.zip.ZipFile
 import com.kigtts.next.legacy.legacyJson
 
 internal enum class ExternalFileType(val engineId: String? = null, val engineName: String? = null) {
-    QUICK_TEXT_BACKUP, LEGACY_BACKUP, PROFILE_ARCHIVE,
+    QUICK_TEXT_BACKUP, LEGACY_QUICK_TEXT, LEGACY_BACKUP, PROFILE_ARCHIVE,
     PIPER_VOICE("engine.piper", "Piper 语音引擎"),
     SHARED_CLONE_VOICE("engine.zipvoice-clone", "ZipVoice 语音克隆引擎"),
     CLONE_VOICE("engine.zipvoice-clone", "ZipVoice 语音克隆引擎"),
@@ -33,9 +33,11 @@ internal object ExternalFileTypes {
             if (com.kigtts.next.identity.ProfileArchive.recognizes(file)) return ExternalFileType.PROFILE_ARCHIVE
             if (declared == ExternalFileType.PROFILE_ARCHIVE) return ExternalFileType.UNKNOWN
         }
-        if (!displayName.endsWith(".kigcard", true) && !declared.isVoice && declared != ExternalFileType.UNKNOWN) return declared
+        if (!displayName.endsWith(".kigcard", true) && !displayName.endsWith(".kigtpk", true) &&
+            !declared.isVoice && declared != ExternalFileType.UNKNOWN) return declared
+        val legacyLimit = if (declared == ExternalFileType.LEGACY_BACKUP) com.kigtts.next.legacy.LegacyArchive.MAX_METADATA else MAX_METADATA
         val zipped = file.inputStream().use { it.read() == 0x50 && it.read() == 0x4b }
-        if (!zipped) return if (file.length() <= MAX_METADATA) legacy(file.readText(Charsets.UTF_8)) else ExternalFileType.UNKNOWN
+        if (!zipped) return if (file.length() <= legacyLimit) legacy(file.readText(Charsets.UTF_8)) else ExternalFileType.UNKNOWN
         return ZipFile(file).use { zip ->
             require(zip.size() <= 12000) { "文件数量过多" }
             val names = zip.entries().asSequence().filterNot { it.isDirectory }.map { it.name }.toSet()
@@ -57,7 +59,7 @@ internal object ExternalFileTypes {
                 else -> {
                     val manifests = names.asSequence().filter { it.substringAfterLast('/') == "manifest.json" }.take(16)
                     if (manifests.any { manifest -> isPiperManifest(zip, names, manifest) }) ExternalFileType.PIPER_VOICE
-                    else (json(zip, "manifest.json") ?: json(zip, "preset.json"))?.let { legacy(it.toString()) }
+                    else (json(zip, "manifest.json", legacyLimit) ?: json(zip, "preset.json", legacyLimit))?.let { legacy(it.toString()) }
                         ?: ExternalFileType.UNKNOWN
                 }
             }
@@ -82,9 +84,11 @@ internal object ExternalFileTypes {
     }
 
     private fun legacy(text: String): ExternalFileType = runCatching {
-        if (legacyJson(text).optString("type") in setOf("quick_subtitle", "soundboard", "kigtts_quick_cards", "kigtts_config_backup",
-                com.kigtts.next.backup.CONFIG_BACKUP_TYPE))
-            ExternalFileType.LEGACY_BACKUP else ExternalFileType.UNKNOWN
+        when (legacyJson(text).optString("type")) {
+            "quick_subtitle" -> ExternalFileType.LEGACY_QUICK_TEXT
+            "soundboard", "kigtts_quick_cards", "kigtts_config_backup", com.kigtts.next.backup.CONFIG_BACKUP_TYPE -> ExternalFileType.LEGACY_BACKUP
+            else -> ExternalFileType.UNKNOWN
+        }
     }.getOrDefault(ExternalFileType.UNKNOWN)
     private const val MAX_METADATA = 1024L * 1024
 }

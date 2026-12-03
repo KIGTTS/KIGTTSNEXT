@@ -6,5 +6,24 @@
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/startup_mark</item>
         <item name="android:windowLightStatusBar">@bool/startup_light_bars</item>
         <item name="android:windowLightNavigationBar">@bool/startup_light_bars</item>
+        <item name="android:colorForeground">@color/startup_foreground_color</item>
+    </style>
+    <style name="Theme.KigttsNext.Starting.Light" parent="Theme.KigttsNext.Starting">
+        <item name="android:windowBackground">@color/startup_background_light</item>
+        <item name="android:windowSplashScreenBackground">@color/startup_background_light</item>
+        <item name="android:colorForeground">#4F4F4F</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+    <style name="Theme.KigttsNext.Starting.Dark" parent="Theme.KigttsNext.Starting">
+        <item name="android:windowBackground">@color/startup_background_dark</item>
+        <item name="android:windowSplashScreenBackground">@color/startup_background_dark</item>
+        <item name="android:colorForeground">#C7C7C7</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+    <style name="Theme.KigttsNext.Starting.Black" parent="Theme.KigttsNext.Starting.Dark">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:windowSplashScreenBackground">@android:color/black</item>
     </style>
 </resources>

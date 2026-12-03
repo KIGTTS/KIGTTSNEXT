@@ -3,19 +3,27 @@ package com.kigtts.next
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.Text
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.kigtts.next.i18n.LocalUiLocale
 import com.kigtts.next.state.AppViewModel
 import com.kigtts.next.state.CategoryIcon
+import com.kigtts.next.state.Destination
 import com.kigtts.next.state.QuickArchiveSelection
 import com.kigtts.next.state.QuickPhrase
 import com.kigtts.next.theme.KigttsTheme
 import com.kigtts.next.theme.ThemeSettings
 import com.kigtts.next.ui.settings.BackupRestoreScreen
+import com.kigtts.next.ui.settings.QuickPhraseImportHost
+import com.kigtts.plugin.api.PluginJson
+import com.kigtts.plugin.api.QuickCardsBundle
+import com.kigtts.plugin.api.QuickEntry
+import com.kigtts.plugin.api.QuickGroup
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -27,6 +35,8 @@ import org.robolectric.annotation.GraphicsMode
 import org.robolectric.annotation.LooperMode
 import org.robolectric.shadows.ShadowActivity
 import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -65,8 +75,56 @@ class BackupRestoreUiTest {
                 Intent().setData(Uri.fromFile(source)))
         }
         compose.waitUntil(10_000) { model.legacyImports.preview.value != null }
-        compose.onNodeWithText("原版分组 · 1 条").assertIsDisplayed()
+        compose.onNodeWithText("导入快捷短语").assertIsDisplayed()
+        compose.onNodeWithText("原版分组").assertIsDisplayed().performClick()
+        compose.onNodeWithText("从备份恢复").assertIsDisplayed()
         assertTrue(model.phrases.value.none { it.text == "从备份恢复" })
+        compose.onNodeWithTag("quick-import-confirm").assertIsEnabled().performClick()
+        compose.waitUntil(10_000) {
+            shadowOf(Looper.getMainLooper()).idle()
+            model.phrases.value.any { it.text == "从备份恢复" }
+        }
+    }
+
+    @Test fun openingSharedQuickPhrasesShowsOneDialogAndImportsOnlyCheckedGroups() {
+        val model = ViewModelProvider(compose.activity)[AppViewModel::class.java]
+        val output = java.io.ByteArrayOutputStream()
+        val bundle = QuickCardsBundle(groups = listOf(QuickGroup("chat", "聊天"), QuickGroup("photo", "合影")),
+            entries = listOf(QuickEntry("hello", "chat", "你好，今天见"), QuickEntry("camera", "photo", "一起合影")))
+        ZipOutputStream(output).use { zip ->
+            zip.putNextEntry(ZipEntry("cards.json"))
+            zip.write(PluginJson.encodeToString(bundle).toByteArray())
+            zip.closeEntry()
+        }
+        compose.setContent {
+            CompositionLocalProvider(LocalUiLocale provides "zh-CN") {
+                KigttsTheme(ThemeSettings()) { Text("当前页面"); QuickPhraseImportHost(model) }
+            }
+        }
+        val uri = Uri.parse("content://test.documents/shared-quick.kigcard")
+        shadowOf(compose.activity.contentResolver).registerInputStream(uri, output.toByteArray().inputStream())
+        compose.runOnIdle { model.externalFiles.accept(Intent(Intent.ACTION_VIEW, uri)) }
+        compose.waitUntil(10_000) {
+            shadowOf(Looper.getMainLooper()).idle()
+            model.quickTextBackup.pendingImport.value != null || model.externalFiles.prompt.value?.error != null
+        }
+        assertNull(model.externalFiles.prompt.value?.error)
+        compose.onNodeWithText("导入快捷短语").assertIsDisplayed()
+        compose.onNodeWithTag("quick-import-check/chat", useUnmergedTree = true).assertIsOn()
+        compose.onNodeWithTag("quick-import-check/photo", useUnmergedTree = true).assertIsOn().performClick().assertIsOff()
+        compose.onNodeWithText("你好，今天见").assertDoesNotExist()
+        compose.onNodeWithTag("quick-import-group/chat").performClick()
+        compose.onNodeWithText("你好，今天见").assertIsDisplayed()
+        compose.onNodeWithTag("quick-import-confirm").performClick()
+        compose.waitUntil(10_000) {
+            shadowOf(Looper.getMainLooper()).idle()
+            model.quickTextBackup.pendingImport.value == null
+        }
+        compose.onNodeWithText("导入快捷短语").assertDoesNotExist()
+        assertNull(model.externalFiles.prompt.value)
+        assertEquals(Destination.Home, model.state.value.destination)
+        assertTrue(model.phrases.value.any { it.text == "你好，今天见" })
+        assertFalse(model.phrases.value.any { it.text == "一起合影" })
     }
 
     @Test fun restoresOnlyCheckedPresetGroupsAndKeepsEveryExistingCopy() {
@@ -102,7 +160,7 @@ class BackupRestoreUiTest {
         val model = ViewModelProvider(compose.activity)[AppViewModel::class.java]
         compose.setContent {
             CompositionLocalProvider(LocalUiLocale provides "zh-CN") {
-                KigttsTheme(ThemeSettings()) { BackupRestoreScreen(model) }
+                KigttsTheme(ThemeSettings()) { BackupRestoreScreen(model); QuickPhraseImportHost(model) }
             }
         }
         return model

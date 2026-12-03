@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -89,7 +90,7 @@ internal fun CameraExpressionManagementPage(model: AppViewModel) {
             val id = effect.id
             ManagementItem(id = id, title = effect.name, primaryAction = "edit/$id", actions = buildList {
                 if (id != selected) add(PageAction("apply/$id", apply, PluginIcon.NONE, symbol = "check"))
-                add(PageAction("share/$id", share, PluginIcon.EXPORT))
+                add(PageAction("share/$id", share, PluginIcon.NONE, symbol = "share"))
                 if (id.startsWith("local.")) add(PageAction("remove/$id", remove, PluginIcon.NONE, symbol = "delete"))
             })
         }
@@ -114,16 +115,10 @@ internal fun CameraExpressionManagementPage(model: AppViewModel) {
     }, leading = { item ->
         val thumbnail = effects[item.id]?.let { expressionThumbnail(it) }
         Box(Modifier.size(44.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
-            if (thumbnail != null) Image(thumbnail, null, Modifier.fillMaxSize())
+            if (thumbnail != null) Image(thumbnail, null, Modifier.fillMaxSize().clip(MaterialTheme.shapes.small))
             else Icon(Icons.Default.Face, null)
             if (item.id == selected) Icon(Icons.Default.CheckCircle, uiText("accessibility.select_item", "title" to item.title),
                 Modifier.align(androidx.compose.ui.Alignment.BottomEnd).size(16.dp), tint = MaterialTheme.colorScheme.primary)
         }
-    }) {
-        TextButton({ options.chooseExpression(null) }, enabled = selected != null && !busy) {
-            Icon(Icons.Default.Block, null, Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(uiText("option.off"))
-        }
-    }
+    })
 }

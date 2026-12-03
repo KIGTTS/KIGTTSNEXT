@@ -2,10 +2,13 @@ package com.kigtts.next.state
 
 import android.content.ContentResolver
 import android.net.Uri
+import androidx.lifecycle.viewModelScope
 import com.kigtts.plugin.api.*
 import com.kigtts.plugin.runtime.PluginPaths
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.asStateFlow
 import java.io.File
@@ -16,15 +19,51 @@ import com.kigtts.next.plugins.quicktext.dto
 /** Native backup uses the same bounded archive parser and revisioned review as plugins. */
 internal class QuickTextBackup(private val model: AppViewModel) {
     companion object { const val MIME = "application/vnd.kigtts.quick-cards+zip" }
-    internal data class ImportSelection(val path: String, val groups: List<QuickGroup>)
+    internal data class ImportSelection(val path: String, val groups: List<QuickGroup>, val entries: List<QuickEntry>)
     private val pending = kotlinx.coroutines.flow.MutableStateFlow<ImportSelection?>(null)
     val pendingImport = pending.asStateFlow()
+    private val importing = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val importBusy = importing.asStateFlow()
+
     suspend fun offerImport(resolver: ContentResolver, uri: Uri) {
-        val inspected = inspectImport(resolver, uri)
-        pending.value?.let(::discardImport)
-        pending.value = inspected
+        check(importing.compareAndSet(expect = false, update = true))
+        try {
+            val inspected = inspectImport(resolver, uri)
+            val previous = pending.value
+            pending.value = inspected
+            if (previous != null) withContext(NonCancellable + Dispatchers.IO) { discardImport(previous) }
+        } finally { importing.value = false }
     }
-    fun clearPending() { pending.value = null }
+
+    fun cancelImport() {
+        if (importing.value) return
+        val selection = pending.value ?: return
+        pending.value = null
+        model.viewModelScope.launch(Dispatchers.IO) { discardImport(selection) }
+    }
+
+    fun confirmImport(groups: Set<String>) {
+        val selection = pending.value ?: return
+        if (!importing.compareAndSet(expect = false, update = true)) return
+        model.viewModelScope.launch {
+            var token: String? = null
+            try {
+                val reply = prepareSelection(selection, groups)
+                check(reply is QuickTextReply.Prepared)
+                token = reply.value.token
+                check(model.quickTextPlugins.approve(token) is QuickTextReply.Applied)
+                token = null
+                pending.value = null
+                withContext(NonCancellable + Dispatchers.IO) { discardImport(selection) }
+                model.message(model.hostCopy("backup.quick_import_done"))
+            } catch (cancel: CancellationException) { throw cancel }
+            catch (_: Exception) { model.message(model.hostCopy("backup.import_failed")) }
+            finally {
+                token?.let(model.quickTextPlugins::reject)
+                importing.value = false
+            }
+        }
+    }
     private val storage = model.pluginManager.paths.storage(PluginPaths.HOST_BACKUP_ID)
     private val broker = model.quickTextPlugins.forPlugin(PluginPaths.HOST_BACKUP_ID,
         setOf("quick-text-read", "quick-text-write", "network"))
@@ -45,17 +84,24 @@ internal class QuickTextBackup(private val model: AppViewModel) {
                     source.outputStream().use { output -> copyBounded(input, output) }
                 }
             }
-            val groups = withContext(Dispatchers.IO) { QuickArchiveSelection.read(source).groups }
-            return ImportSelection(path, groups)
+            return withContext(Dispatchers.IO) {
+                val bundle = QuickArchiveSelection.read(source)
+                require(bundle.groups.isNotEmpty())
+                ImportSelection(path, bundle.groups, bundle.entries)
+            }
         } catch (error: Exception) { source.delete(); throw error }
     }
-    suspend fun importSelected(selection: ImportSelection, groups: Set<String>): QuickTextReply {
+    suspend fun importSelected(selection: ImportSelection, groups: Set<String>): QuickTextReply =
+        try { prepareSelection(selection, groups) }
+        finally { withContext(NonCancellable + Dispatchers.IO) { discardImport(selection) } }
+
+    private suspend fun prepareSelection(selection: ImportSelection, groups: Set<String>): QuickTextReply {
         require(selection.path.startsWith("imports/"))
         val path = "imports/${UUID.randomUUID()}.kigcards"
         try {
             withContext(Dispatchers.IO) { QuickArchiveSelection.write(storage.file(selection.path), storage.file(path), groups) }
             return broker.request(QuickTextCommand.Import(PluginResource(path), UUID.randomUUID().toString(), model.quickTexts.revision.value))
-        } finally { withContext(NonCancellable + Dispatchers.IO) { storage.file(path).delete(); discardImport(selection) } }
+        } finally { withContext(NonCancellable + Dispatchers.IO) { storage.file(path).delete() } }
     }
     fun discardImport(selection: ImportSelection) { require(selection.path.startsWith("imports/")); storage.file(selection.path).delete() }
     suspend fun prepareExport(groupIds: List<String> = emptyList(), entryIds: List<String> = emptyList()): File {

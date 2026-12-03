@@ -53,8 +53,12 @@ internal class ExternalFileOpen(private val model: AppViewModel, private val sco
     fun profilePicked(uri: Uri) = acceptUri(uri, voiceOnly = false, profileOnly = true)
 
     private fun acceptUri(uri: Uri, voiceOnly: Boolean, profileOnly: Boolean = false, mime: String? = null) {
-        if (job?.isActive == true || pending != null) { model.message(model.hostCopy("resource.import_busy")); return }
-        mutable.value = ExternalFilePrompt("正在读取文件", busy = true)
+        if (job?.isActive == true || pending != null || model.quickTextBackup.pendingImport.value != null ||
+            model.legacyImports.preview.value?.quickPhrasePackage == true) {
+            model.message(model.hostCopy("resource.import_busy"))
+            return
+        }
+        mutable.value = null
         job = scope.launch {
             try {
                 val prepared = withContext(Dispatchers.IO) {
@@ -137,8 +141,13 @@ internal class ExternalFileOpen(private val model: AppViewModel, private val sco
                     model.message(model.hostCopy("profile.added_to_collection"))
                     return@launch
                 }
-                pending = prepared
-                showReady()
+                if (prepared.kind == ExternalFileType.QUICK_TEXT_BACKUP || prepared.kind == ExternalFileType.LEGACY_QUICK_TEXT) {
+                    model.backupRestore.offerFile(requireNotNull(staged))
+                    cleanup()
+                } else {
+                    pending = prepared
+                    showReady()
+                }
             } catch (cancel: CancellationException) { cleanup(); throw cancel }
             catch (failure: Exception) { cleanup(); mutable.value = ExternalFilePrompt("无法打开文件", error = failure.message ?: "请重新选择文件") }
         }
@@ -236,7 +245,7 @@ internal class ExternalFileOpen(private val model: AppViewModel, private val sco
         job = scope.launch {
             try {
                 when (current.kind) {
-                    ExternalFileType.QUICK_TEXT_BACKUP, ExternalFileType.LEGACY_BACKUP -> {
+                    ExternalFileType.LEGACY_BACKUP -> {
                         model.backupRestore.offerFile(file)
                         model.navigate(Destination.SettingsDetail(SettingsCategory.BACKUP_RESTORE))
                     }

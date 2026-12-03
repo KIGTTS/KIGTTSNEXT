@@ -1,5 +1,6 @@
 package com.kigtts.next.theme
 
+import android.content.Context
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -72,6 +73,11 @@ fun themeColors(settings: ThemeSettings, wallpaperColors: ColorScheme? = null,
     }
 }
 
+internal fun themeWallpaperColors(context: Context, enabled: Boolean, dark: Boolean): ColorScheme? =
+    if (enabled && Build.VERSION.SDK_INT >= 31) {
+        if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    } else null
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun KigttsTheme(settings: ThemeSettings, publishWebTheme: Boolean = false, content: @Composable () -> Unit) {
@@ -81,9 +87,7 @@ fun KigttsTheme(settings: ThemeSettings, publishWebTheme: Boolean = false, conte
     val appearanceFont = rememberAppearanceFont(settings.font, settings.fontWeight, settings.fontBold, includeRichText = true)
     SystemBarAppearance(dark)
     val wallpaper = remember(settings.wallpaperEnabled, configuration, dark) {
-        if (settings.wallpaperEnabled && Build.VERSION.SDK_INT >= 31) {
-            if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        } else null
+        themeWallpaperColors(context, settings.wallpaperEnabled, dark)
     }
     val palette = rememberThemePalette(ThemePaletteKey(settings.effectiveSeed, settings.contrast, settings.deeperDark, dark, wallpaper))
     if (publishWebTheme) com.kigtts.next.ui.media.PublishWebTheme(palette.colors, dark, settings.cornerRadius.toInt())

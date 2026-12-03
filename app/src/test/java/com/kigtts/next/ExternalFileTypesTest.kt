@@ -35,6 +35,8 @@ class ExternalFileTypesTest {
     @Test fun genericDownloadsRouteByArchiveContents() {
         assertEquals(PIPER_VOICE, ExternalFileTypes.inspect(archive("nested/zh.onnx" to "model", "nested/zh.onnx.json" to "{}"), "download.bin"))
         assertEquals(QUICK_TEXT_BACKUP, ExternalFileTypes.inspect(archive("cards.json" to "{}"), "download.zip"))
+        assertEquals(LEGACY_QUICK_TEXT, ExternalFileTypes.inspect(
+            archive("preset.json" to """{"type":"quick_subtitle"}"""), "original.kigtpk"))
         assertEquals(PLUGIN, ExternalFileTypes.inspect(archive("plugin.json" to "{}"), "download.zip"))
         assertEquals(LEGACY_BACKUP, ExternalFileTypes.inspect(archive("manifest.json" to """{"type":"soundboard"}"""), "download.zip"))
         assertEquals(UNKNOWN, ExternalFileTypes.inspect(archive("notes.txt" to "hello"), "download.zip"))

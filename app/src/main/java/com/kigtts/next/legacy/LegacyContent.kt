@@ -13,7 +13,7 @@ internal data class LegacyCard(val id: String, val title: String, val note: Stri
 internal data class LegacyContent(val format: String, val groups: List<LegacyGroup> = emptyList(),
     val cards: List<LegacyCard> = emptyList(), val warnings: List<String> = emptyList(), val cardPackage: Boolean = false,
     val preferences: Map<String, Any> = emptyMap(), val resourceRoot: File? = null,
-    val components: Set<String> = emptySet()) {
+    val components: Set<String> = emptySet(), val quickPhrasePackage: Boolean = false) {
     fun validate(): LegacyContent {
         val items = groups.flatMap { it.items }
         require(groups.size <= 128 && items.size <= 10000 && cards.size <= 256) { "内容过多，请分批导入" }
@@ -38,7 +38,7 @@ internal object LegacyContentDecoder {
         val type = root.optString("type")
         require(root.optInt("version", 1) in 1..if (type == "kigtts_config_backup") 2 else 1) { "不支持的旧版备份版本" }
         return when (type) {
-            "quick_subtitle" -> LegacyContent("旧版快捷文本包", groups(root, false, resource))
+            "quick_subtitle" -> LegacyContent("旧版快捷文本包", groups(root, false, resource), quickPhrasePackage = true)
             "soundboard" -> LegacyContent("旧版音效包", groups(root, true, resource))
             "kigtts_quick_cards" -> LegacyContent("旧版名片包", cards = cards(root, resource), cardPackage = true)
             "kigtts_config_backup" -> {

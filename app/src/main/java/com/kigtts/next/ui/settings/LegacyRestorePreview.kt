@@ -19,7 +19,7 @@ import com.kigtts.next.ui.components.feedbackClick
 internal fun LegacyRestorePreview(controller: LegacyImportController) {
     val busy by controller.busy.collectAsStateWithLifecycle()
     val preview by controller.preview.collectAsStateWithLifecycle()
-    preview?.let { value ->
+    preview?.takeUnless { it.quickPhrasePackage }?.let { value ->
         MotionAlertDialog(onDismissRequest = controller::cancel, dismissEnabled = !busy,
             title = { Text(uiText("backup.legacy_confirm", "format" to uiText("backup.legacy_title"))) },
             text = {

@@ -19,6 +19,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.kigtts.next.theme.*
 import com.kigtts.next.ui.navigation.PageScaffold
+import com.kigtts.next.ui.onboarding.rememberStartupBackdropReady
 import com.kigtts.next.ui.settings.SettingsGroup
 import org.junit.Assert.*
 import org.junit.Rule
@@ -32,6 +33,30 @@ import org.robolectric.annotation.*
 @Config(sdk = [29, 35], qualifiers = "zh-rCN-w393dp-h852dp-xxhdpi")
 class BackgroundScrimUiTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
+    @Test fun startupWaitsForVisibleBackgroundLayersAndContinuesIfTheFileIsMissing() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val source = Bitmap.createBitmap(91, 91, Bitmap.Config.ARGB_8888).apply { eraseColor(AndroidColor.MAGENTA) }
+        val asset = AppearanceAssets(app).saveBackground(source)
+        source.recycle()
+        assertNull(AppearanceBackgrounds.peek(app, asset, BackgroundBlur.NONE))
+        var settings by mutableStateOf(ThemeSettings(background = asset))
+        var firstImageLayers: List<Bitmap?>? = null
+        compose.setContent {
+            if (rememberStartupBackdropReady(settings, home = true, secondary = true)) {
+                SideEffect {
+                    if (firstImageLayers == null) {
+                        firstImageLayers = BackgroundBlur.entries.map { AppearanceBackgrounds.peek(app, asset, it) }
+                    }
+                }
+                Spacer(Modifier.fillMaxSize().testTag("background-ready"))
+            }
+        }
+        compose.waitUntil(10_000) { firstImageLayers != null }
+        assertTrue(requireNotNull(firstImageLayers).all { it != null })
+        compose.runOnIdle { settings = settings.copy(background = "missing.jpg") }
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("background-ready").fetchSemanticsNodes().isNotEmpty() }
+    }
 
     @Test fun restoredSettingsCardKeepsItsThemeTintWhileOnlyThePageScrimParameterChanges() {
         val app = ApplicationProvider.getApplicationContext<Application>()

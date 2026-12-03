@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="startup_background_color">#0E1414</color>
-    <color name="startup_foreground_color">#BCCBCB</color>
+    <color name="startup_background_color">@color/startup_background_dark</color>
+    <color name="startup_foreground_color">#C7C7C7</color>
     <bool name="startup_light_bars">false</bool>
 </resources>

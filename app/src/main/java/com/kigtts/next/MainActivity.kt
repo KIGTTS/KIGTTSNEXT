@@ -24,6 +24,7 @@ import com.kigtts.next.ui.cards.camera.CameraShutterKeys
 import com.kigtts.next.ui.cards.camera.CameraShutterKeyOwner
 
 private const val PENDING_LAUNCH = "pending-launch"
+private var hasCreatedMainActivity = false
 
 class MainActivity : ComponentActivity(), CameraShutterKeyOwner {
     override val cameraShutterKeys = CameraShutterKeys()
@@ -45,10 +46,12 @@ class MainActivity : ComponentActivity(), CameraShutterKeyOwner {
         enableEdgeToEdge()
         val progress = onboarding
         if (progress.step() == FirstRunStep.WELCOME) WelcomeIllustration.prepare(application)
-        val startup = NativeStartup(this)
+        val startup = NativeStartup(this, coldStart = savedInstanceState == null || !hasCreatedMainActivity)
+        hasCreatedMainActivity = true
         pendingLaunch = savedInstanceState?.getBoolean(PENDING_LAUNCH) ?: true
         setContent { FirstRunHost(model, progress, startup, complete = ::deliverLaunch, exit = ::finish) }
-        if (savedInstanceState == null) startup.install()
+        val state = model.state.value
+        startup.install(state.theme, state.subtitleAppearance.reducedMotion)
         deliverLaunch()
     }
     override fun onSaveInstanceState(outState: Bundle) {

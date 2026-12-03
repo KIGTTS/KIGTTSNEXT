@@ -167,7 +167,6 @@ internal class SharingCoordinator(private val model: AppViewModel, private val s
             require(isProvider(owner))
             if (file.extension == "kigcard") {
                 model.quickTextBackup.offerImport(context.contentResolver, android.net.Uri.fromFile(file))
-                model.navigate(com.kigtts.next.state.Destination.SettingsDetail(com.kigtts.next.state.SettingsCategory.BACKUP_RESTORE))
             } else if (file.extension.lowercase() in setOf("png", "jpg", "jpeg", "gif", "webp", "heic", "heif")) {
                 com.kigtts.next.media.saveGalleryImage(context, file); model.message("已保存到系统相册")
             } else { model.invoke(owner, "sharing/received-v1", mapOf("resourcePath" to path)) }

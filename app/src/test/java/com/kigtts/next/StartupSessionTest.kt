@@ -30,8 +30,8 @@ class StartupSessionTest {
         previous.setSubtitleSizePercent(16f)
         val page = previous.mediaRepository.html("旧页面", "<h1>不应自动打开</h1>")
         try {
-            val phrase = QuickPhrase("网页", "常用", mediaId = page.id, type = QuickCardType.PAGE)
-            previous.quickTexts.savePhrase(phrase)
+            val phrase = QuickPhrase("网页", previous.categories.value.first(), mediaId = page.id, type = QuickCardType.PAGE)
+            assertTrue(previous.quickTexts.savePhrase(phrase))
             previous.content.send(phrase)
             previous.navigate(Destination.Plugins)
             val restarted = testAppModel(app)

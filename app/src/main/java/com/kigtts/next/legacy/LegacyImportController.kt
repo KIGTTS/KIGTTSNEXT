@@ -24,15 +24,21 @@ internal class LegacyImportController(private val context: Context, library: Qui
         try {
             discard()
             val directory = File(context.cacheDir, "legacy-import/${UUID.randomUUID()}").also { staging = it }
-            prepared.value = withContext(Dispatchers.IO) { LegacyArchive.read(file, directory) }
+            prepared.value = withContext(Dispatchers.IO) {
+                LegacyArchive.read(file, directory).also { require(!it.quickPhrasePackage || it.groups.isNotEmpty()) }
+            }
         } catch (error: Exception) {
             discard()
             throw error
         } finally { running.value = false }
     }
-    fun confirm() {
+    fun confirm(groups: Set<String>? = null) {
         if (running.value) return
-        val value = prepared.value ?: return
+        val preview = prepared.value ?: return
+        val value = if (preview.quickPhrasePackage && groups != null) {
+            if (groups.isEmpty() || !groups.all { id -> preview.groups.any { it.id == id } }) return
+            preview.copy(groups = preview.groups.filter { it.id in groups })
+        } else preview
         running.value = true
         scope.launch {
             try {
@@ -41,6 +47,7 @@ internal class LegacyImportController(private val context: Context, library: Qui
                 if (settings) reloadSettings()
                 restoreVoices(value)
                 notify(if (settings) context.uiCopy("backup.restored") else if (phrases + cards == 0) context.uiCopy("backup.legacy_already_imported") else
+                    if (value.quickPhrasePackage) context.uiCopy("backup.quick_import_done") else
                     context.uiCopy("backup.legacy_imported", "entries" to phrases.toString(), "cards" to cards.toString()))
                 discard()
             } catch (cancel: CancellationException) { throw cancel }

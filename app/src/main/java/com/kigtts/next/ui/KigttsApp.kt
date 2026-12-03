@@ -26,17 +26,16 @@ import com.kigtts.next.ui.plugins.PluginRequests
 import com.kigtts.next.ui.plugins.PluginExportRequest
 import com.kigtts.next.ui.onboarding.FirstRunStore
 import com.kigtts.next.ui.onboarding.HomeCoachMarks
-import com.kigtts.next.ui.onboarding.NativeStartup
 import com.kigtts.next.ui.settings.AppUpdateHost
 import com.kigtts.next.ui.settings.LocalAppUpdates
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 
 @Composable
-fun KigttsApp(model: AppViewModel) = KigttsApp(model, null, null)
+fun KigttsApp(model: AppViewModel) = KigttsApp(model, null)
 
 @Composable
-internal fun KigttsApp(model: AppViewModel, onboarding: FirstRunStore?, startup: NativeStartup?) {
+internal fun KigttsApp(model: AppViewModel, onboarding: FirstRunStore?) {
     com.kigtts.next.ui.media.WebAndroidPermissionHost()
     com.kigtts.next.ui.media.ObserveMediaPreviews(model.mediaRepository)
     val state by model.state.collectAsStateWithLifecycle()
@@ -148,8 +147,6 @@ internal fun KigttsApp(model: AppViewModel, onboarding: FirstRunStore?, startup:
         }
     }
     KigttsTheme(visibleAppearance, publishWebTheme = true) {
-        val colors = MaterialTheme.colorScheme
-        if (startup != null) SideEffect { startup.ready(colors) }
         com.kigtts.next.ui.cards.PhotoFactsConsentHost()
         ProvideButtonFeedback(state.hapticsEnabled) {
             CompositionLocalProvider(com.kigtts.next.ui.home.LocalHomePreviewGeometry provides homePreview,
@@ -180,6 +177,7 @@ internal fun KigttsApp(model: AppViewModel, onboarding: FirstRunStore?, startup:
             com.kigtts.next.ui.home.SystemRecognitionMicPrompt(model)
             com.kigtts.next.ui.plugins.LegacyPiperPrompt(model)
             com.kigtts.next.ui.plugins.ExternalFilePrompt(model)
+            com.kigtts.next.ui.settings.QuickPhraseImportHost(model)
             com.kigtts.next.links.ExternalLinkHost(model)
             com.kigtts.next.resources.ResourceInstallHost(model)
             com.kigtts.next.overlay.OverlayEntrancePrompt(model)
