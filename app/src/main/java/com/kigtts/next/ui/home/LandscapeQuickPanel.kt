@@ -4,7 +4,10 @@ package com.kigtts.next.ui.home
 import com.kigtts.next.ui.onboarding.HomeTip
 import com.kigtts.next.ui.onboarding.homeTipAnchor
 import com.kigtts.next.i18n.uiText
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -24,6 +27,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import com.kigtts.next.state.*
+import com.kigtts.next.theme.LocalInkScreen
 import com.kigtts.next.ui.components.*
 import com.kigtts.next.ui.plugins.SlotActions
 import com.kigtts.plugin.api.*
@@ -31,7 +35,9 @@ import com.kigtts.plugin.api.*
 @Composable
 fun LandscapeQuickPanel(state: AppState, phrases: List<QuickPhrase>, categories: List<String>, model: AppViewModel,
     motion: LandscapePanelMotion, modifier: Modifier = Modifier) {
-    val background by animateFloatAsState(if (state.panel != null) 1f else 0f, MaterialTheme.motionScheme.fastEffectsSpec(), label = "side-sheet-background")
+    val backgroundTarget = if (state.panel != null) 1f else 0f
+    val background = if (LocalInkScreen.current) backgroundTarget else animateFloatAsState(
+        backgroundTarget, MaterialTheme.motionScheme.fastEffectsSpec(), label = "side-sheet-background").value
     val showContent by remember(motion) { derivedStateOf { motion.visible && motion.width >= 136f } }
     val expandedDescription = uiText("quick.columns", "count" to motion.columns.toString())
     val collapsedDescription = uiText("quick.dock_closed")
@@ -44,7 +50,8 @@ fun LandscapeQuickPanel(state: AppState, phrases: List<QuickPhrase>, categories:
         }
         Row(Modifier.fillMaxSize()) {
             LandscapeSheetChrome(state, model, motion)
-            AnimatedVisibility(showContent, Modifier.weight(1f).fillMaxHeight()) {
+            InstantVisibility(showContent, Modifier.weight(1f).fillMaxHeight(),
+                enter = fadeIn() + expandHorizontally(), exit = fadeOut() + shrinkHorizontally()) {
                 QuickTextContent(state, phrases, categories, model, false, motion.columns,
                     Modifier.fillMaxSize().padding(vertical = 8.dp), categoryOpacity = {
                         ((motion.width - 136f) / (motion.geometry.widthFor(1) - 136f).coerceAtLeast(1f)).coerceIn(0f, 1f)
@@ -62,7 +69,9 @@ private fun LandscapeSheetChrome(state: AppState, model: AppViewModel, motion: L
     val context = model.context()
     val longPress = remember(context, state.pluginRevision) { model.registry.gestureActions(PluginGesture.QUICK_TEXT_LONG_PRESS, context).firstOrNull() }
     val source = remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
+    val ink = LocalInkScreen.current
+    val pressed = !ink && source.collectIsPressedAsState().value
+    val pulling = !ink && motion.active
     val action = { if (model.state.value.panel == null) model.openPanel(HomePanel.QUICK_TEXT) else model.closePanel() }
     val click = feedbackClick(action)
     val hold = { if (state.continuousRecognition) model.endVoiceInput(false) else longPress?.let(model::startVoiceInputFromDock); Unit }
@@ -82,9 +91,9 @@ private fun LandscapeSheetChrome(state: AppState, model: AppViewModel, motion: L
         }
         // This owner never changes when the pill morphs or plugin buttons are inserted.
         Box(Modifier.weight(1f).fillMaxWidth().then(motion.dragModifier).testTag("sheet-handle"), contentAlignment = Alignment.Center) {
-            val thickness by animateFloatAsState(if (pressed && !open) 44f else 48f - 44f * progress + (if (motion.active) 3f * progress else 0f),
+            val thickness by animateFloatAsState(if (pressed && !open) 44f else 48f - 44f * progress + (if (pulling) 3f * progress else 0f),
                 MaterialTheme.motionScheme.fastSpatialSpec(), label = "vertical-dock-thickness")
-            val length by animateFloatAsState(if (motion.active) 88f else 76f, MaterialTheme.motionScheme.fastSpatialSpec(), label = "vertical-dock-length")
+            val length by animateFloatAsState(if (pulling) 88f else 76f, MaterialTheme.motionScheme.fastSpatialSpec(), label = "vertical-dock-length")
             val radius by animateFloatAsState(if (pressed && !open) 8f else 24f - 22f * progress,
                 MaterialTheme.motionScheme.fastSpatialSpec(), label = "vertical-dock-radius")
             Box(Modifier.width(thickness.coerceAtLeast(2f).dp).heightFrom { 160f * (1f - progress) + length * progress }

@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.kigtts.next.theme.LocalInkScreen
 
 val LocalActionInteractivity = compositionLocalOf { true }
 
@@ -16,6 +17,10 @@ val LocalActionInteractivity = compositionLocalOf { true }
 fun <T> AnimatedActionSet(actions: List<T>, identity: (T) -> Any, modifier: Modifier = Modifier,
     alignment: Alignment = Alignment.CenterStart,
     content: @Composable (List<T>) -> Unit) {
+    if (LocalInkScreen.current) {
+        Box(modifier, contentAlignment = alignment) { content(actions) }
+        return
+    }
     val ids = actions.map(identity)
     val latestIds by rememberUpdatedState(ids)
     val latestActions by rememberUpdatedState(actions)
@@ -41,6 +46,10 @@ fun <T> AnimatedActionSet(actions: List<T>, identity: (T) -> Any, modifier: Modi
 
 @Composable
 fun <T> AnimatedButtonContent(value: T, content: @Composable (T) -> Unit) {
+    if (LocalInkScreen.current) {
+        content(value)
+        return
+    }
     val latestValue by rememberUpdatedState(value)
     val latestContent by rememberUpdatedState(content)
     val effects = MaterialTheme.motionScheme.fastEffectsSpec<Float>()

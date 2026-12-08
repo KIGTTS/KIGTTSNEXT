@@ -54,6 +54,28 @@ class NavigationThemeUiTest {
     private fun capture(name: String) = compose.onRoot().captureRoboImage("build/previews/" + name + ".png")
     private fun back() = compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
 
+    @Test fun inkPagesEnterAndRetireWithinTheFirstDraw() {
+        val model = show()
+        compose.runOnIdle { model.theme(model.state.value.theme.copy(inkScreen = true)) }
+        val home = compose.onNodeWithTag("page-layer/0/home")
+        val settings = compose.onNodeWithTag("page-layer/1/settings")
+        val homeBounds = home.getUnclippedBoundsInRoot()
+        compose.mainClock.autoAdvance = false
+        try {
+            compose.runOnIdle { model.navigate(Destination.Settings) }
+            compose.mainClock.advanceTimeByFrame()
+            assertEquals(homeBounds, settings.getUnclippedBoundsInRoot())
+            settings.assertIsDisplayed()
+
+            back()
+            compose.mainClock.advanceTimeByFrame()
+            settings.assertDoesNotExist()
+            assertEquals(homeBounds, home.getUnclippedBoundsInRoot())
+        } finally {
+            compose.mainClock.autoAdvance = true
+        }
+    }
+
     @Test fun activityThemeOnlyPublishesTheNewPaletteToCompositionWhileDrawingInterpolates() {
         var settings by mutableStateOf(ThemeSettings(mode = ThemeMode.DARK))
         val target = settings.copy(seed = 0xff89613f, contrast = ContrastLevel.HIGH)

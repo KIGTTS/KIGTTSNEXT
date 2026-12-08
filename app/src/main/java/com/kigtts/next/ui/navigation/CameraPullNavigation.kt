@@ -22,7 +22,7 @@ internal val PageEntry.isCardsBrowser: Boolean
 
 @Stable
 internal class CameraPullState(private val scope: CoroutineScope, private val open: () -> String?,
-    private val back: () -> Unit, private val currentCamera: () -> String?) {
+    private val back: () -> Unit, private val currentCamera: () -> String?, private val instant: () -> Boolean = { false }) {
     var active by mutableStateOf(false); private set
     var cameraRequestId by mutableStateOf<String?>(null); private set
     var parentIdentity by mutableStateOf<String?>(null); private set
@@ -33,6 +33,7 @@ internal class CameraPullState(private val scope: CoroutineScope, private val op
     private var distance = 0f
     private var startVisible = 0f
     private var settling = false
+    private var deferredEntry = false
     private var paused = false
     private var generation = 0
     private var settlement: Job? = null
@@ -73,8 +74,9 @@ internal class CameraPullState(private val scope: CoroutineScope, private val op
         this.mode = mode; this.extent = extent; this.horizontal = horizontal; distance = 0f; parentIdentity = parent
         visible = if (mode == CameraPullMode.ENTER) 0f else carried ?: 1f
         startVisible = visible
-        cameraRequestId = if (mode == CameraPullMode.ENTER) open() else camera
-        active = cameraRequestId != null
+        deferredEntry = mode == CameraPullMode.ENTER && instant()
+        cameraRequestId = if (mode == CameraPullMode.ENTER && !deferredEntry) open() else camera
+        active = deferredEntry || cameraRequestId != null
         if (!active) parentIdentity = null
         return active
     }
@@ -90,11 +92,16 @@ internal class CameraPullState(private val scope: CoroutineScope, private val op
         settling = true
         val entered = !cancelled && (visible >= .28f || visible >= .07f && velocityY > 700f)
         val exited = !cancelled && (visible <= .72f || visible <= .93f && velocityY < -700f)
+        if (deferredEntry) {
+            reset()
+            if (entered) open()
+            return
+        }
         val returnToParent = if (mode == CameraPullMode.ENTER) !entered else exited
         val target = if (returnToParent) 0f else 1f
         // Keep the retained scene controlled until its endpoint, including a reversed/cancelled pull.
         if (returnToParent) back()
-        settle(target)
+        if (instant()) reset() else settle(target)
     }
     private fun settle(target: Float) {
         val owner = generation
@@ -108,7 +115,7 @@ internal class CameraPullState(private val scope: CoroutineScope, private val op
             } finally { if (owner == generation) reset() }
         }
     }
-    private fun reset() { active = false; settling = false; paused = false; cameraRequestId = null; parentIdentity = null; settlement = null }
+    private fun reset() { active = false; settling = false; paused = false; deferredEntry = false; cameraRequestId = null; parentIdentity = null; settlement = null }
 }
 
 internal val LocalCameraPullState = compositionLocalOf<CameraPullState?> { null }

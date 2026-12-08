@@ -8,6 +8,8 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 
+import com.kigtts.next.theme.LocalInkScreen
+
 /** Each press borrows the same number of dp, regardless of label length. */
 internal fun balancedButtonWidths(base: List<Float>, presses: List<Float>, minimum: Float, expansion: Float): List<Float> {
     if (expansion <= 0f || presses.none { it > 0f }) return base
@@ -44,6 +46,7 @@ internal fun rememberBalancedWidths(
 internal fun rememberBalancedWidthProvider(
     base: List<Float>, sources: List<MutableInteractionSource>, minimum: Float = 24f, expansion: Float = 6f,
 ): () -> List<Float> {
+    if (LocalInkScreen.current) return { base }
     val presses = sources.map { source ->
         animateFloatAsState(if (source.collectIsPressedAsState().value) 1f else 0f,
             MaterialTheme.motionScheme.fastSpatialSpec(), label = "button-width-press")

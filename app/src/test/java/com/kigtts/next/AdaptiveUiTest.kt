@@ -57,6 +57,37 @@ class AdaptiveUiTest {
         return layout
     }
 
+    @Test fun inkPortraitDockOpensAndClosesImmediately() =
+        assertInkDockSnaps("home-sheet", ::height)
+
+    @Test
+    @Config(qualifiers = "zh-rCN-w852dp-h393dp-land-xxhdpi")
+    fun inkLandscapeDockOpensAndClosesImmediately() =
+        assertInkDockSnaps("landscape-quick-panel", ::width)
+
+    private fun assertInkDockSnaps(tag: String, extent: (String) -> Float) {
+        val model = show()
+        compose.runOnIdle { model.theme(model.state.value.theme.copy(inkScreen = true)) }
+        val closed = extent(tag)
+        compose.mainClock.autoAdvance = false
+        try {
+            compose.onNodeWithTag("dock-main").performClick()
+            compose.mainClock.advanceTimeByFrame()
+            val open = extent(tag)
+            assertTrue("Dock must reach its expanded size immediately: $open", open > closed + 50f)
+            compose.onNodeWithTag("quick-sort-pane").assertIsDisplayed()
+            compose.mainClock.advanceTimeBy(360)
+            assertEquals(open, extent(tag), .5f)
+
+            compose.onNodeWithTag("dock-end").performClick()
+            compose.mainClock.advanceTimeByFrame()
+            assertEquals(closed, extent(tag), .5f)
+            compose.onNodeWithTag("quick-sort-pane").assertDoesNotExist()
+        } finally {
+            compose.mainClock.autoAdvance = true
+        }
+    }
+
     @Test fun longSubtitleAdaptsToPanelHeightAndRestoresPreferredSize() {
         val model = show()
         compose.runOnIdle { model.setSubtitleSizePercent(6400f / 393f); model.text("你好") }

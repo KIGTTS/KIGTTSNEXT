@@ -20,17 +20,18 @@ fun PageNavigationHost(navigation: PageNavigation, state: AppState, model: AppVi
     val current = navigation.current
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val instant by rememberUpdatedState(navigation.instant)
     val cameraPreferences = remember(context) { context.getSharedPreferences("polaroid_camera", 0) }
     val pull = remember(model, cameraPreferences) { CameraPullState(scope, {
         val fromHome = model.state.value.let { it.destination == Destination.Home && it.sidePage == null }
         model.cardCapture.open(systemCamera = false,
             fullSystemCamera = fromHome && cameraPreferences.getBoolean("use-system-camera", false))
         (model.state.value.destination as? Destination.CardCamera)?.requestId
-    }, model::navigateBack, { (model.state.value.destination as? Destination.CardCamera)?.requestId }) }
+    }, model::navigateBack, { (model.state.value.destination as? Destination.CardCamera)?.requestId }, { instant }) }
     val latestNavigation = rememberUpdatedState(navigation)
     val latestDrawer = rememberUpdatedState(drawerActive)
     val latestState = rememberUpdatedState(state)
-    val sideDrawer = remember(model) { HomeSideDrawer(scope, model::openSidePage, model::closeSidePage) }
+    val sideDrawer = remember(model) { HomeSideDrawer(scope, model::openSidePage, model::closeSidePage) { instant } }
     val quickSwipe by model.subtitleRenderer.quickSwipe.collectAsState()
     val swipeExclusions = remember(model) { HomeSwipeExclusions() }
     val camera = navigation.pages.lastOrNull { it.cameraRequestId != null &&
@@ -63,7 +64,7 @@ fun PageNavigationHost(navigation: PageNavigation, state: AppState, model: AppVi
         navigation.pages.forEach { entry -> key(entry) {
             val foreground = entry == current
             val role = if (foreground) PageRole.FOREGROUND else if (entry in navigation.wanted) PageRole.BACKGROUND else PageRole.EXITING
-            val active = foreground && !navigation.outgoingAbove && !drawerActive && !sideDrawer.active
+            val active = foreground && !navigation.outgoingAbove && !drawerActive && (navigation.instant || !sideDrawer.active)
             val cameraPose = if (pull.active && (entry.cameraRequestId == pull.cameraRequestId || entry.identity == pull.parentIdentity))
                 remember(pull, entry) { CameraPagePose(pull, entry.cameraRequestId != null) } else null
             PageMotion(entry, role, active,

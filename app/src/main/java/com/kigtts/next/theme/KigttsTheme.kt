@@ -109,7 +109,7 @@ fun KigttsTheme(settings: ThemeSettings, publishWebTheme: Boolean = false, conte
         titleLarge = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold),
         titleMedium = defaultThemeTitleMedium,
     ).withFont(appearanceFont) }
-    val motion = remember { MotionScheme.expressive() }
+    val motion = if (settings.inkScreen) InkScreenMotionScheme else remember { MotionScheme.expressive() }
     val (colors, controls) = if (!settings.inkScreen && !publishWebTheme) {
         ThemePalette(animatedColorScheme(palette.colors), animatedCompactControlPalette(palette.controls))
     } else palette

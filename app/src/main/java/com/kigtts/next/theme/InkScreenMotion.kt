@@ -7,6 +7,9 @@ import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import androidx.compose.animation.core.snap
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -15,6 +18,16 @@ import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.platform.WindowRecomposerPolicy
 import androidx.compose.ui.platform.createLifecycleAwareWindowRecomposer
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+internal object InkScreenMotionScheme : MotionScheme {
+    override fun <T> defaultEffectsSpec() = snap<T>()
+    override fun <T> fastEffectsSpec() = snap<T>()
+    override fun <T> slowEffectsSpec() = snap<T>()
+    override fun <T> defaultSpatialSpec() = snap<T>()
+    override fun <T> fastSpatialSpec() = snap<T>()
+    override fun <T> slowSpatialSpec() = snap<T>()
+}
 
 /** Every Compose window settles finite animations immediately and suspends infinite ones in ink mode. */
 @OptIn(InternalComposeUiApi::class)

@@ -43,14 +43,20 @@ fun rememberLandscapePanel(state: AppState, model: AppViewModel, availableWidth:
     val rawWidth = remember { mutableFloatStateOf(target) }
     val startedClosed = remember { mutableStateOf(false) }
     val latestPanel = rememberUpdatedState(state.panel)
+    val ink by rememberUpdatedState(state.theme.inkScreen)
+    val targetWidth by rememberUpdatedState(target)
     val width = remember { derivedStateOf {
-        if (dragging.value) latestGeometry.damp(rawWidth.floatValue) else animation.value.coerceIn(LandscapePanelGeometry.COLLAPSED, latestGeometry.maximum)
+        when {
+            dragging.value -> latestGeometry.damp(rawWidth.floatValue)
+            ink -> targetWidth
+            else -> animation.value.coerceIn(LandscapePanelGeometry.COLLAPSED, latestGeometry.maximum)
+        }
     } }
     val columns = remember { derivedStateOf { latestGeometry.columnsAt(width.value) } }
     val visible = remember { derivedStateOf { latestPanel.value != null || width.value > LandscapePanelGeometry.COLLAPSED + 1f } }
     val settleMotion = tween<Float>(260, easing = FastOutSlowInEasing)
-    LaunchedEffect(target, dragging.value) {
-        if (dragging.value) animation.stop() else animation.animateTo(target, settleMotion)
+    LaunchedEffect(target, dragging.value, ink) {
+        if (dragging.value) animation.stop() else if (ink) animation.snapTo(target) else animation.animateTo(target, settleMotion)
     }
     val start = remember(model) { {
         if (!dragging.value) {

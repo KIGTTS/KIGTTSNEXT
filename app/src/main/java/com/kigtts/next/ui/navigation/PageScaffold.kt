@@ -35,15 +35,19 @@ fun PageScaffold(title:String,back:()->Unit,modifier:Modifier=Modifier,backLabel
     val bottomClearance = if (extendToBottom) with(density) { safe.getBottom(density).toDp() } else androidx.compose.ui.unit.Dp(0f)
     val keyboard by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
     val input = rememberUpdatedState(largeBar && (host.input.focused || keyboard))
+    val ink = LocalInkScreen.current
     val snap = remember { tween<Float>(220) }
     val canScroll = remember(active, input) { { active.value && !input.value } }
-    val behavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(barState, snapAnimationSpec = snap, canScroll = canScroll)
+    val behavior = if (ink) TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
+        barState, snapAnimationSpec = null, flingAnimationSpec = null, canScroll = canScroll)
+    else TopAppBarDefaults.exitUntilCollapsedScrollBehavior(barState, snapAnimationSpec = snap, canScroll = canScroll)
     // Match Material's switch between the expanded and single-line title semantics.
     // Do not recompose the entire editor for each pixel of the app bar or IME animation.
     val compact by remember(largeBar, barState) { derivedStateOf { !largeBar || barState.collapsedFraction >= .5f } }
-    LaunchedEffect(input.value,barState.heightOffsetLimit) {
+    LaunchedEffect(input.value, barState.heightOffsetLimit, ink) {
         if(largeBar&&input.value&&barState.heightOffsetLimit>-Float.MAX_VALUE) {
-            Animatable(barState.heightOffset).animateTo(barState.heightOffsetLimit,tween(180)) { barState.heightOffset=value }
+            if (ink) barState.heightOffset = barState.heightOffsetLimit
+            else Animatable(barState.heightOffset).animateTo(barState.heightOffsetLimit,tween(180)) { barState.heightOffset=value }
         }
     }
     val guardedBack = { if (host.backGuard?.value?.invoke() != true) back() }

@@ -11,8 +11,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.unit.dp
 import com.kigtts.next.theme.LocalInkScreen
-import com.kigtts.next.theme.inkControl
 
 @Composable
 fun MotionIconButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
@@ -24,9 +24,8 @@ fun MotionIconButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled
     LaunchedEffect(enabled) { if (!enabled && !transientLock) press.cancel() }
     val click = feedbackClick(onClick)
     if (LocalInkScreen.current) {
-        val shape = MaterialTheme.shapes.small
-        IconButton(click, modifier = modifier.inkControl(shape), enabled = enabled,
-            colors = inkIconColors(), shapes = IconButtonDefaults.shapes(shape = shape, pressedShape = shape), content = content)
+        IconButton(click, modifier = modifier, enabled = enabled, colors = inkIconColors(),
+            interactionSource = source, content = content)
         return
     }
 
@@ -45,11 +44,12 @@ fun MotionIconToggleButton(checked: Boolean, onCheckedChange: (Boolean) -> Unit,
         disabledContentColor = if (checked) colors.checkedContentColor else colors.contentColor) else colors }
     val change = feedbackChange(onCheckedChange)
     if (LocalInkScreen.current) {
-        val shape = MaterialTheme.shapes.small
+        val shapes = IconButtonDefaults.toggleableShapes()
         val foreground = MaterialTheme.colorScheme.onSurface
-        IconToggleButton(checked, change, modifier = modifier.inkControl(shape, selected = checked), enabled = enabled,
-            shapes = IconButtonDefaults.toggleableShapes(shape = shape, pressedShape = shape, checkedShape = shape),
-            colors = IconButtonDefaults.iconToggleButtonColors(contentColor = foreground, checkedContentColor = foreground,
+        IconToggleButton(checked, change, modifier = modifier, enabled = enabled,
+            shape = if (checked) shapes.checkedShape else shapes.shape,
+            colors = IconButtonDefaults.iconToggleButtonColors(contentColor = foreground,
+                checkedContainerColor = foreground, checkedContentColor = MaterialTheme.colorScheme.surface,
                 disabledContentColor = foreground), content = content)
         return
     }
@@ -63,9 +63,8 @@ fun MotionIconToggleButton(checked: Boolean, onCheckedChange: (Boolean) -> Unit,
 fun MotionTextButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
     colors: ButtonColors = ButtonDefaults.textButtonColors(), content: @Composable RowScope.() -> Unit) {
     if (LocalInkScreen.current) {
-        val shape = MaterialTheme.shapes.small
-        TextButton(feedbackClick(onClick), modifier = modifier.inkControl(shape), enabled = enabled, colors = inkButtonColors(),
-            shapes = ButtonDefaults.shapes(shape = shape, pressedShape = shape), content = content)
+        TextButton(feedbackClick(onClick), modifier = modifier, enabled = enabled, colors = inkButtonColors(),
+            shape = ButtonDefaults.shapes().shape, content = content)
         return
     }
     val press = rememberImmediateButtonPress(remember { MutableInteractionSource() })
@@ -80,7 +79,8 @@ fun MotionTextButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled
 fun MotionOutlinedButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit) {
     if (LocalInkScreen.current) {
-        MotionTextButton(onClick, modifier, enabled, content = content)
+        OutlinedButton(feedbackClick(onClick), modifier = modifier, enabled = enabled, colors = inkButtonColors(),
+            shape = ButtonDefaults.shapes().shape, border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface), content = content)
         return
     }
     val active = ButtonDefaults.outlinedButtonBorder(true)

@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.kigtts.next.theme.LocalInkScreen
 
 val LocalCornerRadius = compositionLocalOf { 24.dp }
 
@@ -34,7 +35,9 @@ fun connectedShape(
 ): RoundedCornerShape {
     val radius = outer.coerceIn(4.dp, 24.dp)
     val inner = (LocalCornerRadius.current * .22f).coerceIn(4.dp, radius)
+    val ink = LocalInkScreen.current
     @Composable fun corner(connected: Boolean, label: String): Dp {
+        if (ink) return if (connected) inner else radius
         val target = when {
             pressed -> if (connected) 4.dp else radius * .45f
             neighborPressed -> if (connected) inner * .55f else radius * .8f

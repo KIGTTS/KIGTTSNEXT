@@ -12,6 +12,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
+import com.kigtts.next.theme.LocalInkScreen
 import kotlinx.coroutines.flow.first
 
 @Composable
@@ -31,9 +32,13 @@ fun CategoryContentMotion(category: String, categories: List<String>, swipeEnabl
     var userDragPending by remember(pager) { mutableStateOf(false) }
     // Tabs and drag-to-edge transfers drive the same pager. A finger drag commits only on settle,
     // so a recomposition cannot snap the page back to the previous selected category mid-gesture.
-    LaunchedEffect(pager, category, categories) {
+    val ink = LocalInkScreen.current
+    LaunchedEffect(pager, category, categories, ink) {
         val index = categories.indexOf(category)
-        if (index >= 0 && pager.currentPage != index) {
+        if (index < 0 || pager.currentPage == index) return@LaunchedEffect
+        if (ink) {
+            pager.requestScrollToPage(index)
+        } else {
             // The drawer can initially measure at zero height, before its opening animation.
             // Foundation cannot calculate an animated distance from an empty/zero-size layout.
             snapshotFlow { pager.layoutInfo.pageSize > 0 && pager.layoutInfo.visiblePagesInfo.isNotEmpty() }.first { it }

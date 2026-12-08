@@ -99,10 +99,11 @@ private fun ElasticButtonStrip(actions: List<ElasticAction>, modifier: Modifier,
                 if (action.iconOnly || !allTextFits) ToolButton(action.label, action.icon, action.onClick, button,
                     sources[index], IconButtonDefaults.shapes(shape, RoundedCornerShape(8.dp)),
                     if (plain) compactPlainIconColors() else compactTonalIconColors(), busy = action.busy,
-                    iconSize = if (plain) 24.dp else 16.dp, badge = action.badge, onLongClick = action.onLongClick)
+                    iconSize = if (plain) 24.dp else 16.dp, badge = action.badge, onLongClick = action.onLongClick, inkOutline = !plain)
                 else PillButton(action.label, action.icon, action.onClick, button, sources[index],
                     ButtonDefaults.shapes(shape, RoundedCornerShape(8.dp)),
-                    if (plain) compactPlainButtonColors() else compactTonalButtonColors(), badge = action.badge, onLongClick = action.onLongClick)
+                    if (plain) compactPlainButtonColors() else compactTonalButtonColors(), badge = action.badge, onLongClick = action.onLongClick,
+                    inkOutline = !plain)
                 }
             } }
         }) { children, constraints ->

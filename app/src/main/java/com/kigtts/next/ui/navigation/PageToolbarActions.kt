@@ -22,7 +22,8 @@ import com.kigtts.next.ui.components.feedbackClick
 import com.kigtts.next.ui.components.iconLongAction
 import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.MutableTransitionState
+import com.kigtts.next.ui.components.InstantVisibility
+import com.kigtts.next.theme.LocalInkScreen
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
@@ -70,23 +71,27 @@ fun RegisterPageActions(actions:List<ToolbarAction>, primaryCount: Int = 2) {
 
 @Composable
 fun RowScope.PageActionButtons(actions:List<ToolbarAction>) {
+    val ink = LocalInkScreen.current
     var more by remember { mutableStateOf(false) }
     val active=LocalPageActive.current
     LaunchedEffect(active) { if(!active)more=false }
     val primaryCount = LocalPageToolbarActions.current?.primaryCount?.value ?: 2
     val wanted = actions.take(primaryCount)
     val retained = remember { mutableStateListOf<ToolbarAction>() }
-    SideEffect { wanted.forEach { action ->
+    SideEffect { if (ink) retained.clear() else wanted.forEach { action ->
         val index = retained.indexOfFirst { it.id == action.id }
         if (index < 0) retained.add(action) else if (retained[index].label != action.label || retained[index].icon != action.icon || retained[index].enabled != action.enabled || retained[index].checked != action.checked || retained[index].badge != action.badge) retained[index] = action
     } }
-    retained.toList().forEach { stored -> key(stored.id) {
+    val visible = if (ink) wanted else retained.toList()
+    visible.forEach { stored -> key(stored.id) {
         val current = wanted.firstOrNull { it.id == stored.id }
         val action = current ?: stored
-        LaunchedEffect(current != null) { if (current == null) { delay(220); retained.removeAll { it.id == stored.id } } }
-        var shown by remember(stored.id) { mutableStateOf(false) }
-        SideEffect { shown = current != null }
-        val reveal by animateFloatAsState(if(shown)1f else 0f,tween(180),label="page-action-reveal")
+        val reveal = if (ink) 1f else {
+            LaunchedEffect(current != null) { if (current == null) { delay(220); retained.removeAll { it.id == stored.id } } }
+            var shown by remember(stored.id) { mutableStateOf(false) }
+            SideEffect { shown = current != null }
+            animateFloatAsState(if (shown) 1f else 0f, tween(180), label = "page-action-reveal").value
+        }
         Box(Modifier.width((48f*reveal).dp).height(48.dp).clipToBounds().graphicsLayer { alpha=reveal }
             .testTag("page-action/" + stored.id).excludeCameraPull()) {
             val temporaryLock = action.preserveColorWhenLocked || !active
@@ -100,7 +105,7 @@ fun RowScope.PageActionButtons(actions:List<ToolbarAction>) {
             }
         }
     } }
-    AnimatedVisibility(actions.size>primaryCount, enter = fadeIn(tween(160)) + expandHorizontally(tween(180)),
+    InstantVisibility(actions.size>primaryCount, enter = fadeIn(tween(160)) + expandHorizontally(tween(180)),
         exit = fadeOut(tween(120)) + shrinkHorizontally(tween(180))) {
     Box(Modifier.excludeCameraPull()) {
         MotionIconButton(feedbackClick { more=true },enabled=active,colors=compactPlainIconColors()) { ThemeIcon(Icons.Default.MoreVert, uiText("action.more_page_actions")) }

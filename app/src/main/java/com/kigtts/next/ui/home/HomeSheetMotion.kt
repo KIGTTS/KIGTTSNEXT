@@ -48,15 +48,19 @@ fun rememberHomeSheet(state: AppState, model: AppViewModel, availableHeight: Flo
     val startedClosed = remember { mutableStateOf(false) }
     val retainedPanel = remember { mutableStateOf<HomePanel?>(state.panel) }
     val currentPanel = rememberUpdatedState(state.panel)
-    val height = remember { derivedStateOf { if (dragging.value) dragHeight.floatValue else animation.value } }
+    val target = if (state.panel == null) COLLAPSED else geometry.nearest(state.panelHeight.coerceIn(COLLAPSED, maximum))
+    val ink by rememberUpdatedState(state.theme.inkScreen)
+    val targetHeight by rememberUpdatedState(target)
+    val height = remember { derivedStateOf {
+        when { dragging.value -> dragHeight.floatValue; ink -> targetHeight; else -> animation.value }
+    } }
     val visiblePanel = remember { derivedStateOf {
         currentPanel.value ?: retainedPanel.value.takeIf { height.value > COLLAPSED + 1f }
     } }
     LaunchedEffect(state.panel) { if (state.panel != null) retainedPanel.value = state.panel }
-    val target = if (state.panel == null) COLLAPSED else geometry.nearest(state.panelHeight.coerceIn(COLLAPSED, maximum))
     val settleMotion = tween<Float>(260, easing = FastOutSlowInEasing)
-    LaunchedEffect(target, dragging.value) {
-        if (dragging.value) animation.stop() else animation.animateTo(target, settleMotion)
+    LaunchedEffect(target, dragging.value, ink) {
+        if (dragging.value) animation.stop() else if (ink) animation.snapTo(target) else animation.animateTo(target, settleMotion)
     }
     val start = remember(model, maximum) { {
         if (!dragging.value) {

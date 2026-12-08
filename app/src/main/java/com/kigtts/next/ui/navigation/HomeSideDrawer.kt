@@ -19,12 +19,13 @@ import kotlin.math.abs
 
 @Stable
 internal class HomeSideDrawer(private val scope: CoroutineScope, private val open: (SidePage) -> Unit,
-    private val close: () -> Unit) {
+    private val close: () -> Unit, private val instant: () -> Boolean = { false }) {
     var page by mutableStateOf<SidePage?>(null); private set
     var visible by mutableFloatStateOf(0f); private set
     private var extent = 1f
     private var settling = false
     private var slideDirection = 1f
+    private var openedOnDrag = false
     val active get() = page != null
     // Retained poses outlive page during the final draw/recomposition handoff.
     val direction get() = slideDirection
@@ -32,7 +33,11 @@ internal class HomeSideDrawer(private val scope: CoroutineScope, private val ope
         if (active || width <= 0f) return false
         page = if (delta > 0f) SidePage.SKETCH else SidePage.CARDS
         slideDirection = if (page == SidePage.SKETCH) -1f else 1f
-        extent = width; visible = 0f; open(requireNotNull(page)); drag(delta)
+        extent = width
+        visible = 0f
+        openedOnDrag = !instant()
+        if (openedOnDrag) open(requireNotNull(page))
+        drag(delta)
         return true
     }
     fun drag(delta: Float) { if (!settling) visible = (visible - delta * direction / extent).coerceIn(0f, 1f) }
@@ -40,6 +45,13 @@ internal class HomeSideDrawer(private val scope: CoroutineScope, private val ope
         if (!active || settling) return
         settling = true
         val keep = !cancelled && (visible >= .28f || visible > .06f && -velocity * direction > 700f)
+        if (!openedOnDrag || instant()) {
+            if (!openedOnDrag && keep) open(requireNotNull(page))
+            if (openedOnDrag && !keep) close()
+            page = null
+            settling = false
+            return
+        }
         if (!keep) close()
         scope.launch {
             try {

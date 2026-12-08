@@ -35,28 +35,30 @@ internal fun LandscapeHomeScreen(state: AppState, phrases: List<QuickPhrase>, ca
             val captionMaximum = (bodyWidth - LandscapePanelGeometry.MAIN_MINIMUM - motion.geometry.maximum - LISTENING_HANDLE_GAP - 8f)
                 .coerceIn(112f, 240f)
             val showCaptions = canListen && !expanded
-            val chrome = animateFloatAsState(if (expanded) 0f else 1f, androidx.compose.animation.core.tween(220), label = "landscape-chrome")
+            val chromeTarget = if (expanded) 0f else 1f
+            val chrome = if (state.theme.inkScreen) rememberUpdatedState(chromeTarget)
+                else animateFloatAsState(chromeTarget, androidx.compose.animation.core.tween(220), label = "landscape-chrome")
             val enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) + expandHorizontally(androidx.compose.animation.core.tween(220), Alignment.Start)
             val exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) + shrinkHorizontally(androidx.compose.animation.core.tween(220), Alignment.Start)
             Row(Modifier.fillMaxSize()) {
-                AnimatedVisibility(!expanded, enter = enter, exit = exit, modifier = Modifier.testTag("header-transition").then(fade.header)) {
+                InstantVisibility(!expanded, enter = enter, exit = exit, modifier = Modifier.testTag("header-transition").then(fade.header)) {
                     sections.SaveableStateProvider("header") { LandscapeAppRail(state, model, openDrawer) }
                 }
                 Row(Modifier.weight(1f).fillMaxHeight().horizontalPaddingFrom { 12f * chrome.value.coerceIn(0f, 1f) }
                     .verticalPaddingFrom { 4f * chrome.value.coerceIn(0f, 1f) }) {
-                    AnimatedVisibility(showCaptions, enter = enter, exit = exit, modifier = Modifier.testTag("listening-transition")) {
+                    InstantVisibility(showCaptions, enter = enter, exit = exit, modifier = Modifier.testTag("listening-transition")) {
                         sections.SaveableStateProvider("listening") {
                             ListeningPanel(state, model, captionMaximum, horizontal = true,
                                 extent = captionWidth, resize = { captionWidth = it })
                         }
                     }
-                    AnimatedVisibility(!state.quickTextEditing, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.weight(1f).fillMaxHeight()) {
+                    InstantVisibility(!state.quickTextEditing, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.weight(1f).fillMaxHeight()) {
                         TextEditor(state, model, false, false,
                             Modifier.fillMaxSize().testTag("editor-area").then(if (state.fullscreen && state.sidePage == null)
                                 Modifier.predictiveReturn(back) else Modifier),
                             CornerNeighbors(start = showCaptions, end = !expanded && motion.visible))
                     }
-                    AnimatedVisibility(!expanded, modifier = fade.dock,
+                    InstantVisibility(!expanded, modifier = fade.dock,
                         enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) + expandHorizontally(androidx.compose.animation.core.tween(220), Alignment.End),
                         exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) + shrinkHorizontally(androidx.compose.animation.core.tween(220), Alignment.End)) {
                         sections.SaveableStateProvider("quick-text") {
@@ -70,7 +72,7 @@ internal fun LandscapeHomeScreen(state: AppState, phrases: List<QuickPhrase>, ca
                     }
                 }
             }
-            AnimatedVisibility(state.quickTextEditing, modifier = Modifier.fillMaxSize(),
+            InstantVisibility(state.quickTextEditing, modifier = Modifier.fillMaxSize(),
                 enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) + slideInHorizontally(androidx.compose.animation.core.tween(220)) { it / 6 },
                 exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) + slideOutHorizontally(androidx.compose.animation.core.tween(220)) { it / 6 }) {
                 QuickTextEditor(state, phrases, categories, model, Modifier.predictiveReturn(back))

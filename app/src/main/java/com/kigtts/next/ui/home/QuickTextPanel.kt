@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.kigtts.next.state.*
+import com.kigtts.next.theme.LocalInkScreen
 import com.kigtts.next.ui.components.*
 import com.kigtts.next.ui.components.reorder.*
 
@@ -37,8 +38,9 @@ fun QuickTextPanel(state: AppState, phrases: List<QuickPhrase>, categories: List
 @Composable
 fun QuickTextContent(state: AppState, phrases: List<QuickPhrase>, categories: List<String>, model: AppViewModel,
     singleRow: Boolean, columns: Int, modifier: Modifier = Modifier, categoryOpacity: () -> Float = { 1f }) {
+    val ink = LocalInkScreen.current
     val feedback = rememberDragFeedback()
-    val drag = rememberReorderDrag({ emptyList() }, horizontalOnly = singleRow, animateDrop = true,
+    val drag = rememberReorderDrag({ emptyList() }, horizontalOnly = singleRow, animateDrop = !ink,
         feedback = feedback, move = model.quickTexts::movePhrase)
     var width by remember { mutableIntStateOf(0) }
     val grouped = remember(phrases) { phrases.groupBy { it.category } }
@@ -50,8 +52,7 @@ fun QuickTextContent(state: AppState, phrases: List<QuickPhrase>, categories: Li
         Column(Modifier.fillMaxSize()) {
             // The pager changes axis with the layout. Keep the fade outside that keyed
             // pager so rebuilding it cannot discard the outgoing list before it fades.
-            AnimatedContent(singleRow, Modifier.weight(1f).fillMaxWidth(), label = "quick-text-layout-mode",
-                transitionSpec = { fadeIn(tween(180)).togetherWith(fadeOut(tween(140))).using(null) }) { isRow ->
+            val layout: @Composable (Boolean) -> Unit = { isRow ->
                 layouts.SaveableStateProvider(isRow) {
                     CategoryContentMotion(state.selectedCategory, categories, drag.key == null && isRow == singleRow,
                         model::category, vertical = isRow) { category, active ->
@@ -60,6 +61,10 @@ fun QuickTextContent(state: AppState, phrases: List<QuickPhrase>, categories: Li
                     }
                 }
             }
+            val viewport = Modifier.weight(1f).fillMaxWidth()
+            if (ink) Box(viewport, propagateMinConstraints = true) { layout(singleRow) }
+            else AnimatedContent(singleRow, viewport, label = "quick-text-layout-mode",
+                transitionSpec = { fadeIn(tween(180)).togetherWith(fadeOut(tween(140))).using(null) }) { layout(it) }
             CategoryTabs(state, categories, model, Modifier.graphicsLayer { alpha = categoryOpacity() })
         }
         PhraseEdgeTransfer(drag, state.selectedCategory, categories, width.toFloat(), model, enabled = !singleRow)
@@ -73,8 +78,8 @@ fun QuickTextContent(state: AppState, phrases: List<QuickPhrase>, categories: Li
 internal fun PhraseTile(phrase: QuickPhrase, select: () -> Unit, neighbors: CornerNeighbors,
     pressed: Boolean, neighborPressed: Boolean, source: MutableInteractionSource, modifier: Modifier,
     repository: com.kigtts.next.media.MediaRepository, hidden: Boolean = false, elevation: androidx.compose.ui.unit.Dp = 0.dp) {
-    val shape = homeCardShape(neighbors, pressed, neighborPressed)
-    val ink = com.kigtts.next.theme.LocalInkScreen.current
+    val ink = LocalInkScreen.current
+    val shape = homeCardShape(neighbors, !ink && pressed, !ink && neighborPressed)
     // A local shadow follows the translated floating card. Platform elevation projects
     // against the window light and can separate from a card lifted from the final row.
     val lifted = if (!ink && elevation > 0.dp) Modifier.dropShadow(shape,

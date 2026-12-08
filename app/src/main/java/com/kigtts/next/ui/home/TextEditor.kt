@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalDensity
@@ -30,7 +31,7 @@ import com.kigtts.next.ui.components.*
 import com.kigtts.plugin.api.UiSlot
 import com.kigtts.next.ui.media.MediaTransition
 import com.kigtts.next.theme.themeFill
-import com.kigtts.next.theme.inkControl
+import com.kigtts.next.theme.LocalInkScreen
 
 @Composable
 fun TextEditor(
@@ -57,10 +58,7 @@ fun TextEditor(
     Box(modifier.testTag("subtitle-card").homePreviewRegion("subtitle").panelIdleWake(idle)
         .subtitleCardCorners(neighbors, square), propagateMinConstraints = true) {
         CompositionLocalProvider(LocalContentColor provides contentColor) {
-            val backdrop = if (state.theme.inkScreen) Modifier.inkControl(
-                if (square) androidx.compose.ui.graphics.RectangleShape else homeCardShape(neighbors))
-                else Modifier.themeFill { it.surfaceContainerHigh.copy(alpha = backgroundAlpha) }
-            Box(backdrop) {
+            Box(Modifier.themeFill { it.surfaceContainerHigh.copy(alpha = backgroundAlpha) }) {
                 val safeArea = com.kigtts.next.ui.media.MediaSafeArea(top, horizontal, bottom, horizontal)
                 SubtitleRendererBackdrop(state, model, safeArea, Modifier.matchParentSize())
                 CompositionLocalProvider(com.kigtts.next.ui.media.LocalMediaSafeArea provides safeArea) {
@@ -89,9 +87,12 @@ fun TextEditor(
 internal fun Modifier.subtitleCardCorners(neighbors: CornerNeighbors, square: Boolean): Modifier {
     val radius = LocalCornerRadius.current.coerceIn(4.dp, 20.dp)
     val innerRadius = (LocalCornerRadius.current * .22f).coerceIn(4.dp, radius)
-    @Composable fun corner(connected: Boolean, label: String) =
-        animateDpAsState(if (square) 0.dp else if (connected) innerRadius else radius,
-            MaterialTheme.motionScheme.fastSpatialSpec(), label = label)
+    val ink = LocalInkScreen.current
+    val borderColor = MaterialTheme.colorScheme.onSurface
+    @Composable fun corner(connected: Boolean, label: String): State<androidx.compose.ui.unit.Dp> {
+        val target = if (square) 0.dp else if (connected) innerRadius else radius
+        return if (ink) rememberUpdatedState(target) else animateDpAsState(target, MaterialTheme.motionScheme.fastSpatialSpec(), label = label)
+    }
     val topStart = corner(neighbors.start || neighbors.above, "subtitle-corner-top-start")
     val topEnd = corner(neighbors.end || neighbors.above, "subtitle-corner-top-end")
     val bottomEnd = corner(neighbors.end || neighbors.below, "subtitle-corner-bottom-end")
@@ -101,7 +102,10 @@ internal fun Modifier.subtitleCardCorners(neighbors: CornerNeighbors, square: Bo
         val shape = RoundedCornerShape(topStart.value.coerceIn(0.dp, 20.dp), topEnd.value.coerceIn(0.dp, 20.dp),
             bottomEnd.value.coerceIn(0.dp, 20.dp), bottomStart.value.coerceIn(0.dp, 20.dp))
         val outline = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache)) }
-        onDrawWithContent { clipPath(outline) { this@onDrawWithContent.drawContent() } }
+        onDrawWithContent { clipPath(outline) {
+            this@onDrawWithContent.drawContent()
+            if (ink) drawPath(outline, borderColor, style = Stroke(2.dp.toPx()))
+        } }
     }
 }
 
@@ -109,7 +113,8 @@ internal fun Modifier.subtitleCardCorners(neighbors: CornerNeighbors, square: Bo
 private fun EditorFooter(state: AppState, model: AppViewModel, modifier: Modifier = Modifier) {
     val copy = rememberUiCopy()
     val readVisible by model.synthesisGuidance.visible.collectAsState()
-    val reveal = animateFloatAsState(if (state.editing) 1f else 0f,
+    val revealTarget = if (state.editing) 1f else 0f
+    val reveal = if (state.theme.inkScreen) rememberUpdatedState(revealTarget) else animateFloatAsState(revealTarget,
         tween(220, easing = FastOutSlowInEasing), label = "cursor-slot-reveal")
     Column(modifier.fillMaxWidth().padding(horizontal = subtitleControlsInset).padding(bottom = subtitleControlsInset).testTag("editor-footer")) {
       EditorFooterSlots(reveal, Modifier.fillMaxWidth().testTag("editor-footer-actions"), start = {

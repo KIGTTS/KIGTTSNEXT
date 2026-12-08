@@ -74,9 +74,10 @@ class PageRetention(initial: List<PageEntry>) {
     }
 }
 
-data class PageNavigation(val wanted: List<PageEntry>, val pages: List<PageEntry>, val retention: PageRetention) {
+data class PageNavigation(val wanted: List<PageEntry>, val pages: List<PageEntry>, val retention: PageRetention,
+    val instant: Boolean = false) {
     val current get() = wanted.last()
-    val outgoingAbove get() = pages.any { it !in wanted && it.depth >= current.depth }
+    val outgoingAbove get() = !instant && pages.any { it !in wanted && it.depth >= current.depth }
     val returningHome get() = current.scene == PageScene.Home && outgoingAbove
 }
 
@@ -97,5 +98,5 @@ fun rememberPageNavigation(state: AppState): PageNavigation {
         retention.reconcile(wanted)
         if (directions.size > pages.size) directions.keys.retainAll(pages.mapTo(hashSetOf()) { it.identity })
     }
-    return remember(wanted, pages, retention) { PageNavigation(wanted, pages, retention) }
+    return remember(wanted, pages, retention, state.theme.inkScreen) { PageNavigation(wanted, pages, retention, state.theme.inkScreen) }
 }

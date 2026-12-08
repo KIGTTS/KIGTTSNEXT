@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import com.kigtts.next.state.*
 import com.kigtts.next.ui.components.*
+import com.kigtts.next.theme.LocalInkScreen
 import com.kigtts.next.theme.themeFill
 import com.kigtts.next.theme.ThemeIcon
 import com.kigtts.next.theme.ThemeText
@@ -49,8 +50,13 @@ fun SheetChrome(state: AppState, model: AppViewModel, motion: HomeSheetMotion, e
     val context = model.context()
     val startSlot = open && remember(context, state.pluginRevision) { model.registry.actions(UiSlot.QUICK_PANEL_START, context).isNotEmpty() }
     val endSlot = open && remember(context, state.pluginRevision) { model.registry.actions(UiSlot.QUICK_PANEL_END, context).isNotEmpty() }
-    val startAmount by animateFloatAsState(if (startSlot) 1f else 0f, MaterialTheme.motionScheme.fastSpatialSpec(), label = "dock-start-slot")
-    val endAmount by animateFloatAsState(if (endSlot) 1f else 0f, MaterialTheme.motionScheme.fastSpatialSpec(), label = "dock-end-slot")
+    val ink = LocalInkScreen.current
+    val startTarget = if (startSlot) 1f else 0f
+    val endTarget = if (endSlot) 1f else 0f
+    val startAmount = if (ink) startTarget else animateFloatAsState(
+        startTarget, MaterialTheme.motionScheme.fastSpatialSpec(), label = "dock-start-slot").value
+    val endAmount = if (ink) endTarget else animateFloatAsState(
+        endTarget, MaterialTheme.motionScheme.fastSpatialSpec(), label = "dock-end-slot").value
     BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 8.dp).height(chromeHeight)
         .snackbarAnchor(!state.subtitleExpanded && motion.height <= 80f).testTag("portrait-bottom-bar")) {
         val a = startAmount.coerceIn(0f, 1f); val b = endAmount.coerceIn(0f, 1f)
@@ -95,13 +101,15 @@ private fun DockHandle(state: AppState, model: AppViewModel, motion: HomeSheetMo
     val click = feedbackClick(action)
     val hold = { if (state.continuousRecognition) model.endVoiceInput(false) else longPress?.let(model::startVoiceInputFromDock); Unit }
     val label = if (state.continuousRecognition) uiText("quick.dock_stop") else if (longPress == null) uiText("quick.dock") else uiText("quick.dock_voice")
-    val pressed by source.collectIsPressedAsState()
-    val height by animateDpAsState(if (pressed && !open) 44.dp else (48f - 43f * progress + if (motion.active) 2f * progress else 0f).dp,
+    val ink = LocalInkScreen.current
+    val pressed = !ink && source.collectIsPressedAsState().value
+    val pulling = !ink && motion.active
+    val height by animateDpAsState(if (pressed && !open) 44.dp else (48f - 43f * progress + if (pulling) 2f * progress else 0f).dp,
         MaterialTheme.motionScheme.fastSpatialSpec(), label = "dock-handle-height")
     val radius by animateDpAsState(if (pressed && !open) 8.dp else (24f - 21.5f * progress).dp,
         MaterialTheme.motionScheme.fastSpatialSpec(), label = "dock-handle-corner")
     BoxWithConstraints(modifier.then(motion.dragModifier).testTag("sheet-handle"), contentAlignment = Alignment.Center) {
-        val gripWidth by animateDpAsState(if (motion.active) 88.dp else 76.dp, MaterialTheme.motionScheme.fastSpatialSpec(), label = "dock-grip-width")
+        val gripWidth by animateDpAsState(if (pulling) 88.dp else 76.dp, MaterialTheme.motionScheme.fastSpatialSpec(), label = "dock-grip-width")
         Box(Modifier.width(maxWidth * (1f - progress) + gripWidth * progress).height(height)
             .testTag("dock-main").homePreviewRegion("dock-handle").homeTipAnchor(HomeTip.PANEL, enabled = !open && !motion.active)
             .clip(RoundedCornerShape(radius)).themeFill { it.primary }

@@ -24,7 +24,8 @@ import com.kigtts.next.theme.inkControl
 fun HomePanels(state: AppState, phrases: List<QuickPhrase>, categories: List<String>, model: AppViewModel, motion: HomeSheetMotion,
     modifier: Modifier = Modifier) {
     val hasContent by remember(motion) { derivedStateOf { motion.panel != null && motion.height > 80f } }
-    val background = animateFloatAsState(if (state.panel != null) 1f else 0f,
+    val backgroundTarget = if (state.panel != null) 1f else 0f
+    val background = if (state.theme.inkScreen) rememberUpdatedState(backgroundTarget) else animateFloatAsState(backgroundTarget,
         MaterialTheme.motionScheme.defaultEffectsSpec(), label = "sheet-background")
     val backdropVisible by remember(background) { derivedStateOf { background.value > 0f } }
     val shape = homeCardShape(CornerNeighbors(above = motion.panel != null))

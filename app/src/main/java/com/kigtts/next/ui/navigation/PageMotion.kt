@@ -12,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.pointer.*
@@ -20,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import com.kigtts.next.theme.themeFill
 import com.kigtts.next.theme.LocalThemePaint
+import com.kigtts.next.theme.LocalInkScreen
 import androidx.compose.ui.graphics.Color
 
 enum class PageRole { FOREGROUND, BACKGROUND, EXITING }
@@ -45,6 +47,20 @@ internal fun PageMotion(entry: PageEntry, role: PageRole, interactive: Boolean,
     progress: () -> ReturnProgress, parentPreview: () -> Float, finished: () -> Unit, vertical: Boolean = false,
     cameraPose: CameraPagePose? = null, drawerPose: SideDrawerPose? = null,
     committedGesture: Float? = null, committedParentPreview: Float? = null, content: @Composable () -> Unit) {
+    if (LocalInkScreen.current) {
+        if (role == PageRole.EXITING) {
+            SideEffect(finished)
+            return
+        }
+        val foreground = role == PageRole.FOREGROUND
+        val semantics = if (interactive) Modifier.semantics { testTag = "page-layer/" + entry.identity }
+            else Modifier.clearAndSetSemantics { testTag = "page-layer/" + entry.identity }
+        Surface(Modifier.fillMaxSize().then(semantics).drawWithContent { if (foreground) drawContent() },
+            color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
+            CompositionLocalProvider(LocalPageActive provides interactive, LocalPageSettled provides interactive, content = content)
+        }
+        return
+    }
     var mounted by rememberSaveable(entry.identity) { mutableStateOf(false) }
     val memory = remember(entry) { PageMotionMemory(if (mounted) {
         if (role == PageRole.BACKGROUND) if(vertical) .08f else -.08f else 0f

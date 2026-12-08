@@ -5,6 +5,8 @@ import android.graphics.Color
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -17,6 +19,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.kigtts.next.theme.*
 import com.kigtts.next.ui.settings.*
+import com.kigtts.next.ui.components.MotionIconButton
+import com.kigtts.next.ui.components.TonalActionIconButton
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -28,6 +32,39 @@ import org.robolectric.annotation.*
 @GraphicsMode(GraphicsMode.Mode.NATIVE) @LooperMode(LooperMode.Mode.PAUSED)
 class AppearanceControlsUiTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    @Test fun inkOutlinesRespectTheButtonShapeAndLeavePlainToolbarIconsBare() {
+        compose.setContent {
+            KigttsTheme(ThemeSettings(inkScreen = true, mode = ThemeMode.LIGHT)) {
+                Row(Modifier.background(ComposeColor.White)) {
+                    TonalActionIconButton({}, Modifier.size(48.dp).testTag("round"), shape = CircleShape) {}
+                    TonalActionIconButton({}, Modifier.size(48.dp).testTag("joined"),
+                        shape = RoundedCornerShape(topStart = 24.dp, bottomStart = 24.dp, topEnd = 4.dp, bottomEnd = 4.dp)) {}
+                    MotionIconButton({}, Modifier.size(48.dp).testTag("plain")) {}
+                }
+            }
+        }
+        fun hasStroke(tag: String, from: Float, until: Float): Boolean {
+            val path = "build/previews/ink-control-$tag.png"
+            compose.onNodeWithTag(tag).captureRoboImage(path)
+            val image = android.graphics.BitmapFactory.decodeFile(path)
+            return try {
+                ((image.width * from).toInt() until (image.width * until).toInt()).any { x ->
+                    (0 until image.height / 12).any { y ->
+                        val pixel = image.getPixel(x, y)
+                        Color.alpha(pixel) > 128 && Color.red(pixel) < 128
+                    }
+                }
+            } finally {
+                image.recycle()
+            }
+        }
+        assertTrue(hasStroke("round", .45f, .55f))
+        assertFalse(hasStroke("round", .86f, .91f))
+        assertFalse(hasStroke("joined", .09f, .14f))
+        assertTrue(hasStroke("joined", .86f, .91f))
+        assertFalse(hasStroke("plain", 0f, 1f))
+    }
+
     @Test fun inkModeCanBeToggledAndLeavesPicturesInColor() {
         var settings by mutableStateOf(ThemeSettings(mode = ThemeMode.LIGHT, seed = 0xffff4488))
         val source = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.BLUE) }

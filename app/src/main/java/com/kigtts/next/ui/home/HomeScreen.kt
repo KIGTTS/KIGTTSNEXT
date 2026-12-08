@@ -76,25 +76,26 @@ private fun PortraitHomeScreen(
             } }
             val captionLayout by remember(captionSpace) { derivedStateOf { listeningLayout(captionSpace()) } }
             val showCaptions = !state.subtitleExpanded && !state.quickTextEditing && state.captionsVisible && captionLayout != ListeningLayout.HIDDEN
-            val chrome = animateFloatAsState(if (state.subtitleExpanded || state.quickTextEditing) 0f else 1f,
+            val chromeTarget = if (state.subtitleExpanded || state.quickTextEditing) 0f else 1f
+            val chrome = if (state.theme.inkScreen) rememberUpdatedState(chromeTarget) else animateFloatAsState(chromeTarget,
                 androidx.compose.animation.core.tween(220), label = "input-chrome-space")
             val enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) +
                 expandVertically(androidx.compose.animation.core.tween(220), expandFrom = Alignment.Top)
             val exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
                 shrinkVertically(androidx.compose.animation.core.tween(220), shrinkTowards = Alignment.Top)
             Column(Modifier.fillMaxSize()) {
-                AnimatedVisibility(!state.subtitleExpanded && !state.quickTextEditing, enter = enter, exit = exit,
+                InstantVisibility(!state.subtitleExpanded && !state.quickTextEditing, enter = enter, exit = exit,
                     modifier = Modifier.testTag("header-transition").then(fade.header)) {
                     sections.SaveableStateProvider("header") { AppHeader(state, model, openDrawer) }
                 }
                 Column(Modifier.weight(1f).horizontalPaddingFrom { 12f * chrome.value.coerceIn(0f, 1f) }) {
-                    AnimatedVisibility(showCaptions, enter = enter, exit = exit,
+                    InstantVisibility(showCaptions, enter = enter, exit = exit,
                         modifier = Modifier.testTag("listening-transition")) {
                         sections.SaveableStateProvider("listening") {
                             ListeningPanel(state, model, topMaximum, captionLayout == ListeningLayout.SINGLE_LINE, captionSpace)
                         }
                     }
-                    AnimatedVisibility(!state.quickTextEditing, enter = enter, exit = exit, modifier = Modifier.fillMaxWidth().weight(1f)) {
+                    InstantVisibility(!state.quickTextEditing, enter = enter, exit = exit, modifier = Modifier.fillMaxWidth().weight(1f)) {
                         TextEditor(state, model, showCaptions, !state.subtitleExpanded && motion.panel == HomePanel.QUICK_TEXT,
                             Modifier.fillMaxSize().testTag("editor-area")
                                 .then(if (state.fullscreen && state.sidePage == null) Modifier.predictiveReturn(back) else Modifier))
@@ -105,7 +106,7 @@ private fun PortraitHomeScreen(
                     })
                 }
             }
-            AnimatedVisibility(!state.subtitleExpanded && !state.quickTextEditing, modifier = Modifier.align(Alignment.BottomCenter).then(fade.dock),
+            InstantVisibility(!state.subtitleExpanded && !state.quickTextEditing, modifier = Modifier.align(Alignment.BottomCenter).then(fade.dock),
                 enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) +
                     slideInVertically(androidx.compose.animation.core.tween(220)) { it },
                 exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
@@ -119,7 +120,7 @@ private fun PortraitHomeScreen(
                     }
                 }) }
             }
-            AnimatedVisibility(state.quickTextEditing, modifier = Modifier.fillMaxSize(),
+            InstantVisibility(state.quickTextEditing, modifier = Modifier.fillMaxSize(),
                 enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) + slideInVertically(androidx.compose.animation.core.tween(220)) { it / 6 },
                 exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) + slideOutVertically(androidx.compose.animation.core.tween(220)) { it / 6 }) {
                 QuickTextEditor(state, phrases, categories, model, Modifier.predictiveReturn(back))

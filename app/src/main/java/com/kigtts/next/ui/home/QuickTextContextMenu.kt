@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.window.*
 import com.kigtts.next.state.AppViewModel
+import com.kigtts.next.theme.LocalInkScreen
 import com.kigtts.next.ui.components.MotionAlertDialog
 import com.kigtts.next.ui.components.feedbackClick
 import com.kigtts.next.ui.components.reorder.ReorderTarget
@@ -33,14 +34,15 @@ internal fun QuickTextContextMenu(target: QuickTextMenuTarget?, model: AppViewMo
     val view = LocalView.current
     var displayed by remember { mutableStateOf<QuickTextMenuTarget?>(null) }
     val reveal = remember { Animatable(0f) }
-    LaunchedEffect(target) {
+    val ink = LocalInkScreen.current
+    if (!ink) LaunchedEffect(target) {
         if (target != null) displayed = target
         reveal.animateTo(if (target != null) 1f else 0f, tween(if (target != null) 160 else 120))
         if (target == null) displayed = null
     }
-    displayed?.let { selected ->
+    (if (ink) target else displayed)?.let { selected ->
         val gap = with(density) { 8.dp.roundToPx() }
-        val shadowPadding = 16.dp
+        val shadowPadding = if (ink) 0.dp else 16.dp
         val inset = with(density) { shadowPadding.roundToPx() }
         val position = remember(selected, gap, inset, view) { object : PopupPositionProvider {
             override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
@@ -55,14 +57,17 @@ internal fun QuickTextContextMenu(target: QuickTextMenuTarget?, model: AppViewMo
             }
         } }
         Popup(position, dismiss, PopupProperties(focusable = true)) {
-            Box(Modifier.graphicsLayer {
+            val entrance = if (ink) Modifier else Modifier.graphicsLayer {
                 alpha = reveal.value
                 compositingStrategy = CompositingStrategy.Offscreen
                 scaleX = .94f + .06f * reveal.value; scaleY = scaleX
                 translationY = with(density) { 6.dp.toPx() } * (1f - reveal.value)
-            }.padding(shadowPadding)) {
+            }
+            Box(entrance.padding(shadowPadding)) {
             Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                tonalElevation = 6.dp, shadowElevation = 6.dp, modifier = Modifier.testTag("quick-text-context-menu")) {
+                tonalElevation = if (ink) 0.dp else 6.dp, shadowElevation = if (ink) 0.dp else 6.dp,
+                border = if (ink) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface) else null,
+                modifier = Modifier.testTag("quick-text-context-menu")) {
                 Row(Modifier.padding(horizontal = 4.dp, vertical = 2.dp)) {
                     IconButton(enabled = target != null, onClick = feedbackClick { dismiss(); model.sharing.shareQuickText(selected.key, selected.group) }) {
                         Icon(Icons.Default.Share, uiText("action.share"), Modifier.size(22.dp))

@@ -40,8 +40,9 @@ internal fun <T> ChoiceButtonGroup(title:String,options:List<T>,value:T,label:(T
                 else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
             }
             val checked = value == option
-            val selectionProgress by animateFloatAsState(if (checked) 1f else 0f,tween(160),label="choice-selection-shape")
-            val shape = if (ink) MaterialTheme.shapes.small else ChoiceButtonShape(defaults, selectionProgress, motions[index].progress.value)
+            val selectedProgress = if (checked) 1f else 0f
+            val selectionProgress = if (ink) selectedProgress else animateFloatAsState(selectedProgress, tween(160), label="choice-selection-shape").value
+            val shape = ChoiceButtonShape(defaults, selectionProgress, if (ink) 0f else motions[index].progress.value)
             val fill = when {
                 ink -> Modifier.inkControl(shape, selected = checked)
                 paint == null -> Modifier
