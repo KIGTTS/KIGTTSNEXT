@@ -15,9 +15,14 @@ if (-not $SkipBuild) {
     if ($LASTEXITCODE) { throw 'Official Release compilation failed' }
 }
 $unsigned = Join-Path $root 'app/build/outputs/apk/release/app-release-unsigned.apk'
+$appGradle = Get-Content -Raw -LiteralPath (Join-Path $root 'app/build.gradle.kts')
+$versionName = [regex]::Match($appGradle, '(?m)^\s*versionName\s*=\s*"(\d+\.\d+\.\d+)"').Groups[1].Value
+$versionCode = [regex]::Match($appGradle, '(?m)^\s*versionCode\s*=\s*(\d+)').Groups[1].Value
+if (-not $versionName -or -not $versionCode) { throw 'Cannot read the production version from app/build.gradle.kts' }
 $badging = (& "$buildTools/aapt.exe" dump badging $unsigned | Select-Object -First 1)
-if ($LASTEXITCODE -or $badging -notmatch "name='com\.lhtstudio\.kigtts\.app' versionCode='10000' versionName='1\.0\.0'") {
-    throw 'APK is not the 1.0.0 production build'
+$identity = "name='com.lhtstudio.kigtts.app' versionCode='$versionCode' versionName='$versionName'"
+if ($LASTEXITCODE -or -not $badging -or -not $badging.Contains($identity)) {
+    throw "APK is not the $versionName production build ($versionCode)"
 }
 
 $scratch = [IO.Directory]::CreateTempSubdirectory('kigtts-sign-').FullName
@@ -54,7 +59,7 @@ try {
     }
     $directory = Join-Path $root 'app/build/outputs/apk/official'
     [IO.Directory]::CreateDirectory($directory) | Out-Null
-    $output = Join-Path $directory 'KIGTTS-1.0.0.apk'
+    $output = Join-Path $directory "KIGTTS-$versionName.apk"
     Copy-Item -LiteralPath $signed -Destination $output -Force
     Get-FileHash -LiteralPath $output -Algorithm SHA256
 } finally {

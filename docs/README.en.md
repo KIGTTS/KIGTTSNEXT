@@ -11,6 +11,6 @@ A pocket dialogue box for Kigurumi players and friends. When you're in costume a
 - Take a photo, draw a quick note, or swap profile cards
 - Pick a look, try new voices and stickers, or make your own tools with the plugin editor
 
-KIGTTS 1.0.0 is in preparation. The upgrade guide picks up where you left off and skips the permissions and phrase presets. Older backups can be opened from **Backup & Restore**.
+[Download the latest release](https://github.com/KIGTTS/KIGTTSNEXT/releases/latest). The upgrade guide picks up where you left off and skips the permissions and phrase presets. Older backups can be opened from **Backup & Restore**.
 
 [Development and build instructions](../README.md#想做点自己的东西)

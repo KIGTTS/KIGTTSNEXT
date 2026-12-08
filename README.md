@@ -16,7 +16,7 @@
 
 ## 从旧版过来
 
-1.0.0 正在准备。正式版沿用旧版 Android 包名和签名。升级欢迎页会跳过权限和预设快捷文本；也可以在「备份与还原」里打开旧版备份。Piper 语音包可以带过来，缺少引擎时会提示下载。
+[下载正式版](https://github.com/KIGTTS/KIGTTSNEXT/releases/latest)。正式版沿用旧版 Android 包名和签名。升级欢迎页会跳过权限和预设快捷文本；也可以在「备份与还原」里打开旧版备份。Piper 语音包可以带过来，缺少引擎时会提示下载。
 
 ## 想做点自己的东西
 
@@ -39,6 +39,6 @@ git submodule update --init .sdk
 ./gradlew.bat :plugin-api:test :plugin-runtime:testDebugUnitTest :app:testDebugUnitTest
 ```
 
-APK 位于 `app/build/outputs/apk/`。正式覆盖安装的签名构建及版本冻结说明见 [1.0.0 发布准备](docs/release-1.0.0.md)。
+APK 位于 `app/build/outputs/apk/`。正式覆盖安装的签名构建和兼容说明见 [发布与兼容](docs/release-1.0.0.md)。
 
 主程序和 SDK 采用 MIT 开源许可，各插件和美术资源遵循各自附带的授权说明。 [美术物料](ARTS/README.md)
