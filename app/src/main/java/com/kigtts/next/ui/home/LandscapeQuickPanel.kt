@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import com.kigtts.next.state.*
 import com.kigtts.next.theme.LocalInkScreen
+import com.kigtts.next.theme.inkControl
 import com.kigtts.next.ui.components.*
 import com.kigtts.next.ui.plugins.SlotActions
 import com.kigtts.plugin.api.*
@@ -36,7 +37,8 @@ import com.kigtts.plugin.api.*
 fun LandscapeQuickPanel(state: AppState, phrases: List<QuickPhrase>, categories: List<String>, model: AppViewModel,
     motion: LandscapePanelMotion, modifier: Modifier = Modifier) {
     val backgroundTarget = if (state.panel != null) 1f else 0f
-    val background = if (LocalInkScreen.current) backgroundTarget else animateFloatAsState(
+    val ink = LocalInkScreen.current
+    val background = if (ink) backgroundTarget else animateFloatAsState(
         backgroundTarget, MaterialTheme.motionScheme.fastEffectsSpec(), label = "side-sheet-background").value
     val showContent by remember(motion) { derivedStateOf { motion.visible && motion.width >= 136f } }
     val expandedDescription = uiText("quick.columns", "count" to motion.columns.toString())
@@ -44,9 +46,14 @@ fun LandscapeQuickPanel(state: AppState, phrases: List<QuickPhrase>, categories:
     Box(modifier.fillMaxHeight().widthFrom { motion.width }.testTag("landscape-quick-panel").homePreviewRegion("phrases").semantics {
         stateDescription = if (motion.visible) expandedDescription else collapsedDescription
     }) {
-        Box(Modifier.matchParentSize().graphicsLayer { alpha = background }
-            .clip(homeCardShape(CornerNeighbors(start = true)))) {
-            com.kigtts.next.theme.DrawerBackdrop(state.theme, Modifier.matchParentSize())
+        val shape = homeCardShape(CornerNeighbors(start = true))
+        val backdrop = Modifier.matchParentSize().testTag("landscape-sheet-background")
+        if (ink) {
+            Box(if (showContent) backdrop.inkControl(shape) else backdrop)
+        } else {
+            Box(backdrop.graphicsLayer { alpha = background }.clip(shape)) {
+                com.kigtts.next.theme.DrawerBackdrop(state.theme, Modifier.matchParentSize())
+            }
         }
         Row(Modifier.fillMaxSize()) {
             LandscapeSheetChrome(state, model, motion)

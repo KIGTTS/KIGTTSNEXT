@@ -14,6 +14,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.kigtts.next.state.*
+import com.kigtts.next.theme.ThemeMode
 import com.kigtts.next.ui.KigttsApp
 import org.junit.Assert.*
 import org.junit.Rule
@@ -55,6 +56,39 @@ class AdaptiveUiTest {
         assertFalse("Text must not overflow the available region", layout.hasVisualOverflow)
         assertEquals(text.length, layout.getLineEnd(layout.lineCount - 1, visibleEnd = true))
         return layout
+    }
+
+    @Test fun inkPortraitDockOutlineOnlySurroundsTheExpandedPanel() =
+        assertInkDockOutline("sheet-background")
+
+    @Test
+    @Config(qualifiers = "zh-rCN-w852dp-h393dp-land-xxhdpi")
+    fun inkLandscapeDockOutlineOnlySurroundsTheExpandedPanel() =
+        assertInkDockOutline("landscape-sheet-background")
+
+    private fun assertInkDockOutline(tag: String) {
+        val model = show()
+        compose.runOnIdle {
+            model.theme(model.state.value.theme.copy(inkScreen = true, mode = ThemeMode.LIGHT))
+        }
+
+        fun hasOuterBorder(state: String): Boolean {
+            val path = "build/previews/ink-$tag-$state.png"
+            compose.onNodeWithTag(tag).captureRoboImage(path)
+            val image = requireNotNull(android.graphics.BitmapFactory.decodeFile(path))
+            try {
+                val mid = image.width / 2
+                return (0..3).any { y -> android.graphics.Color.red(image.getPixel(mid, y)) < 128 }
+            } finally {
+                image.recycle()
+            }
+        }
+
+        assertFalse(hasOuterBorder("closed"))
+        compose.onNodeWithTag("dock-main").performClick()
+        assertTrue(hasOuterBorder("open"))
+        compose.onNodeWithTag("dock-end").performClick()
+        assertFalse(hasOuterBorder("closed-again"))
     }
 
     @Test fun inkPortraitDockOpensAndClosesImmediately() =

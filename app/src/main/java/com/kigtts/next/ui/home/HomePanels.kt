@@ -32,7 +32,7 @@ fun HomePanels(state: AppState, phrases: List<QuickPhrase>, categories: List<Str
     Box(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
         .heightFrom { motion.height }.testTag("home-sheet").homePreviewRegion("phrases")) {
         val outline = Modifier.matchParentSize().testTag("sheet-background")
-        Box(if (state.theme.inkScreen) outline.inkControl(shape) else outline) {
+        Box(if (state.theme.inkScreen && hasContent) outline.inkControl(shape) else outline) {
             if (!state.theme.inkScreen && (state.panel != null || backdropVisible)) {
                 com.kigtts.next.theme.DrawerBackdrop(state.theme, Modifier.matchParentSize()
                     .drawSheet(shape) { background.value })
