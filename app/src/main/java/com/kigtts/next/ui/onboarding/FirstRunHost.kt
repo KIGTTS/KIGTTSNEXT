@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.map
 
 @Composable
 internal fun FirstRunHost(model: AppViewModel, progress: FirstRunStore, startup: NativeStartup,
-    complete: () -> Unit, exit: () -> Unit) {
+    complete: () -> Unit, exit: () -> Unit, returnToCaller: (() -> Unit)? = null) {
     val startedInHome = remember(progress) { progress.step() == FirstRunStep.COMPLETE }
     val appearance = remember(model) {
         model.state.map { it.theme to it.subtitleAppearance.reducedMotion }.distinctUntilChanged()
@@ -46,7 +46,7 @@ internal fun FirstRunHost(model: AppViewModel, progress: FirstRunStore, startup:
         }
     }
     if (startedInHome) {
-        KigttsApp(model, progress)
+        KigttsApp(model, progress, returnToCaller)
         return
     }
     var finished by remember(progress) { mutableStateOf(false) }
@@ -65,7 +65,7 @@ internal fun FirstRunHost(model: AppViewModel, progress: FirstRunStore, startup:
         },
         label = "Onboarding completion",
     ) { showHome ->
-        if (showHome) KigttsApp(model, progress)
+        if (showHome) KigttsApp(model, progress, returnToCaller)
         else FirstRunGuide(model, progress, active = !finished,
             complete = { finished = true; complete() }, exit = exit)
     }

@@ -35,7 +35,7 @@ import org.json.JSONArray
 fun KigttsApp(model: AppViewModel) = KigttsApp(model, null)
 
 @Composable
-internal fun KigttsApp(model: AppViewModel, onboarding: FirstRunStore?) {
+internal fun KigttsApp(model: AppViewModel, onboarding: FirstRunStore?, returnToCaller: (() -> Unit)? = null) {
     com.kigtts.next.ui.media.WebAndroidPermissionHost()
     com.kigtts.next.ui.media.ObserveMediaPreviews(model.mediaRepository)
     val state by model.state.collectAsStateWithLifecycle()
@@ -171,7 +171,8 @@ internal fun KigttsApp(model: AppViewModel, onboarding: FirstRunStore?) {
             CompositionLocalProvider(LocalIconTextMenuEnabled provides false) {
             HomeExitHandler(model.homeExit, state.destination == Destination.Home && !navigation.returningHome &&
                 !state.voiceInputActive && !state.webCanGoBack && !state.subtitleExpanded && state.sidePage == null &&
-                state.panel == null && !state.captionsVisible && !state.quickTextEditing && !inputOverlay, model::message)
+                state.panel == null && !state.captionsVisible && !state.quickTextEditing && !inputOverlay, model::message,
+                returnToCaller = returnToCaller)
             PluginRequests(model, pluginInput, pluginImport, { pluginInput = null }, { pluginImport = null },
                 pluginCapture, { pluginCapture = null })
             com.kigtts.next.ui.plugins.PluginArtworkRequest(model, artworkSelector) { artworkSelector = null }

@@ -115,16 +115,19 @@
         </activity>
         <activity android:name=".MainActivity" android:resizeableActivity="true" android:exported="true" android:launchMode="singleTop" android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.KigttsNext.Starting">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".ExternalOpenActivity" android:exported="true" android:taskAffinity=""
+            android:excludeFromRecents="true" android:theme="@android:style/Theme.NoDisplay">
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="app.kigtts.lhtstudio.com" />
                 <data android:path="/kigtts/open" />
                 <data android:path="/kigtts/quick-text" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -251,7 +254,7 @@
                 <data android:pathSuffix=".kigexpression" />
             </intent-filter>
         </activity>
-        <activity-alias android:name=".ProfileImageOpen" android:targetActivity=".MainActivity"
+        <activity-alias android:name=".ProfileImageOpen" android:targetActivity=".ExternalOpenActivity"
             android:label="@string/save_card_in_kigtts" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

@@ -8,6 +8,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.kigtts.next.state.AppViewModel
 import com.kigtts.next.desktop.DesktopEntry
 import com.kigtts.next.desktop.DesktopUpdates
@@ -24,6 +27,7 @@ import com.kigtts.next.ui.cards.camera.CameraShutterKeys
 import com.kigtts.next.ui.cards.camera.CameraShutterKeyOwner
 
 private const val PENDING_LAUNCH = "pending-launch"
+private const val EXTERNAL_OPEN = "external-open"
 private var hasCreatedMainActivity = false
 
 class MainActivity : ComponentActivity(), CameraShutterKeyOwner {
@@ -37,6 +41,7 @@ class MainActivity : ComponentActivity(), CameraShutterKeyOwner {
             install.lastUpdateTime > install.firstInstallTime && com.kigtts.next.legacy.OriginalPreferences.exists(this))
     }
     private var pendingLaunch = false
+    private var externalOpen by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.Theme_KigttsNext)
@@ -49,20 +54,32 @@ class MainActivity : ComponentActivity(), CameraShutterKeyOwner {
         val startup = NativeStartup(this, coldStart = savedInstanceState == null || !hasCreatedMainActivity)
         hasCreatedMainActivity = true
         pendingLaunch = savedInstanceState?.getBoolean(PENDING_LAUNCH) ?: true
-        setContent { FirstRunHost(model, progress, startup, complete = ::deliverLaunch, exit = ::finish) }
+        val openedFromOutside = isExternalOpen(intent)
+        externalOpen = savedInstanceState?.getBoolean(EXTERNAL_OPEN, openedFromOutside) ?: openedFromOutside
+        setContent {
+            FirstRunHost(model, progress, startup, complete = ::deliverLaunch, exit = ::finish,
+                returnToCaller = if (externalOpen) ::returnToCaller else null)
+        }
         val state = model.state.value
         startup.install(state.theme, state.subtitleAppearance.reducedMotion)
         deliverLaunch()
     }
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putBoolean(PENDING_LAUNCH, pendingLaunch)
+        outState.putBoolean(EXTERNAL_OPEN, externalOpen)
         super.onSaveInstanceState(outState)
     }
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        externalOpen = isExternalOpen(intent)
         pendingLaunch = true
         deliverLaunch()
+    }
+    private fun returnToCaller() {
+        externalOpen = false
+        // An older caller can still address MainActivity directly inside its own task.
+        if (!isTaskRoot || !moveTaskToBack(true)) finish()
     }
     private fun deliverLaunch() {
         if (!pendingLaunch || onboarding.step() != FirstRunStep.COMPLETE) return

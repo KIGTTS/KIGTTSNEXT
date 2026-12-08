@@ -15,7 +15,7 @@ import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class) @Config(sdk = [35])
 class SourceLinkTest {
-    @Test fun kpmLinksResolveToMainActivityFromBrowserAndNfc() {
+    @Test fun kpmLinksResolveToExternalEntryFromBrowserAndNfc() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         fun handlers(action: String, path: String) = context.packageManager.queryIntentActivities(
             Intent(action, Uri.parse("kigtts://source/$path?url=https%3A%2F%2Fexample.org%2Findex.json&package=expo.quicktext"))
@@ -23,8 +23,8 @@ class SourceLinkTest {
                 .setPackage(context.packageName), 0,
         ).map { it.activityInfo.name }
         for (action in listOf(Intent.ACTION_VIEW, NfcAdapter.ACTION_NDEF_DISCOVERED)) {
-            assertEquals(listOf(MainActivity::class.java.name), handlers(action, "open"))
-            assertEquals(listOf(MainActivity::class.java.name), handlers(action, "add"))
+            assertEquals(listOf(ExternalOpenActivity::class.java.name), handlers(action, "open"))
+            assertEquals(listOf(ExternalOpenActivity::class.java.name), handlers(action, "add"))
             assertTrue(handlers(action, "install").isEmpty())
         }
     }

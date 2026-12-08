@@ -23,9 +23,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kigtts.next.state.*
 import com.kigtts.next.ui.components.*
 
-/** Root-only back handling leaves the task in Recents and never terminates the process. */
+/** Home Back honors the user's exit preference unless an external open is in progress. */
 @Composable internal fun HomeExitHandler(preference: HomeExitPreference, enabled: Boolean, hint: (String) -> Unit,
-    leave: (() -> Unit)? = null, now: () -> Long = SystemClock::elapsedRealtime) {
+    leave: (() -> Unit)? = null, now: () -> Long = SystemClock::elapsedRealtime, returnToCaller: (() -> Unit)? = null) {
     val choice by preference.doubleBack.collectAsStateWithLifecycle()
     val gate = remember { HomeExitGate() }
     var asking by remember { mutableStateOf(false) }
@@ -38,8 +38,15 @@ import com.kigtts.next.ui.components.*
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer); gate.reset() }
     }
-    LaunchedEffect(enabled, choice) { gate.reset() }
+    LaunchedEffect(enabled, choice, returnToCaller != null) {
+        gate.reset()
+        if (returnToCaller != null) asking = false
+    }
     BackHandler(enabled && !asking) {
+        if (returnToCaller != null) {
+            returnToCaller()
+            return@BackHandler
+        }
         when (gate.back(choice, now())) {
             HomeExitAction.ASK -> { selection = true; asking = true }
             HomeExitAction.HINT -> hint(copy("feedback.exit_again"))

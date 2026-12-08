@@ -47,6 +47,20 @@ class HomeExitUiTest {
         assertEquals(false, HomeExitPreference(app).doubleBack.value)
         assertEquals(0, leaves); back(); assertEquals(1, leaves)
     }
+    @Test fun externalOpenReturnsOnFirstBackWithoutChangingTheExitPreference() {
+        val preference = HomeExitPreference(app).apply { choose(true) }
+        var returns = 0
+        val hints = mutableListOf<String>()
+        compose.setContent {
+            MaterialTheme {
+                HomeExitHandler(preference, true, { hints += it }, returnToCaller = { returns++ })
+            }
+        }
+        back()
+        assertEquals(1, returns)
+        assertTrue(hints.isEmpty())
+        assertEquals(true, preference.doubleBack.value)
+    }
     @Test fun settingsSwitchPersistsAndChildPageBackDoesNotShowExitDialog() {
         val model = AppViewModel(app)
         model.navigate(Destination.SettingsDetail(SettingsCategory.FEEDBACK))
