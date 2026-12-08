@@ -74,14 +74,16 @@ internal fun PhraseTile(phrase: QuickPhrase, select: () -> Unit, neighbors: Corn
     pressed: Boolean, neighborPressed: Boolean, source: MutableInteractionSource, modifier: Modifier,
     repository: com.kigtts.next.media.MediaRepository, hidden: Boolean = false, elevation: androidx.compose.ui.unit.Dp = 0.dp) {
     val shape = homeCardShape(neighbors, pressed, neighborPressed)
+    val ink = com.kigtts.next.theme.LocalInkScreen.current
     // A local shadow follows the translated floating card. Platform elevation projects
     // against the window light and can separate from a card lifted from the final row.
-    val lifted = if (elevation > 0.dp) Modifier.dropShadow(shape,
+    val lifted = if (!ink && elevation > 0.dp) Modifier.dropShadow(shape,
         Shadow(radius = 12.dp, color = Color.Black.copy(alpha = .2f * (elevation.value / 8f).coerceIn(0f, 1f)),
             offset = DpOffset(0.dp, 4.dp))) else Modifier
     Surface(onClick = feedbackClick(select), interactionSource = source,
         modifier = modifier.then(lifted).homePreviewRegion("phrase/" + phrase.id).then(if (hidden) Modifier.clearAndSetSemantics {} else Modifier.testTag("quick-phrase-" + phrase.id)),
-        color = quickPhraseColor(phrase), contentColor = quickPhraseContentColor(phrase), shape = shape) {
+        color = quickPhraseColor(phrase), contentColor = quickPhraseContentColor(phrase), shape = shape,
+        border = if (ink) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface) else null) {
         Box(Modifier.fillMaxSize()) {
         com.kigtts.next.ui.media.PhraseMediaBackdrop(phrase, repository, Modifier.matchParentSize(), quickPhraseColor(phrase))
         QuickPhraseText(phrase, Modifier.fillMaxHeight().fillMaxWidth(if (phrase.mediaId == null) 1f else .60f)

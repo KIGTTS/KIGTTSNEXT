@@ -1,6 +1,7 @@
 package com.kigtts.next
 
 import android.app.Application
+import androidx.compose.ui.graphics.Color
 import androidx.test.core.app.ApplicationProvider
 import com.kigtts.next.theme.*
 import org.junit.Assert.*
@@ -12,6 +13,40 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class ThemeSettingsTest {
+    @Test fun inkModeKeepsAppearancePreferencesAndUsesOnlyBlackAndWhiteRoles() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val store = ThemeSettingsStore(app)
+        val original = ThemeSettings(mode = ThemeMode.LIGHT, seed = 0xffcc4488, background = "picture.webp",
+            backgroundSeed = 0xff339922, backgroundColorEnabled = true, wallpaperEnabled = true,
+            contrast = ContrastLevel.HIGH, font = "font.ttf", fontWeight = 640, cornerLevel = CornerLevel.SMALL)
+        val settings = original.copy(inkScreen = true)
+        store.save(settings)
+        assertEquals(settings, store.load())
+        assertNull(settings.visibleBackground)
+        assertFalse(settings.usesWallpaperColors)
+        for (dark in listOf(false, true)) {
+            val colors = themeColors(settings, wallpaperColors = themeColors(original), isDark = dark)
+            assertEquals(if (dark) Color.Black else Color.White, colors.background)
+            assertEquals(if (dark) Color.White else Color.Black, colors.onSurface)
+            val webColors = com.kigtts.next.media.webThemeColors(colors)
+            assertTrue(webColors.values.all { it in setOf("#000000", "#ffffff") })
+        }
+        store.save(settings.copy(inkScreen = false))
+        assertEquals(original, store.load())
+    }
+
+    @Test fun motionOverrideTracksThePreferenceAndRestoresTheSystemScale() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val settings = ThemeSettingsStore(app)
+        val duration = AppMotionScale(app)
+        val systemScale = duration.scaleFactor
+        settings.save(ThemeSettings(inkScreen = true))
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+        assertEquals(0f, duration.scaleFactor, 0f)
+        settings.save(ThemeSettings())
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+        assertEquals(systemScale, duration.scaleFactor, 0f)
+    }
     @Test fun appearanceRoundTripsIncludingWallpaperToggle() {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val settings = ThemeSettings(seed = 0xFF6750A4, contrast = ContrastLevel.MEDIUM, deeperDark = true, cornerLevel = CornerLevel.MEDIUM, wallpaperEnabled = true, mode = ThemeMode.LIGHT)

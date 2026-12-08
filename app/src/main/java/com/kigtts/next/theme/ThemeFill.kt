@@ -15,7 +15,8 @@ import androidx.compose.ui.graphics.drawOutline
 /** Cache the shape separately, then repaint its current role without restarting its motion. */
 @Composable internal fun Modifier.themeFill(shape: Shape = RectangleShape, color: (ColorScheme) -> Color): Modifier {
     val paint = LocalThemePaint.current
-    val fallback = color(MaterialTheme.colorScheme)
+    val requested = color(MaterialTheme.colorScheme)
+    val fallback = if (LocalInkScreen.current && requested.alpha > 0f) requested.copy(alpha = 1f) else requested
     val animated = if (paint == null) null else remember(paint, color) { derivedStateOf { color(paint.palette.colors) } }
     return drawWithCache {
         val outline = shape.createOutline(size, layoutDirection, this)

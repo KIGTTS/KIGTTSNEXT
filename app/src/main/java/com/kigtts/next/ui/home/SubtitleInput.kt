@@ -57,7 +57,7 @@ internal fun SubtitleInput(state: AppState, model: AppViewModel, style: TextStyl
     val focused by interactions.collectIsFocusedAsState()
     val windowFocused = LocalWindowInfo.current.isWindowFocused
     val nativeSelection = state.editorValue.composition != null || !state.editorValue.selection.collapsed
-    val reduced = state.subtitleAppearance.reducedMotion
+    val reduced = state.reducedUiMotion
     // A presentation revision and its measured paragraph must arrive together.
     val currentLayout = layout?.takeIf { it.layoutInput.text.text == state.editorText }
     val motion = rememberSubtitleGlyphMotion(currentLayout, width, height, alignment, state.editorValue.selection.min, !nativeSelection,

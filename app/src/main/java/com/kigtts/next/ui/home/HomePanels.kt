@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.kigtts.next.state.*
 import com.kigtts.next.ui.components.*
+import com.kigtts.next.theme.inkControl
 
 @Composable
 fun HomePanels(state: AppState, phrases: List<QuickPhrase>, categories: List<String>, model: AppViewModel, motion: HomeSheetMotion,
@@ -29,8 +30,9 @@ fun HomePanels(state: AppState, phrases: List<QuickPhrase>, categories: List<Str
     val shape = homeCardShape(CornerNeighbors(above = motion.panel != null))
     Box(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
         .heightFrom { motion.height }.testTag("home-sheet").homePreviewRegion("phrases")) {
-        Box(Modifier.matchParentSize().testTag("sheet-background")) {
-            if (state.panel != null || backdropVisible) {
+        val outline = Modifier.matchParentSize().testTag("sheet-background")
+        Box(if (state.theme.inkScreen) outline.inkControl(shape) else outline) {
+            if (!state.theme.inkScreen && (state.panel != null || backdropVisible)) {
                 com.kigtts.next.theme.DrawerBackdrop(state.theme, Modifier.matchParentSize()
                     .drawSheet(shape) { background.value })
             }

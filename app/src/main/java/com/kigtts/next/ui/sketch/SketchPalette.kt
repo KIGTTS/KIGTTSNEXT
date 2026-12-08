@@ -1,5 +1,7 @@
 package com.kigtts.next.ui.sketch
 
+import com.kigtts.next.ui.components.TonalActionIconButton
+
 import com.kigtts.next.i18n.rememberUiCopy
 
 import com.kigtts.next.ui.components.feedbackClick
@@ -34,7 +36,7 @@ fun SketchPalette(current: Long, select: (Long) -> Unit, openPicker: () -> Unit)
         Text(copy("sketch.pen_color"), style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            FilledTonalIconButton(onClick = feedbackClick(openPicker), modifier = Modifier.size(48.dp).testTag("current-sketch-color")) {
+            TonalActionIconButton(onClick = feedbackClick(openPicker), modifier = Modifier.size(48.dp).testTag("current-sketch-color")) {
                 Box(Modifier.size(32.dp).background(Color(current), CircleShape)
                     .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape), contentAlignment = Alignment.Center) {
                     Icon(Icons.Default.Colorize, copy("sketch.current_color"), Modifier.size(18.dp),

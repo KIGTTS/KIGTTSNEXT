@@ -282,6 +282,8 @@
   "appearance.background_image": "Background image",
   "appearance.background_dim": "Background dimming",
   "appearance.other_pages": "Show the background on other pages",
+  "appearance.ink_screen": "E-ink mode",
+  "appearance.ink_screen.hint": "Use black-and-white outlines and turn off theme colors, backgrounds and animations",
   "appearance.display_shapes": "Display and shapes",
   "appearance.contrast": "Contrast",
   "appearance.contrast.hint": "Make text easier to read",

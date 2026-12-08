@@ -55,6 +55,10 @@ private val compactForegrounds: List<(ThemePalette) -> Color> = listOf({ it.cont
     style: TextStyle = LocalTextStyle.current, maxLines: Int = Int.MAX_VALUE, overflow: TextOverflow = TextOverflow.Clip,
     textAlign: TextAlign? = null) {
     val tint = if (color != Color.Unspecified) color else if (style.color != Color.Unspecified) style.color else LocalContentColor.current
+    if (LocalInkScreen.current) {
+        Text(text, modifier, color = inkForeground(tint), style = style, maxLines = maxLines, overflow = overflow, textAlign = textAlign)
+        return
+    }
     val live = rememberThemeTint(tint)
     if (live == null) Text(text, modifier, color = color, style = style, maxLines = maxLines, overflow = overflow, textAlign = textAlign)
     else BasicText(text, modifier, style = if (textAlign == null) style else style.copy(textAlign = textAlign),
@@ -66,9 +70,23 @@ private val compactForegrounds: List<(ThemePalette) -> Color> = listOf({ it.cont
 
 @Composable internal fun ThemeIcon(painter: Painter, contentDescription: String?, modifier: Modifier = Modifier,
     tint: Color = LocalContentColor.current) {
+    if (LocalInkScreen.current) {
+        Icon(painter, contentDescription, modifier, inkForeground(tint))
+        return
+    }
     val live = rememberThemeTint(tint)
     if (live == null) Icon(painter, contentDescription, modifier, tint)
     else Icon(remember(painter, live) { ThemeTintPainter(painter, live) }, contentDescription, modifier, Color.Unspecified)
+}
+
+@Composable
+private fun inkForeground(color: Color): Color {
+    if (color == Color.Unspecified) return MaterialTheme.colorScheme.onSurface
+    val opaque = color.copy(alpha = 1f)
+    return when (opaque) {
+        Color.Black, Color.White -> opaque
+        else -> MaterialTheme.colorScheme.onSurface
+    }
 }
 
 private val iconFilters = LruCache<Color, ColorFilter>(32)

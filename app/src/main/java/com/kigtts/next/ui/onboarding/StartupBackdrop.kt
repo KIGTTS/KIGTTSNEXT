@@ -16,7 +16,7 @@ import kotlinx.coroutines.withContext
 
 @Composable
 internal fun rememberStartupBackdropReady(settings: ThemeSettings, home: Boolean, secondary: Boolean): Boolean {
-    val asset = settings.background?.takeIf { settings.backgroundDim < 1f } ?: return true
+    val asset = settings.visibleBackground?.takeIf { settings.backgroundDim < 1f } ?: return true
     val context = LocalContext.current.applicationContext
     val layers = remember(home, secondary, settings.secondaryPageBackground) {
         buildList {

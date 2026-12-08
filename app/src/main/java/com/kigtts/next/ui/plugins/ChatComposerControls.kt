@@ -1,5 +1,7 @@
 package com.kigtts.next.ui.plugins
 
+import com.kigtts.next.ui.components.ActionButton
+
 import com.kigtts.next.i18n.uiText
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.*
@@ -75,7 +77,7 @@ import com.kigtts.plugin.api.*
                         Text(approval.title, style = MaterialTheme.typography.titleSmall)
                         if (approval.detail.isNotBlank()) Text(approval.detail, style = MaterialTheme.typography.bodySmall, maxLines = 5)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Button(onClick = feedbackClick { invoke(approval.approveAction, mapOf("_agentApprove" to "true")) }, enabled = enabled,
+                            ActionButton(onClick = feedbackClick { invoke(approval.approveAction, mapOf("_agentApprove" to "true")) }, enabled = enabled,
                                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp, pressedElevation = 1.dp)) {
                                 Icon(Icons.Default.Check, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(uiText("chat.approve"))
                             }

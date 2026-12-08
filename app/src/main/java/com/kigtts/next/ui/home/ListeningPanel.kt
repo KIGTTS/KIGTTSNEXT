@@ -63,7 +63,7 @@ fun ListeningPanel(state: AppState, model: AppViewModel, maximum: Float, singleL
         Box(Modifier.fillMaxWidth().weight(1f)) {
             if (custom?.replaceContent != true) ListeningCaptionContent(state.transcript, state.captionTextSize, singleLine,
                 Modifier.fillMaxSize().subtitleZoom(model) { model.setCaptionTextSize(model.state.value.captionTextSize * it) },
-                finalOnly = state.recognitionFinalOnly, reducedMotion = state.subtitleAppearance.reducedMotion,
+                finalOnly = state.recognitionFinalOnly, reducedMotion = state.reducedUiMotion,
                 animateReflow = state.subtitleAppearance.displayReflow)
             custom?.let { selected -> key(selected.owner, selected.pageId, selected.plugin) {
                 PluginListeningPanel(selected, state, model, Modifier.fillMaxSize())

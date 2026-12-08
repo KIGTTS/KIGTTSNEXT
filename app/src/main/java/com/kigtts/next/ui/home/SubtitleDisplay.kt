@@ -40,9 +40,9 @@ fun SubtitleDisplay(state: AppState, model: AppViewModel, text: String, style: T
     val fitted = style.copy(fontSize = stableSubtitleFontSize(paragraph, style, width, height).sp,
         color = if (themeOwned) Color.Unspecified else textColor)
     val fade = rememberSubtitlePresentation(SubtitleRenderFrame(paragraph, fitted, placeholder, state.subtitleRevision),
-        state.subtitleAppearance.reducedMotion)
+        state.reducedUiMotion)
     val alignment = state.subtitleAppearance.alignment.boxAlignment
-    val entryLift = if (state.subtitleAppearance.reducedMotion) 0f else with(LocalDensity.current) { 8.dp.toPx() }
+    val entryLift = if (state.reducedUiMotion) 0f else with(LocalDensity.current) { 8.dp.toPx() }
     Box(Modifier.fillMaxSize().testTag("subtitle-text-transition"), contentAlignment = alignment) {
         if (fade.alpha.value < 1f) fade.leaving.forEach { old ->
             val outgoingTint = (if (old.frame.placeholder) hintTint else bodyTint)
@@ -59,7 +59,7 @@ fun SubtitleDisplay(state: AppState, model: AppViewModel, text: String, style: T
             translationY = entryLift * (1f - fade.alpha.value)
         }.then(if (placeholder && paragraph.isNotEmpty()) Modifier.testTag("subtitle-placeholder") else Modifier)) {
             SubtitleDisplayParagraph(paragraph, fitted, width, height, alignment,
-                animateReflow = state.subtitleAppearance.displayReflow && !state.subtitleAppearance.reducedMotion,
+                animateReflow = state.subtitleAppearance.displayReflow && !state.reducedUiMotion,
                 model = model, tint = if (placeholder) hintTint else bodyTint)
         }
     }

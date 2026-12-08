@@ -1,5 +1,7 @@
 package com.kigtts.next.ui.identity
 
+import com.kigtts.next.ui.components.TonalActionButton
+
 import com.kigtts.next.i18n.rememberUiCopy
 import com.kigtts.next.i18n.uiText
 import androidx.compose.foundation.layout.*
@@ -133,7 +135,7 @@ internal fun PersonalCardsScreen(model: AppViewModel, initiallyEditing: Boolean 
                 OutlinedButton(feedbackClick { if (displayed.tiles.size < 24) addingTile = true else model.message(copy("profile.tile_limit")) },
                     Modifier.fillMaxWidth().testTag("profile-add-tile")) { Icon(Icons.Default.Add, null); Text(uiText("profile.add_tile")) }
             }
-        } ?: FilledTonalButton(feedbackClick(::begin), Modifier.fillMaxWidth()) {
+        } ?: TonalActionButton(feedbackClick(::begin), Modifier.fillMaxWidth()) {
             Icon(Icons.Default.Add, null)
             Text(uiText("profile.create"))
         }

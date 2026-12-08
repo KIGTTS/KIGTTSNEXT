@@ -1,5 +1,9 @@
 package com.kigtts.next.ui.cards.camera
 
+import com.kigtts.next.ui.components.FilledActionIconButton
+
+import com.kigtts.next.ui.components.TonalActionIconButton
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -38,10 +42,10 @@ internal fun CameraScanTargets(frame: CameraCodeFrame, dismiss: () -> Unit, choo
         frame.codes.forEachIndexed { index, code -> code.center?.let { point ->
             val x = ((maxWidth - width) / 2 + width * point.x - 22.dp).coerceIn(0.dp, (maxWidth - 44.dp).coerceAtLeast(0.dp))
             val y = ((maxHeight - height) / 2 + height * point.y - 22.dp).coerceIn(0.dp, (maxHeight - 44.dp).coerceAtLeast(0.dp))
-            FilledIconButton(feedbackClick { choose(code.text) }, Modifier.offset(x, y).size(44.dp)
+            FilledActionIconButton(feedbackClick { choose(code.text) }, Modifier.offset(x, y).size(44.dp)
                 .testTag("camera-scan-target/$index"), shape = CircleShape) { Icon(Icons.AutoMirrored.Filled.ArrowForward, copy.text("camera.status_qr", "number" to (index + 1).toString())) }
         } }
-        FilledTonalIconButton(feedbackClick(dismiss), Modifier.align(Alignment.TopEnd).padding(8.dp).testTag("camera-scan-resume")) {
+        TonalActionIconButton(feedbackClick(dismiss), Modifier.align(Alignment.TopEnd).padding(8.dp).testTag("camera-scan-resume")) {
             Icon(Icons.Default.Close, copy.text("camera.scan_again"))
         }
     }

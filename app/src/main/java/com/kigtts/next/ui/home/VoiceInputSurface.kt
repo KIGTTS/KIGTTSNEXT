@@ -25,7 +25,7 @@ internal fun VoiceInputSurface(state: AppState, model: AppViewModel) {
     LaunchedEffect(state.voiceInputActive, state.continuousRecognition, gesture.pendingRelease) {
         model.dispatchVoiceGestureRelease()
     }
-    val reducedMotion = state.subtitleAppearance.reducedMotion
+    val reducedMotion = state.reducedUiMotion
     AnimatedVisibility(state.voiceInputActive && !state.continuousRecognition,
         enter = if (reducedMotion) EnterTransition.None else fadeIn(tween(160)) + slideInVertically(tween(200, easing = FastOutSlowInEasing)) { it / 12 },
         exit = if (reducedMotion) ExitTransition.None else fadeOut(tween(120)) + slideOutVertically(tween(170, easing = FastOutSlowInEasing)) { it / 12 }) {

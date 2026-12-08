@@ -1,5 +1,7 @@
 package com.kigtts.next.ui.plugins
 
+import com.kigtts.next.ui.components.TonalActionButton
+
 import com.kigtts.next.i18n.uiText
 
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -61,7 +63,7 @@ internal fun ExternalFilePrompt(model: AppViewModel) {
                     VoiceImportAction.ENABLE -> "启用引擎"
                     null -> if (current.kind == ExternalFileType.EXPRESSION) uiText("expression.install_action") else if (current.error != null) "重试" else if (current.kind.isVoice) "导入" else "继续"
                 }
-                FilledTonalButton(onClick = dialogFeedbackClick {
+                TonalActionButton(onClick = dialogFeedbackClick {
                     when (current.engineAction) {
                         VoiceImportAction.INSTALL -> coordinator.openEngineMarket()
                         VoiceImportAction.ENABLE -> coordinator.enableEngine()

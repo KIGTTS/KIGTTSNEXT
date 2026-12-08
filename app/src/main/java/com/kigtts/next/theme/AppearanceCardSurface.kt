@@ -23,6 +23,12 @@ import androidx.compose.ui.platform.testTag
     val background = LocalSecondaryBackground.current
     val density = LocalDensity.current
     val large = MaterialTheme.shapes.large
+    if (LocalInkScreen.current) {
+        val outline = shape ?: large
+        Surface(modifier.inkControl(outline), shape = outline, color = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onSurface, content = content)
+        return
+    }
     val outer = if (shape == null && large is RoundedCornerShape && large.topStart == large.topEnd &&
         large.topStart == large.bottomStart && large.topStart == large.bottomEnd) {
         val corner = animateDpAsState(with(density) { large.topStart.toPx(Size.Zero, density).toDp() },

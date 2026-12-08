@@ -88,6 +88,7 @@ data class AppState(
     internal val mediaSingleRow: Boolean = false,
     internal val webFullscreenOwner: Any? = null,
 ) {
+    val reducedUiMotion: Boolean get() = theme.inkScreen || subtitleAppearance.reducedMotion
     val editorText: String get() = editorValue.text
     internal val fullscreen: Boolean get() = forcedFullscreen || webFullscreenOwner != null
     val subtitleExpanded: Boolean get() = editing || fullscreen || mediaEditing

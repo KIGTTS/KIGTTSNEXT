@@ -1,5 +1,7 @@
 package com.kigtts.next.recovery
 
+import com.kigtts.next.ui.components.TonalActionButton
+
 import com.kigtts.next.i18n.uiText
 
 import androidx.compose.foundation.layout.*
@@ -29,7 +31,7 @@ import kotlinx.coroutines.launch
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             if (state.restoring) LinearProgressIndicator(Modifier.fillMaxWidth())
         } }, confirmButton = { Column(Modifier.fillMaxWidth()) {
-            FilledTonalButton(feedbackClick { if (!state.restoring) restore() }, Modifier.fillMaxWidth()) { Text(uiText("recovery.restore")) }
+            TonalActionButton(feedbackClick { if (!state.restoring) restore() }, Modifier.fillMaxWidth()) { Text(uiText("recovery.restore")) }
             MotionTextButton(dialogFeedbackClick { if (!state.restoring) manage() }, Modifier.fillMaxWidth()) { Text(uiText("recovery.manage")) }
             MotionTextButton(dialogFeedbackClick { if (!state.restoring) enter() }, Modifier.fillMaxWidth()) { Text(uiText("recovery.enter")) }
         } })

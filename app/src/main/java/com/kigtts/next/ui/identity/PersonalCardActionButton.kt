@@ -1,6 +1,8 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 package com.kigtts.next.ui.identity
 
+import com.kigtts.next.ui.components.TonalActionIconButton
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
@@ -30,7 +32,7 @@ import com.kigtts.next.ui.components.*
     }
     val press = rememberImmediateButtonPress(remember { MutableInteractionSource() })
     IconActionHint(label) {
-        FilledTonalIconButton(onClick = feedbackClick { press.click(); click() },
+        TonalActionIconButton(onClick = feedbackClick { press.click(); click() },
             modifier = bounds.iconLongAction(true, null).immediateButtonPress(press)
                 .semantics { contentDescription = label },
             interactionSource = press.native,

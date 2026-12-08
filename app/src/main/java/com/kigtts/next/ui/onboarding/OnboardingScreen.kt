@@ -2,6 +2,10 @@
 
 package com.kigtts.next.ui.onboarding
 
+import com.kigtts.next.ui.components.TonalActionButton
+
+import com.kigtts.next.ui.components.ActionButton
+
 import android.animation.ValueAnimator
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
@@ -207,7 +211,7 @@ internal fun OnboardingScreen(progress: FirstRunStore, settings: ThemeSettings, 
                     .graphicsLayer { alpha = entrance.value },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Button(
+                ActionButton(
                     onClick = feedbackClick {
                         if (pager.isScrollInProgress) return@feedbackClick
                         val current = pager.settledPage
@@ -310,7 +314,7 @@ private fun OnboardingRecommendations() {
 private fun OnboardingLanguage(language: UiLanguage, change: (UiLanguage) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        FilledTonalButton(
+        TonalActionButton(
             onClick = feedbackClick { expanded = true },
             modifier = Modifier.testTag("onboarding-language"),
             shapes = expressivePillShapes(),

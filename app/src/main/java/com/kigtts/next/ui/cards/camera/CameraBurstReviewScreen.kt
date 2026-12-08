@@ -1,5 +1,7 @@
 package com.kigtts.next.ui.cards.camera
 
+import com.kigtts.next.ui.components.ActionButton
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -52,7 +54,7 @@ internal fun CameraBurstReviewScreen(review: CardBurstReview, busy: Boolean, sav
                 horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 MotionTextButton(feedbackClick { saveIndices(review.photos.indices.toList()) }, enabled = !busy,
                     modifier = Modifier.testTag("burst-save-all")) { Text(copy.text("camera.save_all")) }
-                Button(feedbackClick { saveIndices(selected) }, enabled = !busy && selected.isNotEmpty(),
+                ActionButton(feedbackClick { saveIndices(selected) }, enabled = !busy && selected.isNotEmpty(),
                     shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f).testTag("burst-print-selected")) {
                     if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                     else Icon(Icons.Default.SaveAlt, null, Modifier.size(20.dp))

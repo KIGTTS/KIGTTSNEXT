@@ -22,7 +22,7 @@ internal data class DesktopAppearance(val colors: ColorScheme, val corner: Corne
             val settings = ThemeSettingsStore(context).load()
             val systemDark = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
             val dark = settings.mode.usesDark(systemDark)
-            val wallpaper = if (settings.wallpaperEnabled && Build.VERSION.SDK_INT >= 31) {
+            val wallpaper = if (settings.usesWallpaperColors && Build.VERSION.SDK_INT >= 31) {
                 if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
             } else null
             return DesktopAppearance(themeColors(settings, wallpaper, dark), settings.cornerLevel)

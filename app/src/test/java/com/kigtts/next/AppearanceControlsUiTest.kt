@@ -13,6 +13,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color as ComposeColor
+import androidx.compose.ui.graphics.asImageBitmap
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.kigtts.next.theme.*
 import com.kigtts.next.ui.settings.*
@@ -27,6 +28,30 @@ import org.robolectric.annotation.*
 @GraphicsMode(GraphicsMode.Mode.NATIVE) @LooperMode(LooperMode.Mode.PAUSED)
 class AppearanceControlsUiTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    @Test fun inkModeCanBeToggledAndLeavesPicturesInColor() {
+        var settings by mutableStateOf(ThemeSettings(mode = ThemeMode.LIGHT, seed = 0xffff4488))
+        val source = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.BLUE) }
+        compose.setContent {
+            KigttsTheme(settings) {
+                Column {
+                    com.kigtts.next.ui.settings.AppearanceDisplaySettings(settings) { settings = it }
+                    Box(Modifier.size(64.dp).background(MaterialTheme.colorScheme.background).testTag("ink-sample")) {
+                        androidx.compose.foundation.Image(source.asImageBitmap(), null, Modifier.size(32.dp))
+                    }
+                }
+            }
+        }
+        compose.onNodeWithContentDescription("墨水屏模式").assertIsOff().performClick().assertIsOn()
+        compose.onNodeWithText("对比度").assertDoesNotExist()
+        val png = "build/previews/ink-picture-and-background.png"
+        compose.onNodeWithTag("ink-sample").captureRoboImage(png)
+        val bitmap = android.graphics.BitmapFactory.decodeFile(png)
+        assertEquals(Color.BLUE, bitmap.getPixel(8, 8))
+        assertEquals(Color.WHITE, bitmap.getPixel(bitmap.width - 4, bitmap.height - 4))
+        compose.onNodeWithContentDescription("墨水屏模式").performClick().assertIsOff()
+        compose.onNodeWithText("对比度").assertExists()
+        assertEquals(0xffff4488, settings.seed)
+    }
     @Test fun outerSettingsCardDrawsIntermediateCornersWhenTheRadiusDecreases() {
         var settings by mutableStateOf(ThemeSettings(cornerLevel = CornerLevel.LARGE))
         compose.setContent {

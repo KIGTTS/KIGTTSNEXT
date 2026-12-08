@@ -14,15 +14,36 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 private val defaultWebPrimary = "#%06x".format(Locale.ROOT, DEFAULT_THEME_SEED and 0xFFFFFF)
+private val inkScreenCss = """
+    :root[data-kigtts-ink-screen], [data-kigtts-ink-screen] body {
+      background-color: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface);
+    }
+    [data-kigtts-ink-screen] *, [data-kigtts-ink-screen] ::before, [data-kigtts-ink-screen] ::after {
+      animation: none !important; transition: none !important; scroll-behavior: auto !important;
+    }
+    [data-kigtts-ink-screen] :is(button, input, textarea, select, [role=button], .m3e-card) {
+      background-color: var(--md-sys-color-surface) !important; color: var(--md-sys-color-on-surface) !important;
+      border: 1px solid var(--md-sys-color-on-surface) !important; border-radius: var(--kigtts-corner) !important;
+      opacity: 1 !important; box-shadow: none !important; transform: none !important;
+    }
+    [data-kigtts-ink-screen] :is([aria-pressed=true], [aria-selected=true], :focus-visible) {
+      outline: 1px solid var(--md-sys-color-on-surface);
+    }
+""".trimIndent()
 
 /** Theme tokens only; no user text, cookies or host settings are exposed to page scripts. */
-data class WebTheme(val dark: Boolean = false, val colors: Map<String, String> = mapOf("primary" to defaultWebPrimary, "on-primary" to "#ffffff", "surface" to "#f4fafb", "on-surface" to "#171d1e"), val corner: Int = 24) {
-    fun json() = JSONObject().put("dark", dark).put("colors", JSONObject(colors)).put("corner", corner)
+data class WebTheme(val dark: Boolean = false, val colors: Map<String, String> = mapOf("primary" to defaultWebPrimary, "on-primary" to "#ffffff", "surface" to "#f4fafb", "on-surface" to "#171d1e"), val corner: Int = 24, val inkScreen: Boolean = false) {
+    fun json() = JSONObject().put("dark", dark).put("colors", JSONObject(colors)).put("corner", corner).put("inkScreen", inkScreen)
     fun css() = ":root{color-scheme:${if (dark) "dark" else "light"};" + colors.entries.joinToString("") { "--md-sys-color-${it.key}:${it.value};" } +
         "--kigtts-primary:var(--md-sys-color-primary);--kigtts-surface:var(--md-sys-color-surface);--kigtts-on-surface:var(--md-sys-color-on-surface);--kigtts-corner:${corner}px;}"
     fun script() = """(()=>{if(window!==window.top)return;const t=${json()};Object.freeze(t.colors);window.KigttsTheme=Object.freeze(t);
       const apply=()=>{const r=document.documentElement;if(!r)return false;
         r.dataset.kigttsTheme=t.dark?'dark':'light';r.style.colorScheme=t.dark?'dark':'light';
+        let inkStyle=r.querySelector('style[data-kigtts-ink-style]');
+        if(t.inkScreen){r.setAttribute('data-kigtts-ink-screen','');if(!inkStyle){
+          inkStyle=document.createElement('style');inkStyle.setAttribute('data-kigtts-ink-style','');
+          inkStyle.textContent=${JSONObject.quote(inkScreenCss)};r.appendChild(inkStyle);}}
+        else{r.removeAttribute('data-kigtts-ink-screen');if(inkStyle)inkStyle.remove();}
         for(const [role,value] of Object.entries(t.colors))r.style.setProperty('--md-sys-color-'+role,value);
         for(const role of ['primary','surface','on-surface'])r.style.setProperty('--kigtts-'+role,'var(--md-sys-color-'+role+')');
         r.style.setProperty('--kigtts-corner',t.corner+'px');return true;};

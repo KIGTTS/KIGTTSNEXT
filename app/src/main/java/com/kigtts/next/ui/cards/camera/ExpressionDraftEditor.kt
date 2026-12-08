@@ -1,6 +1,8 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 package com.kigtts.next.ui.cards.camera
 
+import com.kigtts.next.ui.components.ActionButton
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
@@ -165,7 +167,7 @@ internal fun ExpressionDraftEditor(draft: ExpressionEffect, saving: Boolean, loa
         ExpressionSlider("y", layer.y, -1f..1f) { edit(layer.copy(y = it)) }
         ExpressionSlider("rotation", layer.rotation, -180f..180f) { edit(layer.copy(rotation = it)) }
         ExpressionSlider("opacity", layer.opacity, .1f..1f) { edit(layer.copy(opacity = it)) }
-        Button(save, Modifier.align(Alignment.End), enabled = draft.name.isNotBlank() && !saving && !loading) {
+        ActionButton(save, Modifier.align(Alignment.End), enabled = draft.name.isNotBlank() && !saving && !loading) {
             Text(uiText("action.save"))
         }
     }

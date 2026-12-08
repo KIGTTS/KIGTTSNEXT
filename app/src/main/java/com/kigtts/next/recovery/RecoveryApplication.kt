@@ -24,6 +24,7 @@ class RecoveryApplication : Application() {
             manager.runningAppProcesses?.firstOrNull { it.pid == android.os.Process.myPid() }?.processName ?: packageName
         }
         handlesDesktop = process == packageName
+        if (handlesDesktop) com.kigtts.next.theme.installInkScreenMotion(this)
         if (handlesDesktop && Build.VERSION.SDK_INT >= 31) runCatching {
             WallpaperManager.getInstance(this).addOnColorsChangedListener({ _, which ->
                 if (which and WallpaperManager.FLAG_SYSTEM != 0) DesktopUpdates.refresh(this)

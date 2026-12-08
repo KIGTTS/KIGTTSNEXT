@@ -282,6 +282,8 @@
   "appearance.background_image": "背景画像",
   "appearance.background_dim": "背景を暗くする",
   "appearance.other_pages": "ほかの画面にも背景を表示",
+  "appearance.ink_screen": "電子ペーパーモード",
+  "appearance.ink_screen.hint": "白黒の枠線を使い、テーマカラー、背景画像、アニメーションを無効にします",
   "appearance.display_shapes": "表示と形状",
   "appearance.contrast": "コントラスト",
   "appearance.contrast.hint": "文字を読みやすくする",

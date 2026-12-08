@@ -1,6 +1,8 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 package com.kigtts.next.ui.cards
 
+import com.kigtts.next.ui.components.ActionButton
+
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -16,7 +18,7 @@ internal fun CardPreviewButton(label: String, icon: ImageVector, click: () -> Un
     val press = rememberImmediateButtonPress(remember { MutableInteractionSource() })
     LaunchedEffect(enabled) { if (!enabled) press.cancel() }
     val colors = if (primary) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors()
-    Button(onClick = { press.click(); click() }, modifier = modifier.height(52.dp)
+    ActionButton(onClick = { press.click(); click() }, modifier = modifier.height(52.dp)
         .then(if (enabled) Modifier.immediateButtonPress(press) else Modifier), enabled = enabled,
         colors = (if (closing) colors.keepColorsWhenLocked() else colors).animateEnabled(enabled),
         shapes = ButtonDefaults.shapes(), interactionSource = press.native) {

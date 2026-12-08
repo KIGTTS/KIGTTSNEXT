@@ -1,5 +1,7 @@
 package com.kigtts.next.ui.home
 
+import com.kigtts.next.ui.components.ActionButton
+
 import com.kigtts.next.i18n.uiText
 
 import androidx.compose.foundation.layout.*
@@ -32,7 +34,7 @@ fun QuickTextSelectorDialog(
         onDismissRequest = onDismiss,
         dismissButton = { TextButton(onClick = dialogFeedbackClick(onDismiss)) { Text(uiText("action.cancel")) } },
         confirmButton = {
-            Button(enabled = selected.any { it in existing }, onClick = dialogFeedbackClick {
+            ActionButton(enabled = selected.any { it in existing }, onClick = dialogFeedbackClick {
                 onConfirm(phrases.filter { it.id in selected }.map { it.id })
             }) { Text(if (request.mode == QuickTextSelectionMode.SINGLE) uiText("action.select") else uiText("action.done")) }
         },

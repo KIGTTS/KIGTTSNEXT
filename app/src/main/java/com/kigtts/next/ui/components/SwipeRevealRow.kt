@@ -1,6 +1,8 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 package com.kigtts.next.ui.components
 
+import com.kigtts.next.ui.components.TonalActionIconButton
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -143,7 +145,7 @@ internal fun revealVisibleActions(actions: List<RevealAction>, slots: Int, more:
             val colors = if (action.destructive) IconButtonDefaults.filledIconButtonColors(
                 containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer)
                 else IconButtonDefaults.filledTonalIconButtonColors()
-            FilledTonalIconButton(onClick = feedbackClick { if (action.id == MORE) menu = true else invoke(action.id) },
+            TonalActionIconButton(onClick = feedbackClick { if (action.id == MORE) menu = true else invoke(action.id) },
                 shapes = IconButtonDefaults.shapes(),
                 enabled = enabled, colors = colors,
                 modifier = Modifier.fillMaxSize().testTag(if (action.id == MORE) "reveal-overflow/$id" else "reveal-action/$id/${action.id}")) {

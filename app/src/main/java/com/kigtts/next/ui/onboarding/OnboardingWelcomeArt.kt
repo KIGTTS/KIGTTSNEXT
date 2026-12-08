@@ -33,11 +33,13 @@ internal fun OnboardingWelcomeArt(modifier: Modifier, active: Boolean, reducedMo
     val owner = LocalLifecycleOwner.current
     val drawing by WelcomeIllustration.drawings.collectAsState()
     val motion = remember { WelcomeMotion() }
+    val ink = com.kigtts.next.theme.LocalInkScreen.current
+    val still = remember { WelcomePose(alpha = 1f) }
     val description = uiText("onboarding.welcome.art")
     LaunchedEffect(context) { WelcomeIllustration.prepare(context) }
     val present = drawing != null
-    LaunchedEffect(present, active, reducedMotion, owner, tilt) {
-        if (!present || !active) return@LaunchedEffect
+    LaunchedEffect(present, active, reducedMotion, owner, tilt, ink) {
+        if (!present || !active || ink) return@LaunchedEffect
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             var previous = withFrameNanos { it }
             while (true) withInfiniteAnimationFrameNanos { frame ->
@@ -50,9 +52,11 @@ internal fun OnboardingWelcomeArt(modifier: Modifier, active: Boolean, reducedMo
     val artwork = drawing
     val interactive = artwork?.layers?.isNotEmpty() == true
     Box(modifier, contentAlignment = Alignment.Center) {
-        Box(Modifier.aspectRatio(WELCOME_ART_ASPECT).clipToBounds().then(if (interactive) Modifier.semantics { contentDescription = description }.interactWithWelcome(motion) else Modifier)) {
+        Box(Modifier.aspectRatio(WELCOME_ART_ASPECT).clipToBounds()
+            .semantics { contentDescription = description }
+            .then(if (interactive && !ink) Modifier.interactWithWelcome(motion) else Modifier)) {
             if (artwork != null) Box(Modifier.matchParentSize().graphicsLayer {
-                val pose = motion.pose
+                val pose = if (ink) still else motion.pose
                 alpha = pose.alpha
                 val unit = size.width / WELCOME_ART_WIDTH
                 translationX = pose.bodyShift.x * unit
@@ -66,7 +70,7 @@ internal fun OnboardingWelcomeArt(modifier: Modifier, active: Boolean, reducedMo
                         val canvas = it.nativeCanvas
                         val mark = canvas.save()
                         canvas.scale(size.width / WELCOME_ART_WIDTH, size.height / WELCOME_ART_HEIGHT)
-                        renderer.draw(canvas, motion.pose)
+                        renderer.draw(canvas, if (ink) still else motion.pose)
                         canvas.restoreToCount(mark)
                     }
                 }

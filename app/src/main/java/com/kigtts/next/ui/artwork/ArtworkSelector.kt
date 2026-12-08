@@ -1,6 +1,8 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 package com.kigtts.next.ui.artwork
 
+import com.kigtts.next.ui.components.ActionButton
+
 import com.kigtts.next.i18n.uiText
 
 import androidx.compose.foundation.layout.*
@@ -48,7 +50,7 @@ data class ArtworkChoice(val id: String, val title: String, val group: String = 
             }, colors = compactPlainIconColors())
         })
     }, bottomBar = {
-        Surface { Button(feedbackClick { confirm(entries.filter { it.id in selected }.map { it.id }) },
+        Surface { ActionButton(feedbackClick { confirm(entries.filter { it.id in selected }.map { it.id }) },
             Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp), enabled = validSelected.isNotEmpty()) {
             Text(if (multiple) uiText("artwork.select_count", "count" to validSelected.size.toString()) else uiText("action.select"))
         } }

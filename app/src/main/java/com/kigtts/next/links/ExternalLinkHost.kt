@@ -1,5 +1,7 @@
 package com.kigtts.next.links
 
+import com.kigtts.next.ui.components.ActionButton
+
 import com.kigtts.next.i18n.uiText
 
 import android.content.ActivityNotFoundException
@@ -50,6 +52,6 @@ import com.kigtts.next.ui.components.*
             if (link.title.isNotBlank()) Text(link.title, style = MaterialTheme.typography.titleMedium)
             Text(link.url ?: link.text.take(500))
             if (link.url != null && !link.trusted) Text(uiText("link.third_party"), style = MaterialTheme.typography.bodyMedium)
-        } }, confirmButton = { Button(dialogFeedbackClick(::open)) { Text(if (link.add) "添加并打开" else "继续打开") } },
+        } }, confirmButton = { ActionButton(dialogFeedbackClick(::open)) { Text(if (link.add) "添加并打开" else "继续打开") } },
         dismissButton = { TextButton(dialogFeedbackClick(model.externalLinks::dismiss)) { Text(uiText("action.cancel")) } })
 }

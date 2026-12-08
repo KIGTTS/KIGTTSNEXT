@@ -1,5 +1,7 @@
 package com.kigtts.next.ui.media
 
+import com.kigtts.next.ui.components.TonalActionIconButton
+
 import com.kigtts.next.i18n.uiText
 
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -88,7 +90,7 @@ fun MediaLibraryScreen(model: AppViewModel, target: String) {
                         Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(if (entry.appleLive) uiText("media.apple_live") else kindLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        FilledTonalIconButton(feedbackClick { menu = entry }, Modifier.align(Alignment.TopEnd).padding(4.dp).size(32.dp).testTag("manage-media-" + entry.id)) {
+                        TonalActionIconButton(feedbackClick { menu = entry }, Modifier.align(Alignment.TopEnd).padding(4.dp).size(32.dp).testTag("manage-media-" + entry.id)) {
                             Icon(Icons.Default.MoreVert, uiText("accessibility.manage_item", "name" to title), Modifier.size(18.dp))
                         }
                     }

@@ -1,5 +1,7 @@
 package com.kigtts.next.ui.identity
 
+import com.kigtts.next.ui.components.TonalActionButton
+
 import com.kigtts.next.i18n.uiText
 import com.kigtts.next.i18n.rememberUiCopy
 
@@ -91,7 +93,7 @@ import java.io.File
                     ProfileTileKind.LINK -> OutlinedTextField(text, { text = it.take(2048) }, Modifier.fillMaxWidth(), label = { Text(uiText("profile.url")) }, singleLine = true)
                     ProfileTileKind.IMAGE -> {
                         if (image.isNotBlank()) ProfileTileImage(profileImageFile(stickers, image), Modifier.fillMaxWidth().height(160.dp))
-                        FilledTonalButton(feedbackClick { if (!working) picker.launch(PickGalleryImage) }, Modifier.fillMaxWidth(), enabled = !working) { Icon(Icons.Default.Image, null); Text(if (working) uiText("profile.opening_image") else uiText("profile.pick_image_or_gif")) }
+                        TonalActionButton(feedbackClick { if (!working) picker.launch(PickGalleryImage) }, Modifier.fillMaxWidth(), enabled = !working) { Icon(Icons.Default.Image, null); Text(if (working) uiText("profile.opening_image") else uiText("profile.pick_image_or_gif")) }
                     }
                     ProfileTileKind.TITLE -> Unit
                     ProfileTileKind.DIVIDER -> {

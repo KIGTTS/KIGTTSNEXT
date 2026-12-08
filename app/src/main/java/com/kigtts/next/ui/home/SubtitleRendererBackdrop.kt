@@ -14,17 +14,17 @@ import com.kigtts.next.ui.media.PluginSubtitleRenderer
 internal fun SubtitleRendererBackdrop(state: AppState, model: AppViewModel, safeArea: MediaSafeArea,
     modifier: Modifier = Modifier) {
     val selection by model.subtitleRenderer.selection.collectAsState()
-    if (state.editing || state.mediaId != null) return
+    if (state.theme.inkScreen || state.editing || state.mediaId != null) return
     val renderer = selection ?: return
     val flipped = state.subtitleFlipped
-    val rotation = animateFloatAsState(if (flipped) 180f else 0f, tween(if (state.subtitleAppearance.reducedMotion) 0 else 320,
+    val rotation = animateFloatAsState(if (flipped) 180f else 0f, tween(if (state.reducedUiMotion) 0 else 320,
         easing = FastOutSlowInEasing), label = "renderer-flip")
     val insets = if (flipped) MediaSafeArea(safeArea.bottom, safeArea.left, safeArea.top, safeArea.right) else safeArea
     key(if (renderer.native == null) renderer else renderer.plugin) {
         PluginSubtitleRenderer(renderer, state.editorText, state.subtitlePlaceholder, state.subtitleSizePercent,
             modifier.graphicsLayer { rotationZ = rotation.value }, safeArea = insets,
             onQuickSwipe = { model.subtitleRenderer.setQuickSwipe(renderer.owner, it) },
-            onUnavailable = { model.rendererUnavailable(renderer.owner) }, reducedMotion = state.subtitleAppearance.reducedMotion,
+            onUnavailable = { model.rendererUnavailable(renderer.owner) }, reducedMotion = state.reducedUiMotion,
             zoomPreview = model.subtitleRenderer::ledZoomPreview, ledPlayback = model.subtitleRenderer.ledPlayback)
     }
 }

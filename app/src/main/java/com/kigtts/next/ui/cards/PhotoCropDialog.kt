@@ -1,6 +1,8 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 package com.kigtts.next.ui.cards
 
+import com.kigtts.next.ui.components.ActionButton
+
 import com.kigtts.next.i18n.uiText
 
 import androidx.compose.foundation.Canvas
@@ -42,7 +44,7 @@ internal fun PhotoCropDialog(image: ImageBitmap?, initial: PhotoCrop, close: () 
                     navigationIcon = { IconButton(feedbackClick(close)) { Icon(Icons.AutoMirrored.Filled.ArrowBack, uiText("accessibility.cancel_crop")) } },
                     actions = {
                         TextButton(feedbackClick { crop = PhotoCrop.Full }, enabled = crop != PhotoCrop.Full) { Text(uiText("common.reset"), color = Color.White.copy(alpha = if (crop == PhotoCrop.Full) .4f else 1f)) }
-                        Button(feedbackClick { image?.let { apply(crop, it.width, it.height) } },
+                        ActionButton(feedbackClick { image?.let { apply(crop, it.width, it.height) } },
                             Modifier.padding(end = 12.dp), enabled = image != null) { Text(uiText("overlay.category.apps")) }
                     })
             }) { insets ->

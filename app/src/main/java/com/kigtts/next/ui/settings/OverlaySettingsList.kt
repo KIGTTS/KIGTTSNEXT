@@ -1,5 +1,7 @@
 package com.kigtts.next.ui.settings
 
+import com.kigtts.next.ui.components.TonalActionButton
+
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.scrollBy
@@ -88,7 +90,7 @@ import com.kigtts.next.i18n.uiText
                         placementSpec = if (drag.key == id) null else tween(180)).onGloballyPositioned { bounds[id] = it }
                         .then(if (drag.key == id) Modifier.alpha(0f).clearAndSetSemantics { } else Modifier), Modifier.reorderGrip(id, drag))
                 }
-                item(key = "add") { FilledTonalButton(onClick = feedbackClick(add), Modifier.fillMaxWidth().padding(top = 12.dp), enabled = entries.size < 100) {
+                item(key = "add") { TonalActionButton(onClick = feedbackClick(add), Modifier.fillMaxWidth().padding(top = 12.dp), enabled = entries.size < 100) {
                     Icon(Icons.Default.Add, null); Spacer(Modifier.width(8.dp)); Text(uiText("overlay.list.add"))
                 } }
             }

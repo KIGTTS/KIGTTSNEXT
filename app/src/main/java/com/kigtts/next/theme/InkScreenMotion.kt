@@ -1,0 +1,46 @@
+package com.kigtts.next.theme
+
+import android.app.Application
+import android.content.Context
+import android.content.SharedPreferences
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.platform.WindowRecomposerPolicy
+import androidx.compose.ui.platform.createLifecycleAwareWindowRecomposer
+
+/** Every Compose window settles finite animations immediately and suspends infinite ones in ink mode. */
+@OptIn(InternalComposeUiApi::class)
+internal fun installInkScreenMotion(app: Application) {
+    val motion = AppMotionScale(app)
+    WindowRecomposerPolicy.setFactory { view -> view.createLifecycleAwareWindowRecomposer(motion) }
+}
+
+internal class AppMotionScale(app: Application) : MotionDurationScale {
+    private val preferences = app.getSharedPreferences(APPEARANCE_PREFERENCES, Context.MODE_PRIVATE)
+    private val resolver = app.contentResolver
+    private var inkScreen by mutableStateOf(preferences.getBoolean(INK_SCREEN_KEY, false))
+    private var systemScale by mutableFloatStateOf(readSystemScale())
+    private val appearanceListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == null || key == INK_SCREEN_KEY) inkScreen = preferences.getBoolean(INK_SCREEN_KEY, false)
+    }
+    private val systemListener = object : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) { systemScale = readSystemScale() }
+    }
+
+    init {
+        preferences.registerOnSharedPreferenceChangeListener(appearanceListener)
+        resolver.registerContentObserver(Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE), false, systemListener)
+    }
+
+    override val scaleFactor: Float get() = if (inkScreen) 0f else systemScale
+
+    private fun readSystemScale() = Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+}

@@ -1,5 +1,7 @@
 package com.kigtts.next.ui.identity
 
+import com.kigtts.next.ui.components.TonalActionButton
+
 import com.kigtts.next.i18n.uiText
 
 import androidx.compose.foundation.layout.*
@@ -30,7 +32,7 @@ import com.kigtts.next.ui.components.feedbackClick
             }
         }
     }
-    FilledTonalButton(feedbackClick { choosing = true }, Modifier.fillMaxWidth()) {
+    TonalActionButton(feedbackClick { choosing = true }, Modifier.fillMaxWidth()) {
         Icon(Icons.Default.Add, null); Spacer(Modifier.width(8.dp)); Text(if (selected == null) uiText("profile.pick_platform") else uiText("profile.change_platform"))
     }
     if (contacts.isNotEmpty()) {

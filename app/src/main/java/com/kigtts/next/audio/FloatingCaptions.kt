@@ -148,7 +148,8 @@ private fun FloatingCaptionContent(state: FloatingCaptions.Content, move: (Float
     val copy = rememberUiCopy()
     val colors = MaterialTheme.colorScheme
     var showSize by remember { mutableStateOf(false) }
-    Surface(shape = MaterialTheme.shapes.medium, color = colors.surfaceContainerHigh, contentColor = colors.onSurface) {
+    Surface(shape = MaterialTheme.shapes.medium, color = colors.surfaceContainerHigh, contentColor = colors.onSurface,
+        border = if (state.theme.inkScreen) androidx.compose.foundation.BorderStroke(1.dp, colors.onSurface) else null) {
         Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 8.dp, bottom = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CaptionTool(copy("listening.window_font"), "format_size", Icons.Default.FormatSize) { showSize = !showSize }
@@ -167,7 +168,8 @@ private fun FloatingCaptionContent(state: FloatingCaptions.Content, move: (Float
             ListeningCaptionContent(state.text, state.size, singleLine = false,
                 Modifier.fillMaxWidth().padding(horizontal = 4.dp).heightIn(max = maxHeight)
                     .subtitleZoom(scaleSize, onZoomEnd = saveSize, scale = scaleSize),
-                finalOnly = state.visuals.finalOnly, reducedMotion = state.visuals.reducedMotion, animateReflow = state.visuals.reflow)
+                finalOnly = state.visuals.finalOnly, reducedMotion = state.theme.inkScreen || state.visuals.reducedMotion,
+                animateReflow = state.visuals.reflow && !state.theme.inkScreen)
         }
     }
 }

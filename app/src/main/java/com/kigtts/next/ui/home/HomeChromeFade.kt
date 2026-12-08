@@ -32,10 +32,10 @@ internal fun rememberHomeChromeFade(state: AppState, model: AppViewModel, render
     val page = web?.takeIf { it.matches(state) }?.chrome
     val header = renderer?.fadeHeaderWhenIdle == true || page?.fadeHeaderWhenIdle == true || requests.values.any { it.fadeHeaderWhenIdle }
     val dock = renderer?.fadeDockWhenIdle == true || page?.fadeDockWhenIdle == true || requests.values.any { it.fadeDockWhenIdle }
-    val enabled = (header || dock) && LocalPageActive.current && state.sidePage == null
+    val enabled = !state.theme.inkScreen && (header || dock) && LocalPageActive.current && state.sidePage == null
     val keepVisible = state.panel != null || state.quickTextEditing || state.editing || state.mediaEditing ||
         state.voiceInputActive || (LocalModalWindows.current?.count ?: 0) > 0
-    val (idle, alpha) = rememberPanelIdleChrome(enabled, keepVisible, state.subtitleAppearance.reducedMotion)
+    val (idle, alpha) = rememberPanelIdleChrome(enabled, keepVisible, state.reducedUiMotion)
     HideStatusBar(header && enabled && !keepVisible && idle.idle)
     return HomeChromeFade(
         if (enabled) Modifier.panelIdleWake(idle) else Modifier,

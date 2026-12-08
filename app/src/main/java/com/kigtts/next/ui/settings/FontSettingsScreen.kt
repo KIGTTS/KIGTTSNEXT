@@ -1,5 +1,7 @@
 package com.kigtts.next.ui.settings
 
+import com.kigtts.next.ui.components.TonalActionButton
+
 import com.kigtts.next.i18n.uiCopy
 
 import com.kigtts.next.i18n.uiText
@@ -82,7 +84,7 @@ private data class FontWeightTarget(val key: String?, val name: String, val choi
     LaunchedEffect(settings.font, revision, library) { locals = withContext(Dispatchers.IO) { installed.list(current) } }
     ReadablePage(840.dp) {
         LazyColumn(Modifier.fillMaxSize().testTag("font-settings-list"), state = lazy, contentPadding = com.kigtts.next.ui.navigation.pageContentPadding(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            item { FilledTonalButton(feedbackClick { if (busy == null) picker.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+            item { TonalActionButton(feedbackClick { if (busy == null) picker.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
                 Icon(Icons.Default.FileOpen, null); Spacer(Modifier.width(8.dp)); Text(uiText("fonts.import"))
             } }
             fromStore?.let { open -> item {

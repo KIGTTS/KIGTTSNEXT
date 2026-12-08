@@ -1,5 +1,7 @@
 package com.kigtts.next.overlay
 
+import com.kigtts.next.ui.components.TonalActionButton
+
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircleOutline
 import androidx.compose.material3.*
@@ -24,6 +26,6 @@ import com.kigtts.next.i18n.rememberUiCopy
     MotionAlertDialog(onDismissRequest = { hub.answer(entry.id, false) },
         icon = { Icon(Icons.Default.AddCircleOutline, null) }, title = { Text(copy("overlay.add.title")) },
         text = { Text(copy("overlay.add.body", "plugin" to plugin.manifest.name, "entry" to entry.title)) },
-        confirmButton = { FilledTonalButton(onClick = dialogFeedbackClick { hub.answer(entry.id, true) }) { Text(copy("overlay.add.confirm")) } },
+        confirmButton = { TonalActionButton(onClick = dialogFeedbackClick { hub.answer(entry.id, true) }) { Text(copy("overlay.add.confirm")) } },
         dismissButton = { TextButton(onClick = dialogFeedbackClick { hub.answer(entry.id, false) }) { Text(copy("overlay.add.cancel")) } })
 }

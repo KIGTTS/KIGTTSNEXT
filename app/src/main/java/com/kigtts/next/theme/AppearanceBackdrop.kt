@@ -32,7 +32,7 @@ private val LocalSecondaryBackdropAnchor = staticCompositionLocalOf<LayoutCoordi
 internal fun SecondaryPageSurface(settings: ThemeSettings, modifier: Modifier = Modifier,
     backdropMovesWithPage: Boolean = false,
     content: @Composable BoxScope.() -> Unit) {
-    val background = settings.takeIf { it.secondaryPageBackground && it.background != null }
+    val background = settings.takeIf { it.secondaryPageBackground && it.visibleBackground != null }
     var pageAnchor by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val trackPage = backdropMovesWithPage && background != null
     CompositionLocalProvider(LocalSecondaryBackground provides background) {
@@ -60,10 +60,14 @@ internal fun backgroundImageRect(image: Size, viewport: Size, origin: Offset): R
 @Composable fun AppearanceBackdrop(settings: ThemeSettings, modifier: Modifier = Modifier,
     screenAnchored: Boolean = true, blur: BackgroundBlur = BackgroundBlur.NONE, overlay: Color = Color.Transparent,
     overlayColor: ((ColorScheme) -> Color)? = null) {
+    if (settings.inkScreen || LocalInkScreen.current) {
+        Box(modifier.themeFill { it.background })
+        return
+    }
     val context = LocalContext.current
     val pageAnchor = LocalSecondaryBackdropAnchor.current
     val window = LocalWindowInfo.current.containerSize
-    val asset = settings.background.takeIf { settings.backgroundDim < 1f }
+    val asset = settings.visibleBackground.takeIf { settings.backgroundDim < 1f }
     val bitmap by produceState(AppearanceBackgrounds.peek(context, asset, blur), asset, blur) {
         value = withContext(Dispatchers.IO) { AppearanceBackgrounds.load(context, asset, blur) }
     }

@@ -85,13 +85,21 @@ import com.kigtts.next.theme.*
                 val radius = previewRadius.value * density
                 withTransform({ scale(scale, scale, Offset.Zero); translate(-viewport.left, -viewport.top) }) {
                     fun panel(rect: Rect, color: Color, r: Float = radius) {
-                        if (rect.width > 0 && rect.height > 0) drawRoundRect(color, rect.topLeft, rect.size,
-                            CornerRadius(r.coerceAtMost(minOf(rect.width, rect.height) / 2)))
+                        if (rect.width <= 0 || rect.height <= 0) return
+                        val corner = CornerRadius(r.coerceAtMost(minOf(rect.width, rect.height) / 2))
+                        if (settings.inkScreen) {
+                            drawRoundRect(colors.surface, rect.topLeft, rect.size, corner)
+                            drawRoundRect(colors.onSurface, rect.topLeft, rect.size, corner,
+                                style = androidx.compose.ui.graphics.drawscope.Stroke(density))
+                        } else drawRoundRect(color, rect.topLeft, rect.size, corner)
                     }
                     val pad = 8f * density; val button = 32f * density
                     fun circle(rect: Rect, color: Color = controls.container) {
-                        if (rect.width > 0 && rect.height > 0) drawCircle(color,
-                            minOf(rect.width, rect.height, button) / 2, rect.center)
+                        if (rect.width <= 0 || rect.height <= 0) return
+                        val circleRadius = minOf(rect.width, rect.height, button) / 2
+                        if (settings.inkScreen) drawCircle(colors.onSurface, circleRadius, rect.center,
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(density))
+                        else drawCircle(color, circleRadius, rect.center)
                     }
                     panel(main, colors.surfaceContainerHigh.copy(alpha = if (settings.background == null) 1f else .88f))
                     drawText(sample, color = colors.onSurface,

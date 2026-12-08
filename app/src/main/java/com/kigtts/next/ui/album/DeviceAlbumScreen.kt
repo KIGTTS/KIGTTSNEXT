@@ -1,6 +1,8 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 package com.kigtts.next.ui.album
 
+import com.kigtts.next.ui.components.ActionButton
+
 import com.kigtts.next.i18n.uiText
 
 import com.kigtts.next.i18n.uiCopy
@@ -123,7 +125,7 @@ import kotlinx.coroutines.delay
                 val ids = photos.map { it.uri.toString() }.toSet()
                 selected = (if (allChecked) checked - ids else checked + ids).toList()
             }, enabled = photos.isNotEmpty()) { Text(if (allChecked) uiText("album.deselect_all") else uiText("album.select_all")) }
-            Button(feedbackClick { shareAlbumMedia(context, all.filter { it.uri.toString() in checked }) },
+            ActionButton(feedbackClick { shareAlbumMedia(context, all.filter { it.uri.toString() in checked }) },
                 enabled = selected.isNotEmpty()) {
                 Icon(Icons.Default.Share, null)
                 Text(uiText("action.share_count", "count" to selected.size.toString()))

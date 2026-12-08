@@ -1,5 +1,7 @@
 package com.kigtts.next.ui.home
 
+import com.kigtts.next.ui.components.TonalActionIconButton
+
 import com.kigtts.next.i18n.uiText
 
 import com.kigtts.next.ui.components.MotionTextButton
@@ -69,7 +71,7 @@ private fun CategoryPropertiesDialog(original: String?, categories: List<String>
                 LazyVerticalGrid(GridCells.Adaptive(48.dp), Modifier.fillMaxWidth().height(224.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     items(CategoryIcon.entries, key = { it.name }) { choice ->
-                        FilledTonalIconButton(onClick = feedbackClick { icon = choice }, shape = CircleShape,
+                        TonalActionIconButton(onClick = feedbackClick { icon = choice }, shape = CircleShape,
                             colors = IconButtonDefaults.filledTonalIconButtonColors(
                                 containerColor = if (icon == choice) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
                                 contentColor = if (icon == choice) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant),

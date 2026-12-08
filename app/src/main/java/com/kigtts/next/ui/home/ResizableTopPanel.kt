@@ -53,8 +53,10 @@ fun ResizableTopPanel(
             }, horizontal = horizontal)
     } }
     val card: @Composable () -> Unit = {
+        val border = if (com.kigtts.next.theme.LocalInkScreen.current)
+            androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface) else null
         Surface((if (horizontal) Modifier.fillMaxHeight().widthFrom { current.value } else Modifier.fillMaxWidth().heightFrom { current.value })
-            .testTag("listening-card"), color = color,
+            .testTag("listening-card"), color = color, border = border,
             shape = homeCardShape(if (horizontal) CornerNeighbors(end = true) else CornerNeighbors(below = true))) {
             Column {
                 Column(Modifier.weight(1f).fillMaxWidth().padding(contentPadding).clipToBounds(), content = content)

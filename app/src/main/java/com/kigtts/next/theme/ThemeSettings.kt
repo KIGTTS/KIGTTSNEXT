@@ -3,6 +3,8 @@ package com.kigtts.next.theme
 import android.content.Context
 
 internal const val DEFAULT_THEME_SEED = 0xFF038387L
+internal const val APPEARANCE_PREFERENCES = "appearance"
+internal const val INK_SCREEN_KEY = "inkScreen"
 
 enum class ContrastLevel(val label: String, val value: Float) {
     DEFAULT("默认", 0f), MEDIUM("中", .5f), HIGH("高", 1f);
@@ -35,6 +37,7 @@ data class ThemeSettings(
     val secondaryPageBackground: Boolean = true,
     val fontWeight: Int = 400,
     val fontBold: Boolean = false,
+    val inkScreen: Boolean = false,
 ) {
     val cornerRadius: Float get() = cornerLevel.radius
     val hex: String get() = "#%06X".format(seed and 0xFFFFFF)
@@ -44,12 +47,14 @@ data class ThemeSettings(
         else -> ThemeColorSource.CUSTOM
     }
     val effectiveSeed get() = if (backgroundColorEnabled && background != null) backgroundSeed ?: seed else seed
+    internal val visibleBackground get() = background.takeUnless { inkScreen }
+    internal val usesWallpaperColors get() = wallpaperEnabled && !inkScreen
     fun withColorSource(source: ThemeColorSource) = copy(wallpaperEnabled = source == ThemeColorSource.WALLPAPER,
         backgroundColorEnabled = source == ThemeColorSource.BACKGROUND)
 }
 
 class ThemeSettingsStore(private val context: Context) {
-    private val preferences = context.getSharedPreferences("appearance", Context.MODE_PRIVATE)
+    private val preferences = context.getSharedPreferences(APPEARANCE_PREFERENCES, Context.MODE_PRIVATE)
     fun load() = ThemeSettings(
         seed = preferences.getLong("seed", DEFAULT_THEME_SEED),
         contrast = ContrastLevel.fromLegacy(preferences.getFloat("contrast", 0f)),
@@ -67,6 +72,7 @@ class ThemeSettingsStore(private val context: Context) {
         secondaryPageBackground = preferences.getBoolean("secondaryPageBackground", true),
         fontWeight = preferences.getInt("fontWeight", 400).coerceIn(1, 1000),
         fontBold = preferences.getBoolean("fontBold", false),
+        inkScreen = preferences.getBoolean(INK_SCREEN_KEY, false),
     )
     fun save(settings: ThemeSettings) {
         preferences.edit().putLong("seed", settings.seed).putFloat("contrast", settings.contrast.value)
@@ -77,6 +83,7 @@ class ThemeSettingsStore(private val context: Context) {
             .putString("font", settings.font).putString("fontName", settings.fontName)
             .putInt("fontWeight", settings.fontWeight.coerceIn(1, 1000))
             .putBoolean("fontBold", settings.fontBold)
+            .putBoolean(INK_SCREEN_KEY, settings.inkScreen)
             .putBoolean("backgroundColor", settings.backgroundColorEnabled)
             .putBoolean("askBackgroundColor", settings.askBackgroundColor).apply {
                 if (settings.backgroundSeed == null) remove("backgroundSeed") else putLong("backgroundSeed", settings.backgroundSeed)

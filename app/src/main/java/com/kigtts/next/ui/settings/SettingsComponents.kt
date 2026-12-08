@@ -34,6 +34,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
 import com.kigtts.next.ui.components.feedbackClick
 import com.kigtts.next.theme.themeFill
+import com.kigtts.next.theme.inkControl
+import com.kigtts.next.theme.LocalInkScreen
 import com.kigtts.next.theme.ThemeText
 import com.kigtts.next.theme.ThemeIcon
 
@@ -112,10 +114,14 @@ internal fun SettingItem(title: String, summary: String, icon: ImageVector?, pos
     content: @Composable ColumnScope.() -> Unit = {}) {
     val animatedCorners = animatedSettingCorners(position, corners)
     val action = if (onClick == null) interaction else Modifier.clickable(enabled = enabled, onClick = feedbackClick(onClick))
-    val contentColor = contentColorFor(MaterialTheme.colorScheme.surfaceContainerLow)
+    val ink = LocalInkScreen.current
+    val scheme = MaterialTheme.colorScheme
+    val contentColor = if (ink) scheme.onSurface else contentColorFor(scheme.surfaceContainerLow)
+    val fill = if (ink) Modifier.inkControl(animatedCorners.shape())
+        else Modifier.themeFill { it.surfaceContainerLow }
     CompositionLocalProvider(LocalContentColor provides contentColor) {
         Column(modifier.fillMaxWidth().graphicsLayer { shape = animatedCorners.shape(); clip = true }.settingFocus(title).then(action)
-            .themeFill { it.surfaceContainerLow }.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            .then(fill).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (leading != null || icon != null || badge != null) com.kigtts.next.ui.components.PluginIconBadge(badge) {
                     if (leading != null) leading() else if (icon != null) ThemeIcon(icon,null,Modifier.size(24.dp),tint=MaterialTheme.colorScheme.onSurfaceVariant)
@@ -141,8 +147,14 @@ internal fun ToggleSetting(title: String, summary: String, icon: ImageVector?, c
         interaction = Modifier.toggleable(checked, enabled = enabled, role = Role.Switch,
             onValueChange = feedbackChange(onChange)).semantics { contentDescription = title },
         enabled = enabled, trailing = {
+        val scheme = MaterialTheme.colorScheme
         Switch(checked, onCheckedChange = null, enabled = enabled,
-            colors = if (preserveColorWhenLocked) SwitchDefaults.colors().keepColorsWhenLocked()
+            colors = if (LocalInkScreen.current) SwitchDefaults.colors(
+                checkedThumbColor = scheme.onSurface, checkedTrackColor = scheme.surface, checkedBorderColor = scheme.onSurface,
+                uncheckedThumbColor = scheme.onSurface, uncheckedTrackColor = scheme.surface, uncheckedBorderColor = scheme.onSurface,
+                disabledCheckedThumbColor = scheme.onSurface, disabledCheckedTrackColor = scheme.surface, disabledCheckedBorderColor = scheme.onSurface,
+                disabledUncheckedThumbColor = scheme.onSurface, disabledUncheckedTrackColor = scheme.surface, disabledUncheckedBorderColor = scheme.onSurface,
+            ) else if (preserveColorWhenLocked) SwitchDefaults.colors().keepColorsWhenLocked()
                 else SwitchDefaults.colors().animateEnabled(enabled),
         )
     })

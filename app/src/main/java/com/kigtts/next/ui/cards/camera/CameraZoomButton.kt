@@ -1,6 +1,8 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 package com.kigtts.next.ui.cards.camera
 
+import com.kigtts.next.ui.components.TonalActionIconButton
+
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -20,7 +22,7 @@ internal fun CameraZoomButton(label: String, description: String, enabled: Boole
     modifier: Modifier = Modifier, textTag: String? = null, selected: Boolean = true) {
     val press = rememberImmediateButtonPress(remember { MutableInteractionSource() })
     LaunchedEffect(enabled) { if (!enabled) press.cancel() }
-    FilledTonalIconButton(onClick = feedbackClick { press.click(); click() },
+    TonalActionIconButton(onClick = feedbackClick { press.click(); click() },
         modifier = modifier.size(48.dp).then(if (enabled) Modifier.immediateButtonPress(press) else Modifier)
             .semantics { contentDescription = description },
         enabled = enabled, interactionSource = press.native,

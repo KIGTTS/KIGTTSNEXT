@@ -28,13 +28,13 @@ internal fun FirstRunHost(model: AppViewModel, progress: FirstRunStore, startup:
     complete: () -> Unit, exit: () -> Unit, returnToCaller: (() -> Unit)? = null) {
     val startedInHome = remember(progress) { progress.step() == FirstRunStep.COMPLETE }
     val appearance = remember(model) {
-        model.state.map { it.theme to it.subtitleAppearance.reducedMotion }.distinctUntilChanged()
+        model.state.map { it.theme to it.reducedUiMotion }.distinctUntilChanged()
     }
     val initial = model.state.value
-    val startupAppearance by appearance.collectAsStateWithLifecycle(initial.theme to initial.subtitleAppearance.reducedMotion)
+    val startupAppearance by appearance.collectAsStateWithLifecycle(initial.theme to initial.reducedUiMotion)
     val (settings, reduceMotion) = startupAppearance
-    LaunchedEffect(startup, settings.mode, settings.deeperDark, reduceMotion) {
-        startup.updatePlatformTheme(settings.mode, settings.deeperDark, reduceMotion)
+    LaunchedEffect(startup, settings.mode, settings.deeperDark, settings.inkScreen, reduceMotion) {
+        startup.updatePlatformTheme(settings.mode, settings.deeperDark, reduceMotion, settings.inkScreen)
     }
     var firstContentCommitted by remember(startup) { mutableStateOf(!startup.coldStart) }
     if (!firstContentCommitted) {
@@ -54,7 +54,7 @@ internal fun FirstRunHost(model: AppViewModel, progress: FirstRunStore, startup:
         targetState = finished,
         modifier = Modifier.fillMaxSize(),
         transitionSpec = {
-            val motion = ValueAnimator.areAnimatorsEnabled() && !model.state.value.subtitleAppearance.reducedMotion
+            val motion = ValueAnimator.areAnimatorsEnabled() && !model.state.value.reducedUiMotion
             if (motion) {
                 ((fadeIn(tween(200, delayMillis = 100)) +
                     slideInVertically(tween(200, delayMillis = 100)) { it / 32 }) togetherWith
@@ -79,7 +79,7 @@ private fun FirstRunGuide(model: AppViewModel, progress: FirstRunStore, active: 
         CompositionLocalProvider(LocalUiLocale provides state.uiLocale) {
             ProvideButtonFeedback(state.hapticsEnabled) {
                 val language = if (state.followsSystemUiLanguage) UiLanguage.SYSTEM else UiLanguage.fromTag(state.uiLocale)
-                OnboardingScreen(progress, state.theme, state.subtitleAppearance.reducedMotion,
+                OnboardingScreen(progress, state.theme, state.reducedUiMotion,
                     language, model::setUiLanguage, model::theme,
                     savePresets = { model.installQuickTextPresets(it, firstRun = true) },
                     complete = complete, exit = exit, active = active)

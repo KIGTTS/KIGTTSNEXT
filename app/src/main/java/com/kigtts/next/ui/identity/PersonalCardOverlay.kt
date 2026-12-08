@@ -1,6 +1,8 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 package com.kigtts.next.ui.identity
 
+import com.kigtts.next.ui.components.TonalActionButton
+
 import com.kigtts.next.i18n.uiText
 
 import androidx.compose.foundation.layout.*
@@ -52,7 +54,7 @@ import com.kigtts.next.ui.components.PillButton
                     Icons.Default.Wallpaper, editBackground)
             }
             if (!editing && interactive && faceShare != null) {
-                FilledTonalButton(onClick = feedbackClick { faceShare.send(listOf(identity.designId)) },
+                TonalActionButton(onClick = feedbackClick { faceShare.send(listOf(identity.designId)) },
                     modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).height(36.dp).testTag("personal-face-share")
                         .semantics { contentDescription = shareLabel },
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),

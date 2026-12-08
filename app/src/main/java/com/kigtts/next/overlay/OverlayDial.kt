@@ -1,6 +1,10 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 package com.kigtts.next.overlay
 
+import com.kigtts.next.ui.components.TonalActionIconButton
+
+import com.kigtts.next.ui.components.TonalActionButton
+
 import com.kigtts.next.i18n.uiText
 
 import androidx.compose.animation.core.*
@@ -142,7 +146,7 @@ internal fun OverlayDial(settings: OverlaySettings, placement: OverlayPlacement,
                     val showLabel = settings.showLabels || sorting == item.id
                     if (showLabel && settings.rightEdge) { Label(); Spacer(Modifier.width(8.dp)) }
                     IconActionHint(item.title, hasLongAction = true) {
-                        FilledTonalIconButton(onClick = feedbackClick { if (item.enabled) { interact(); open(item) } }, enabled = expanded && edgeAlpha > .01f && item.enabled,
+                        TonalActionIconButton(onClick = feedbackClick { if (item.enabled) { interact(); open(item) } }, enabled = expanded && edgeAlpha > .01f && item.enabled,
                             modifier = Modifier.size(48.dp).overlayEntranceReorder(item.id, expanded && (held || edgeAlpha > .01f),
                                 { sorting = it; interact() }, reorder,
                                 { wheel = wheel.copy(first = (wheel.first - 1).coerceAtLeast(0)) }, { sortCenter = it })
@@ -170,7 +174,7 @@ internal fun OverlayDial(settings: OverlaySettings, placement: OverlayPlacement,
                 IconButton(onClick = feedbackClick(dismiss), modifier = Modifier.size(40.dp)) { Icon(Icons.Default.Close, uiText("overlay.bubble.close"), Modifier.size(18.dp)) }
             }
             notice.shortcut?.let { item ->
-                FilledTonalButton(onClick = feedbackClick { open(item) }) {
+                TonalActionButton(onClick = feedbackClick { open(item) }) {
                     Icon(MaterialSymbols.vector(notice.symbol) ?: Icons.Default.Extension, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(notice.label.orEmpty())
                 }
             }

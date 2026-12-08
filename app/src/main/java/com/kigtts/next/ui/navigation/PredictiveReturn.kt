@@ -19,12 +19,14 @@ private class ReturnSettlement { var job: Job? = null }
 
 @Composable
 fun rememberPredictiveReturn(enabled: Boolean, identity: Any? = null,
+    showPreview: Boolean = true,
     handoff: (ReturnProgress) -> Boolean = { false }, complete: () -> Unit): State<ReturnProgress> {
     val progress = remember { mutableFloatStateOf(0f) }
     var edge by remember { mutableIntStateOf(0) }
     val latestComplete by rememberUpdatedState(complete)
     val latestHandoff by rememberUpdatedState(handoff)
     val latestIdentity by rememberUpdatedState(identity)
+    val preview by rememberUpdatedState(showPreview && !com.kigtts.next.theme.LocalInkScreen.current)
     var owner by remember { mutableStateOf(identity) }
     val scope = rememberCoroutineScope()
     val settling = remember { ReturnSettlement() }
@@ -35,7 +37,7 @@ fun rememberPredictiveReturn(enabled: Boolean, identity: Any? = null,
         owner = startedOn
         progress.floatValue = 0f
         try {
-            events.collect { progress.floatValue = it.progress; edge = it.swipeEdge }
+            events.collect { if (preview) { progress.floatValue = it.progress; edge = it.swipeEdge } }
             var handedOff = false
             if (latestIdentity == startedOn) {
                 val pose = ReturnProgress(progress.floatValue, edge)

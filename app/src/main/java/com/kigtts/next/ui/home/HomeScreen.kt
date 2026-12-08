@@ -41,7 +41,8 @@ fun HomeScreen(
     val sections = rememberSaveableStateHolder()
     val preview = LocalHomePreviewGeometry.current
     SideEffect { preview?.automaticRead = state.autoPlayback }
-    val renderer by model.subtitleRenderer.selection.collectAsState()
+    val chosenRenderer by model.subtitleRenderer.selection.collectAsState()
+    val renderer = chosenRenderer.takeUnless { state.theme.inkScreen }
     val fade = rememberHomeChromeFade(state, model, renderer?.presentation?.homeChrome)
     val exterior = renderer?.presentation?.fullscreenBackground?.takeIf { state.fullscreen && state.mediaId == null }
     var backdropViewport by remember { mutableStateOf(Rect.Zero) }

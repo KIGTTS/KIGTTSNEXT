@@ -1,6 +1,8 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 package com.kigtts.next.ui.plugins
 
+import com.kigtts.next.ui.components.TonalActionButton
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -28,7 +30,7 @@ import kotlinx.coroutines.flow.first
         actions.chunked(if (wide) actions.size else 2).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 row.forEach { action ->
-                    FilledTonalButton(onClick = feedbackClick { invoke(action.id, emptyMap()) }, enabled = enabled,
+                    TonalActionButton(onClick = feedbackClick { invoke(action.id, emptyMap()) }, enabled = enabled,
                         colors = ButtonDefaults.filledTonalButtonColors().keepColorsWhenLocked(),
                         shapes = ButtonDefaults.shapes(RoundedCornerShape(24.dp), RoundedCornerShape(14.dp)),
                         contentPadding = PaddingValues(16.dp), modifier = Modifier.weight(1f).heightIn(min = 80.dp)

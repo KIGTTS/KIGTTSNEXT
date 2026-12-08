@@ -282,6 +282,8 @@
   "appearance.background_image": "背景图片",
   "appearance.background_dim": "背景遮罩",
   "appearance.other_pages": "在其它页面显示背景",
+  "appearance.ink_screen": "墨水屏模式",
+  "appearance.ink_screen.hint": "使用纯黑白线框，关闭主题色、背景图和动效",
   "appearance.display_shapes": "显示与形状",
   "appearance.contrast": "对比度",
   "appearance.contrast.hint": "让文字更醒目",

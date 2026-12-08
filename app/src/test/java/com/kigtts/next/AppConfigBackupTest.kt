@@ -39,7 +39,7 @@ class AppConfigBackupTest {
         val model = AppViewModel(app)
         val bitmap = Bitmap.createBitmap(16, 24, Bitmap.Config.ARGB_8888)
         val key = try { AppearanceAssets(app).saveBackground(bitmap) } finally { bitmap.recycle() }
-        val original = model.state.value.theme.copy(mode = ThemeMode.DARK, background = key, seed = 0xff123456L)
+        val original = model.state.value.theme.copy(mode = ThemeMode.DARK, background = key, seed = 0xff123456L, inkScreen = true)
         model.theme(original)
         model.quickSort.choose(true)
         val readingSettings = model.pluginManager.paths.storage("service.speech-synthesis").file("config/service.json")
@@ -55,7 +55,7 @@ class AppConfigBackupTest {
             assertFalse(settings.contains("private-marker"))
             assertEquals(1.25, JSONObject(settings).getJSONObject("reading-service").getDouble("rate"), 0.0)
         }
-        model.theme(original.copy(mode = ThemeMode.LIGHT, background = null))
+        model.theme(original.copy(mode = ThemeMode.LIGHT, background = null, inkScreen = false))
         model.quickSort.choose(false)
         readingSettings.writeText("""{"rate":0.75,"cacheEnabled":true}""")
         recognitionSettings.writeText("""{"routingDisabled":false}""")

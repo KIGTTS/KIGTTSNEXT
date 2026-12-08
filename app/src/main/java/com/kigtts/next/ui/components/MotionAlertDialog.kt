@@ -40,8 +40,9 @@ fun MotionAlertDialog(onDismissRequest: () -> Unit, confirmButton: @Composable (
     icon: (@Composable () -> Unit)? = null, title: (@Composable () -> Unit)? = null,
     text: (@Composable () -> Unit)? = null, dismissEnabled: Boolean = true,
     onNavigateUp: (() -> Unit)? = null) {
-    var opened by rememberSaveable { mutableStateOf(false) }
-    val state = remember { SeekableTransitionState(opened) }
+    val ink = com.kigtts.next.theme.LocalInkScreen.current
+    var opened by rememberSaveable { mutableStateOf(ink) }
+    val state = remember(ink) { SeekableTransitionState(opened || ink) }
     val transition = rememberTransition(state, "alert-dialog")
     val scope = rememberCoroutineScope()
     var closing by remember { mutableStateOf(false) }
@@ -55,6 +56,7 @@ fun MotionAlertDialog(onDismissRequest: () -> Unit, confirmButton: @Composable (
     fun close(action: () -> Unit) {
         if (closing) return
         closing = true; keyboard?.hide()
+        if (ink) { action(); return }
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
             try { state.animateTo(false) } finally { action() }
         }
@@ -76,6 +78,9 @@ fun MotionAlertDialog(onDismissRequest: () -> Unit, confirmButton: @Composable (
                 events.collect { }
                 keyboard?.hide()
                 onNavigateUp()
+            } else if (ink) {
+                events.collect { }
+                close { dismiss() }
             } else {
                 try { events.collect { state.seekTo(it.progress, false) }; close { dismiss() } }
                 catch (cancel: CancellationException) { if (!closing) scope.launch { state.animateTo(true) }; throw cancel }
@@ -85,22 +90,26 @@ fun MotionAlertDialog(onDismissRequest: () -> Unit, confirmButton: @Composable (
         CompositionLocalProvider(LocalDialogActions provides DialogActions({ closing }, ::close),
             LocalDialogReveal provides reveal) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Box(Modifier.fillMaxSize().graphicsLayer { alpha = dim }.background(MaterialTheme.colorScheme.scrim)
+                Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (ink) 0f else dim }.background(MaterialTheme.colorScheme.scrim)
                     .clickable(enabled = !closing && dismissEnabled, interactionSource = null, indication = null) { close { dismiss() } }
                     .testTag("alert-dialog-scrim").clearAndSetSemantics { })
                 Surface(modifier.windowInsetsPadding(WindowInsets.safeDrawing).imePadding().padding(24.dp)
                     .widthIn(min = 280.dp, max = 560.dp).graphicsLayer {
-                        alpha = opacity; scaleX = .9f + .1f * reveal; scaleY = .6f + .4f * reveal
+                        if (!ink) { alpha = opacity; scaleX = .9f + .1f * reveal; scaleY = .6f + .4f * reveal }
                     }.testTag("alert-dialog-container")
                     .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false); waitForUpOrCancellation() } },
-                    shape = AlertDialogDefaults.shape, color = AlertDialogDefaults.containerColor,
-                    tonalElevation = AlertDialogDefaults.TonalElevation) {
+                    shape = if (ink) MaterialTheme.shapes.extraLarge else AlertDialogDefaults.shape,
+                    color = if (ink) MaterialTheme.colorScheme.surface else AlertDialogDefaults.containerColor,
+                    border = if (ink) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface) else null,
+                    tonalElevation = if (ink) 0.dp else AlertDialogDefaults.TonalElevation) {
                     // Cancel the window's nonuniform scale before drawing its content. Layout stays
                     // stable, while the Surface clip and background expand around native-size glyphs.
                     Column(Modifier.padding(24.dp).graphicsLayer {
-                        alpha = body
-                        scaleX = 1f / (.9f + .1f * reveal)
-                        scaleY = 1f / (.6f + .4f * reveal)
+                        if (!ink) {
+                            alpha = body
+                            scaleX = 1f / (.9f + .1f * reveal)
+                            scaleY = 1f / (.6f + .4f * reveal)
+                        }
                     }) {
                         icon?.let { Box(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 16.dp)) {
                             CompositionLocalProvider(LocalContentColor provides AlertDialogDefaults.iconContentColor, content = it)

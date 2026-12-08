@@ -1,6 +1,8 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 package com.kigtts.next.ui.cards
 
+import com.kigtts.next.ui.components.TonalActionButton
+
 import com.kigtts.next.i18n.uiText
 
 import androidx.compose.foundation.*
@@ -44,7 +46,7 @@ internal fun CardAlbumRails(albums: List<PolaroidAlbum>, selectedId: String, pho
             MaterialTheme.motionScheme.fastEffectsSpec(), label = "card-album-container")
         val content by androidx.compose.animation.animateColorAsState(if (selected) MaterialTheme.colorScheme.onPrimary else tonal.contentColor,
             MaterialTheme.motionScheme.fastEffectsSpec(), label = "card-album-content")
-        FilledTonalButton(onClick = feedbackClick { press.click(); chooseAlbum(album.id) },
+        TonalActionButton(onClick = feedbackClick { press.click(); chooseAlbum(album.id) },
             modifier = Modifier.then(if (landscape) Modifier.fillMaxWidth() else Modifier)
                 .then(if (landscape) Modifier.height(44.dp) else Modifier)
                 .testTag("card-album/" + album.id).semantics { this.selected = album.id == selectedId }

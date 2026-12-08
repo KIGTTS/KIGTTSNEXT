@@ -25,6 +25,7 @@ import com.kigtts.next.ui.components.LocalCornerRadius
 
 fun themeColors(settings: ThemeSettings, wallpaperColors: ColorScheme? = null,
     isDark: Boolean = settings.mode.usesDark(true)): ColorScheme {
+    if (settings.inkScreen) return inkScreenColors(isDark)
     if (wallpaperColors != null && settings.contrast == ContrastLevel.DEFAULT && !(settings.deeperDark && isDark))
         return wallpaperColors
     val seed = wallpaperColors?.primary?.toArgb() ?: settings.effectiveSeed.toInt()
@@ -78,7 +79,7 @@ internal fun themeWallpaperColors(context: Context, enabled: Boolean, dark: Bool
         if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     } else null
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun KigttsTheme(settings: ThemeSettings, publishWebTheme: Boolean = false, content: @Composable () -> Unit) {
     val context = LocalContext.current
@@ -86,11 +87,14 @@ fun KigttsTheme(settings: ThemeSettings, publishWebTheme: Boolean = false, conte
     val dark = settings.mode.usesDark(isSystemInDarkTheme())
     val appearanceFont = rememberAppearanceFont(settings.font, settings.fontWeight, settings.fontBold, includeRichText = true)
     SystemBarAppearance(dark)
-    val wallpaper = remember(settings.wallpaperEnabled, configuration, dark) {
-        themeWallpaperColors(context, settings.wallpaperEnabled, dark)
+    val wallpaper = remember(settings.usesWallpaperColors, configuration, dark) {
+        themeWallpaperColors(context, settings.usesWallpaperColors, dark)
     }
-    val palette = rememberThemePalette(ThemePaletteKey(settings.effectiveSeed, settings.contrast, settings.deeperDark, dark, wallpaper))
-    if (publishWebTheme) com.kigtts.next.ui.media.PublishWebTheme(palette.colors, dark, settings.cornerRadius.toInt())
+    val palette = if (settings.inkScreen) remember(dark) {
+        val colors = inkScreenColors(dark)
+        ThemePalette(colors, CompactControlPalette(colors.surface, colors.onSurface, colors.onSurface))
+    } else rememberThemePalette(ThemePaletteKey(settings.effectiveSeed, settings.contrast, settings.deeperDark, dark, wallpaper))
+    if (publishWebTheme) com.kigtts.next.ui.media.PublishWebTheme(palette.colors, dark, settings.cornerRadius.toInt(), settings.inkScreen)
     // Connected settings controls already animate toward their target corners. Feeding a moving
     // global radius into all of them restarts their springs on every frame.
     val radius = settings.cornerRadius
@@ -106,17 +110,16 @@ fun KigttsTheme(settings: ThemeSettings, publishWebTheme: Boolean = false, conte
         titleMedium = defaultThemeTitleMedium,
     ).withFont(appearanceFont) }
     val motion = remember { MotionScheme.expressive() }
-    CompositionLocalProvider(LocalCornerRadius provides radius.dp, LocalAppearanceFont provides appearanceFont) {
-        val themedContent: @Composable (ThemePalette) -> Unit = { (colors, controls) ->
-            MaterialExpressiveTheme(colorScheme = colors, shapes = shapes, motionScheme = motion, typography = typography) {
-                CompositionLocalProvider(LocalCompactControlPalette provides controls, content = content)
-            }
-        }
-        if (publishWebTheme) CompositionLocalProvider(LocalThemePaint provides rememberThemePaint(palette)) {
-            themedContent(palette)
-        }
-        else {
-            themedContent(ThemePalette(animatedColorScheme(palette.colors), animatedCompactControlPalette(palette.controls)))
+    val (colors, controls) = if (!settings.inkScreen && !publishWebTheme) {
+        ThemePalette(animatedColorScheme(palette.colors), animatedCompactControlPalette(palette.controls))
+    } else palette
+    val paint = if (publishWebTheme && !settings.inkScreen) rememberThemePaint(palette) else null
+    CompositionLocalProvider(LocalCornerRadius provides radius.dp, LocalAppearanceFont provides appearanceFont,
+        LocalInkScreen provides settings.inkScreen, LocalAppAppearanceSettings provides settings,
+        LocalThemePaint provides paint,
+        LocalRippleConfiguration provides if (settings.inkScreen) null else LocalRippleConfiguration.current) {
+        MaterialExpressiveTheme(colorScheme = colors, shapes = shapes, motionScheme = motion, typography = typography) {
+            CompositionLocalProvider(LocalCompactControlPalette provides controls, content = content)
         }
     }
 }

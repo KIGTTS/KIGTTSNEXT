@@ -1,5 +1,7 @@
 package com.kigtts.next.ui.plugins
 
+import com.kigtts.next.ui.components.ActionButton
+
 import com.kigtts.next.i18n.uiText
 
 import androidx.compose.foundation.layout.*
@@ -68,7 +70,7 @@ internal fun PackageInstallerDialog(packages: List<PackageInstallerInfo>?, busy:
         },
         confirmButton = {
             if (completed) MotionTextButton(onClick = dialogFeedbackClick(dismiss)) { Text(uiText(labels.doneKey)) }
-            else Button(onClick = feedbackClick(install), enabled = packages != null && !busy) {
+            else ActionButton(onClick = feedbackClick(install), enabled = packages != null && !busy) {
                 Text(uiText(if (busy) labels.workingKey else labels.actionKey))
             }
         },

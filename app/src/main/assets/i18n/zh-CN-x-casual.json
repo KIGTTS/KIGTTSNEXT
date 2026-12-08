@@ -1,4 +1,6 @@
 {
+  "appearance.ink_screen": "墨水屏模式",
+  "appearance.ink_screen.hint": "界面只用黑白线框，主题色、背景图和动效会暂停",
   "resource.voice_engine_needed": "需要语音引擎",
   "resource.voice_open_market": "去拓展市场",
   "resource.voice_market_hint": "装好{name}，再回来导入这个语音包",

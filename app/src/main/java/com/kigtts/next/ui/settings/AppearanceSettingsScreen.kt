@@ -72,7 +72,7 @@ fun AppearanceSettingsScreen(settings: ThemeSettings, onChange: (ThemeSettings) 
                 ThemeColorSettings(settings, onChange = onChange)
                 AppearanceDisplaySettings(settings, onChange)
                 SubtitlePlaceholderSetting(displayedPlaceholder, onPlaceholderChange)
-                SubtitleMotionSettings(subtitle, onSubtitleChange)
+                if (!settings.inkScreen) SubtitleMotionSettings(subtitle, onSubtitleChange)
                 if (onLanguage != null) SettingsGroup(uiText("language.screen")) {
                     SettingItem(uiText("settings.category.language"), languageName, Icons.Default.Language,
                         SettingPosition.SINGLE, Modifier.testTag("appearance-ui-language"), onClick = onLanguage)

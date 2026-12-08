@@ -282,6 +282,8 @@
   "appearance.background_image": "背景圖片",
   "appearance.background_dim": "背景遮罩",
   "appearance.other_pages": "在其他頁面顯示背景",
+  "appearance.ink_screen": "電子紙模式",
+  "appearance.ink_screen.hint": "使用純黑白線框，關閉主題色、背景圖片和動畫",
   "appearance.display_shapes": "顯示與形狀",
   "appearance.contrast": "對比度",
   "appearance.contrast.hint": "讓文字更醒目",

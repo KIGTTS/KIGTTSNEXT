@@ -15,18 +15,20 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.kigtts.next.state.*
 import com.kigtts.next.ui.components.*
+import com.kigtts.next.theme.LocalInkScreen
 
 @Composable
-internal fun quickPhraseColor(phrase: QuickPhrase): Color = when (phrase.colorMode) {
+internal fun quickPhraseColor(phrase: QuickPhrase): Color = if (LocalInkScreen.current) MaterialTheme.colorScheme.surface else when (phrase.colorMode) {
     CardColorMode.DEFAULT, CardColorMode.NONE -> MaterialTheme.colorScheme.surfaceContainerLowest
     CardColorMode.CUSTOM -> Color(phrase.color)
 }
 @Composable
-internal fun quickPhraseContentColor(phrase: QuickPhrase): Color = if (phrase.colorMode == CardColorMode.CUSTOM)
+internal fun quickPhraseContentColor(phrase: QuickPhrase): Color = if (!LocalInkScreen.current && phrase.colorMode == CardColorMode.CUSTOM)
     if (Color(phrase.color).luminance() > .179f) Color.Black else Color.White else MaterialTheme.colorScheme.onSurface
 
 @Composable
 internal fun PhraseAppearanceSettings(draft: PhraseDraft, model: AppViewModel, enabled: Boolean) {
+    if (LocalInkScreen.current) return
     var picker by remember { mutableStateOf(false) }
     Text(uiText("quick.card_color"), style = MaterialTheme.typography.titleMedium)
     val default = uiText("appearance.contrast_choice.default")

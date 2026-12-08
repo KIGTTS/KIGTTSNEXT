@@ -2,5 +2,7 @@
 <resources>
     <color name="startup_background_color">@color/startup_background_dark</color>
     <color name="startup_foreground_color">#C7C7C7</color>
+    <color name="startup_ink_paper">@android:color/black</color>
+    <color name="startup_ink_mark">@android:color/white</color>
     <bool name="startup_light_bars">false</bool>
 </resources>

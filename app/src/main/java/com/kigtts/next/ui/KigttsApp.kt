@@ -39,7 +39,8 @@ internal fun KigttsApp(model: AppViewModel, onboarding: FirstRunStore?, returnTo
     com.kigtts.next.ui.media.WebAndroidPermissionHost()
     com.kigtts.next.ui.media.ObserveMediaPreviews(model.mediaRepository)
     val state by model.state.collectAsStateWithLifecycle()
-    val renderer by model.subtitleRenderer.selection.collectAsStateWithLifecycle()
+    val selectedRenderer by model.subtitleRenderer.selection.collectAsStateWithLifecycle()
+    val renderer = selectedRenderer.takeUnless { state.theme.inkScreen }
     val pageAppearance by model.pageAppearance.collectAsStateWithLifecycle()
     val webPresentation by model.webPresentation.collectAsStateWithLifecycle()
     val savedAppearance by model.savedAppearance.collectAsStateWithLifecycle()
@@ -48,7 +49,8 @@ internal fun KigttsApp(model: AppViewModel, onboarding: FirstRunStore?, returnTo
     }
     val rendererAppearance = if (state.destination == Destination.Home && state.sidePage == null)
         renderer?.appearance?.applyTo(baseAppearance) ?: baseAppearance else baseAppearance
-    val visibleAppearance = webPresentation?.takeIf { it.matches(state) }?.appearance?.applyTo(rendererAppearance) ?: rendererAppearance
+    val visibleAppearance = if (state.theme.inkScreen) state.theme
+        else webPresentation?.takeIf { it.matches(state) }?.appearance?.applyTo(rendererAppearance) ?: rendererAppearance
     val recovery by model.safeModeSession.state.collectAsStateWithLifecycle()
     val phrases by model.phrases.collectAsStateWithLifecycle()
     val categories by model.categories.collectAsStateWithLifecycle()
@@ -129,7 +131,7 @@ internal fun KigttsApp(model: AppViewModel, onboarding: FirstRunStore?, returnTo
     }
     val back = rememberPredictiveReturn(
         (navigation.returningHome || state.voiceInputActive || state.webCanGoBack || state.subtitleExpanded || state.quickTextEditing || state.sidePage != null || state.panel != null || state.captionsVisible || state.destination != Destination.Home),
-        identity = navigation.current.identity, handoff = { pose ->
+        identity = navigation.current.identity, showPreview = !state.theme.inkScreen, handoff = { pose ->
             val updated = model.state.value
             val parent = navigation.wanted.getOrNull(navigation.wanted.lastIndex - 1)
             val changedPage = updated.destination != state.destination || updated.navigationStack != state.navigationStack || updated.sidePage != state.sidePage

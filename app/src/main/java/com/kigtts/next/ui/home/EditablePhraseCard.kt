@@ -23,14 +23,17 @@ internal val QuickPhraseHeight = com.kigtts.next.state.HomePanelSizes.ROW_HEIGHT
 fun EditablePhraseCard(phrase: QuickPhrase, edit: () -> Unit, delete: () -> Unit,
     neighbors: CornerNeighbors, modifier: Modifier = Modifier, grip: Modifier = Modifier, elevation: Dp = 0.dp,
     repository: com.kigtts.next.media.MediaRepository? = null) {
+    val ink = com.kigtts.next.theme.LocalInkScreen.current
     Surface(onClick = feedbackClick(edit), modifier = modifier.heightIn(min = QuickPhraseHeight),
-        color = quickPhraseColor(phrase), contentColor = quickPhraseContentColor(phrase), shape = homeCardShape(neighbors), shadowElevation = elevation) {
+        color = quickPhraseColor(phrase), contentColor = quickPhraseContentColor(phrase), shape = homeCardShape(neighbors),
+        shadowElevation = if (ink) 0.dp else elevation,
+        border = if (ink) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface) else null) {
         Box(propagateMinConstraints = true) {
         com.kigtts.next.ui.media.PhraseMediaBackdrop(phrase, repository, Modifier.matchParentSize(), quickPhraseColor(phrase))
         Row(Modifier.fillMaxWidth().padding(8.dp).heightIn(min = 48.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Icon(Icons.Default.DragIndicator, uiText("accessibility.drag_shortcut", "name" to phrase.text),
-                Modifier.size(20.dp).testTag("phrase-grip-" + phrase.id).then(grip), tint = LocalContentColor.current.copy(alpha = .76f))
+                Modifier.size(20.dp).testTag("phrase-grip-" + phrase.id).then(grip), tint = LocalContentColor.current.copy(alpha = if (ink) 1f else .76f))
             QuickPhraseText(phrase, Modifier.weight(if (phrase.mediaId == null) 1f else .65f))
             if (phrase.mediaId != null) Spacer(Modifier.weight(.35f))
             ToolButton(uiText("accessibility.remove_phrase", "phrase" to phrase.text), Icons.Default.Close, delete,

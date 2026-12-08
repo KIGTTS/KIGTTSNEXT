@@ -188,18 +188,23 @@ class NativeOverlayService : Service() {
     }
     private fun renderPlacement(animate: Boolean = false, continuousResize: Boolean = false, rebase: Boolean = false) {
         // Moving the system window does not change its local Compose layout.
-        dial?.place(layout.x, layout.y, layout.width, layout.height, animate, continuousResize)
+        dial?.place(layout.x, layout.y, layout.width, layout.height, animate && !theme.inkScreen, continuousResize || theme.inkScreen)
         if (rebase || !layout.sameLocalGeometry(renderedLayout)) renderedLayout = layout
     }
     private fun interact() {
-        hidden = false; edgeMotion.animateTo(0f); armIdle()
+        hidden = false
+        moveEdge(0f)
+        armIdle()
+    }
+    private fun moveEdge(value: Float) {
+        if (theme.inkScreen) edgeMotion.snapTo(value) else edgeMotion.animateTo(value)
     }
     private fun armIdle() {
         idle?.cancel(); idle = null
         if (!expanded && !windowExpanded && dragCenter == null && !docking && config.autoHide && hub.bubble.value == null) idle = scope.launch {
             delay(3500)
             if (!expanded && !windowExpanded && dragCenter == null && !docking && config.autoHide && hub.bubble.value == null) {
-                hidden = true; edgeMotion.animateTo(1f)
+                hidden = true; moveEdge(1f)
             }
         }
     }
@@ -249,7 +254,7 @@ class NativeOverlayService : Service() {
         store.update { it.copy(rightEdge = centerX > safe.left + safe.width / 2f, position = position) }
         config = store.settings.value
         motionStart = null
-        dockMotion.start(absolute, compactPlacement().centerOnScreen())
+        dockMotion.start(absolute, compactPlacement().centerOnScreen(), animate = !theme.inkScreen)
         interact()
     }
     private fun open(item: OverlayShortcut) { collapse(); OverlayLaunch.open(this, item) }

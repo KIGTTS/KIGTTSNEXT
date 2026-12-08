@@ -38,19 +38,20 @@ internal class NativeStartup(private val activity: Activity, val coldStart: Bool
     private var wordmarkEndsAt = 0L
 
     fun install(settings: ThemeSettings, reduceMotion: Boolean = false) {
-        reducedMotion = reduceMotion
-        val movingMark = !reduceMotion && ValueAnimator.areAnimatorsEnabled()
+        reducedMotion = reduceMotion || settings.inkScreen
+        val movingMark = !reducedMotion && ValueAnimator.areAnimatorsEnabled()
         val configuration = activity.resources.configuration
         val dark = settings.mode.usesDark(configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES)
-        val wallpaper = themeWallpaperColors(activity, settings.wallpaperEnabled, dark)
-        val colors = ThemePalettes.resolve(ThemePaletteKey(settings.effectiveSeed, settings.contrast, settings.deeperDark, dark, wallpaper)).colors
+        val wallpaper = themeWallpaperColors(activity, settings.usesWallpaperColors, dark)
+        val colors = if (settings.inkScreen) com.kigtts.next.theme.inkScreenColors(dark)
+            else ThemePalettes.resolve(ThemePaletteKey(settings.effectiveSeed, settings.contrast, settings.deeperDark, dark, wallpaper)).colors
         val current = StartupColors(colors.background.toArgb(), lerp(colors.onSurfaceVariant, colors.primary, 0.16f).toArgb())
         activity.window.setBackgroundDrawable(ColorDrawable(current.background))
         WindowCompat.getInsetsController(activity.window, activity.window.decorView).apply {
             isAppearanceLightStatusBars = !dark
             isAppearanceLightNavigationBars = !dark
         }
-        updatePlatformTheme(settings.mode, settings.deeperDark, reduceMotion)
+        updatePlatformTheme(settings.mode, settings.deeperDark, reducedMotion, settings.inkScreen)
         if (!coldStart) return
         val root = activity.findViewById<FrameLayout>(android.R.id.content)
         cover = FrameLayout(activity).apply {
@@ -88,9 +89,9 @@ internal class NativeStartup(private val activity: Activity, val coldStart: Bool
         }
     }
 
-    fun updatePlatformTheme(mode: ThemeMode, deeperDark: Boolean, reduceMotion: Boolean) {
+    fun updatePlatformTheme(mode: ThemeMode, deeperDark: Boolean, reduceMotion: Boolean, inkScreen: Boolean = false) {
         if (Build.VERSION.SDK_INT < 31) return
-        val style = platformStartupTheme(mode, deeperDark, reduceMotion)
+        val style = platformStartupTheme(mode, deeperDark, reduceMotion, inkScreen)
         if (style == platformTheme) return
         activity.splashScreen.setSplashScreenTheme(style)
         platformTheme = style
@@ -149,7 +150,12 @@ internal class NativeStartup(private val activity: Activity, val coldStart: Bool
 private const val WORDMARK_MILLIS = 445L
 private const val FADE_MILLIS = 160L
 
-internal fun platformStartupTheme(mode: ThemeMode, deeperDark: Boolean, reduceMotion: Boolean = false): Int = when {
+internal fun platformStartupTheme(mode: ThemeMode, deeperDark: Boolean, reduceMotion: Boolean = false, inkScreen: Boolean = false): Int = when {
+    inkScreen -> when (mode) {
+        ThemeMode.LIGHT -> R.style.Theme_KigttsNext_Starting_Ink_Light
+        ThemeMode.DARK -> R.style.Theme_KigttsNext_Starting_Ink_Dark
+        ThemeMode.SYSTEM -> R.style.Theme_KigttsNext_Starting_Ink
+    }
     mode == ThemeMode.LIGHT -> if (reduceMotion) R.style.Theme_KigttsNext_Starting_Light_Still else R.style.Theme_KigttsNext_Starting_Light
     mode == ThemeMode.DARK && deeperDark -> if (reduceMotion) R.style.Theme_KigttsNext_Starting_Black_Still else R.style.Theme_KigttsNext_Starting_Black
     mode == ThemeMode.DARK -> if (reduceMotion) R.style.Theme_KigttsNext_Starting_Dark_Still else R.style.Theme_KigttsNext_Starting_Dark

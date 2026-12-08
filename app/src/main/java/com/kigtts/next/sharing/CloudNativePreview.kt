@@ -1,5 +1,9 @@
 package com.kigtts.next.sharing
 
+import com.kigtts.next.ui.components.TonalActionButton
+
+import com.kigtts.next.ui.components.ActionButton
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -62,7 +66,7 @@ import kotlinx.coroutines.*
         session.files.firstOrNull { it.name == profile.optString("banner") }?.let { banner ->
             session.cached[banner.index]?.let { ProfileTileImage(it.file, Modifier.fillMaxWidth().height(220.dp).clip(MaterialTheme.shapes.large), "对方的名片", fit = true) }
         }
-        Button(feedbackClick(session::saveContact), Modifier.fillMaxWidth(), enabled = !session.savingContact) {
+        ActionButton(feedbackClick(session::saveContact), Modifier.fillMaxWidth(), enabled = !session.savingContact) {
             Icon(Icons.Default.PersonAdd, null); Spacer(Modifier.width(8.dp)); Text(if (session.savingContact) "正在接收名片" else "加入扩列收藏夹")
         }
     }
@@ -76,7 +80,7 @@ import kotlinx.coroutines.*
                 Text(file.name, style = MaterialTheme.typography.titleMedium)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(android.text.format.Formatter.formatShortFileSize(model.getApplication(), file.bytes), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
-                    FilledTonalButton(feedbackClick { session.get(file.index, save = true) }, enabled = file.index !in session.saved) {
+                    TonalActionButton(feedbackClick { session.get(file.index, save = true) }, enabled = file.index !in session.saved) {
                         Text(if (file.index in session.saved) "已接收" else if (file.name.endsWith(".kigcard")) "添加快捷文本" else "保存")
                     }
                 }

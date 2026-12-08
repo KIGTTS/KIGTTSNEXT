@@ -25,6 +25,8 @@ import androidx.compose.ui.semantics.*
 import com.kigtts.plugin.api.PluginIcon
 import com.kigtts.next.theme.ThemeIcon
 import com.kigtts.next.theme.ThemeText
+import com.kigtts.next.theme.LocalInkScreen
+import com.kigtts.next.theme.inkControl
 
 fun PluginIcon.vector(): ImageVector = when (this) {
     PluginIcon.INFO -> Icons.Default.Info
@@ -61,6 +63,10 @@ fun ToolButton(
     badge: com.kigtts.plugin.api.PluginBadge? = null,
     overlay: @Composable () -> Unit = {},
 ) {
+    val ink = LocalInkScreen.current
+    val outline = MaterialTheme.shapes.small
+    val actualShapes = if (ink) IconButtonDefaults.shapes(shape = outline, pressedShape = outline) else shapes
+    val actualColors = if (ink) inkIconColors() else colors.animateEnabled(enabled)
     val animatedIconSize = animateDpAsState(if (busy) size / 2 else iconSize,
         MaterialTheme.motionScheme.fastSpatialSpec(), label = "tool-icon-size")
     val working = if (busy) com.kigtts.next.i18n.uiText("ui.working") else null
@@ -68,8 +74,9 @@ fun ToolButton(
     LaunchedEffect(enabled) { if (!enabled) press.cancel() }
     IconActionHint(label, onLongClick != null) {
     FilledTonalIconButton(onClick = feedbackClick { press.click();onClick() }, modifier = modifier.iconLongAction(enabled, onLongClick).then(if (enabled) Modifier.immediateButtonPress(press) else Modifier).height(size).widthIn(min = size)
+        .then(if (ink) Modifier.inkControl(outline) else Modifier)
         .semantics { contentDescription = label; if (working != null) stateDescription = working },
-        shapes = shapes, interactionSource = press.native, colors = colors.animateEnabled(enabled), enabled = enabled) {
+        shapes = actualShapes, interactionSource = press.native, colors = actualColors, enabled = enabled) {
         Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
             PluginIconBadge(badge, contained = size < 40.dp) {
             if (iconBlend == null) AnimatedButtonContent(icon) { ThemeIcon(it, contentDescription = null, modifier = Modifier.size(animatedIconSize.value)) }
@@ -77,7 +84,8 @@ fun ToolButton(
             }
             overlay()
             AnimatedVisibility(busy, enter = fadeIn(), exit = fadeOut()) {
-                CircularProgressIndicator(Modifier.size(size - 4.dp), strokeWidth = 2.dp)
+                if (ink) CircularProgressIndicator(progress = { 1f }, modifier = Modifier.size(size - 4.dp), strokeWidth = 1.dp)
+                else CircularProgressIndicator(Modifier.size(size - 4.dp), strokeWidth = 2.dp)
             }
         }
     }
@@ -94,11 +102,16 @@ fun PillButton(
     badge: com.kigtts.plugin.api.PluginBadge? = null,
     onLongClick: (() -> Unit)? = null,
 ) {
+    val ink = LocalInkScreen.current
+    val outline = MaterialTheme.shapes.small
+    val actualShapes = if (ink) ButtonDefaults.shapes(shape = outline, pressedShape = outline) else shapes
+    val actualColors = if (ink) inkButtonColors() else colors.animateEnabled(enabled)
     val press=rememberImmediateButtonPress(interactionSource)
     LaunchedEffect(enabled) { if (!enabled) press.cancel() }
     FilledTonalButton(onClick = feedbackClick { press.click();onClick() }, modifier = modifier.iconLongAction(enabled, onLongClick)
-        .then(if (enabled) Modifier.immediateButtonPress(press) else Modifier).height(32.dp),
-        shapes = shapes, interactionSource = press.native, colors = colors.animateEnabled(enabled), enabled = enabled,
+        .then(if (enabled) Modifier.immediateButtonPress(press) else Modifier).height(32.dp)
+        .then(if (ink) Modifier.inkControl(outline) else Modifier),
+        shapes = actualShapes, interactionSource = press.native, colors = actualColors, enabled = enabled,
         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) {
         AnimatedButtonContent(icon to label) { (image, text) ->
             Row(verticalAlignment = Alignment.CenterVertically) {

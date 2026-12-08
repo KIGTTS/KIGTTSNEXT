@@ -1,12 +1,13 @@
 package com.kigtts.next.ui.settings
 
+import com.kigtts.next.ui.components.ActionButton
+
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.SystemUpdate
-import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
@@ -52,7 +53,7 @@ internal fun AppUpdateHost(updates: AppUpdates, ready: Boolean, openLink: (Strin
             TextButton(dialogFeedbackClick(updates::later)) { Text(uiText("about.update.later")) }
         },
         confirmButton = {
-            Button(dialogFeedbackClick { updates.later(); openLink(OFFICIAL_WEBSITE) }) {
+            ActionButton(dialogFeedbackClick { updates.later(); openLink(OFFICIAL_WEBSITE) }) {
                 Text(uiText("about.update.open"))
             }
         })

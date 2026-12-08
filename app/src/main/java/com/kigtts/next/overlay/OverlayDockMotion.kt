@@ -11,8 +11,13 @@ import androidx.compose.ui.geometry.lerp
 internal class OverlayDockMotion(private val frame: (Offset) -> Unit, private val finished: () -> Unit) {
     private var animation: ValueAnimator? = null
     fun cancel() { animation?.cancel(); animation = null }
-    fun start(from: Offset, to: Offset) {
+    fun start(from: Offset, to: Offset, animate: Boolean = true) {
         cancel()
+        if (!animate) {
+            frame(to)
+            finished()
+            return
+        }
         animation = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = 220
             interpolator = DecelerateInterpolator()

@@ -29,7 +29,8 @@ import com.kigtts.next.ui.navigation.excludeHomeSideSwipes
 fun SubtitleBody(state: AppState, model: AppViewModel, modifier: Modifier = Modifier, rendererInBackground: Boolean = false,
     onFontAdjustment: (Boolean) -> Unit = {}) {
     val currentState by rememberUpdatedState(state)
-    val renderer by model.subtitleRenderer.selection.collectAsState()
+    val chosenRenderer by model.subtitleRenderer.selection.collectAsState()
+    val renderer = chosenRenderer.takeUnless { state.theme.inkScreen }
     val media = model.mediaRepository.get(state.mediaId)
     val gestures by model.subtitleGestures.state.collectAsState()
     val pluginContext = model.context()
@@ -57,11 +58,12 @@ fun SubtitleBody(state: AppState, model: AppViewModel, modifier: Modifier = Modi
 @Composable
 private fun SubtitleText(state: AppState, model: AppViewModel, modifier: Modifier, rendererInBackground: Boolean, strokes: Boolean,
     onFontAdjustment: (Boolean) -> Unit) {
-    val renderer by model.subtitleRenderer.selection.collectAsState()
+    val chosenRenderer by model.subtitleRenderer.selection.collectAsState()
+    val renderer = chosenRenderer.takeUnless { state.theme.inkScreen }
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     val flipped = state.subtitleFlipped && !state.editing
-    val rotation = animateFloatAsState(if (flipped) 180f else 0f, tween(if (state.subtitleAppearance.reducedMotion) 0 else 320,
+    val rotation = animateFloatAsState(if (flipped) 180f else 0f, tween(if (state.reducedUiMotion) 0 else 320,
         easing = FastOutSlowInEasing), label = "subtitle-flip")
     val hintOpacity = animateFloatAsState(if (state.editing) .28f else 1f, tween(180), label = "subtitle-hint-focus")
     val font = rememberSubtitleTypeface(state.theme, state.subtitleAppearance)
@@ -76,7 +78,7 @@ private fun SubtitleText(state: AppState, model: AppViewModel, modifier: Modifie
     CompositionLocalProvider(LocalSubtitleFitCache provides rememberSubtitleFitCache()) {
     BoxWithConstraints(modifier.testTag("subtitle-content").subtitleInputGestures(model, !state.editing).padding(20.dp, 12.dp)
         .semantics { stateDescription = if (flipped) "倒置字幕" else "正向字幕" }
-        .ledScrubGesture(model.subtitleRenderer.ledPlayback, nativeLedZoom, state.subtitleAppearance.reducedMotion)
+        .ledScrubGesture(model.subtitleRenderer.ledPlayback, nativeLedZoom, state.reducedUiMotion)
         .subtitleZoom(model to nativeLedZoom, onZoomEnd = {
             if (nativeLedZoom) model.subtitleRenderer.takeLedZoom()?.let(model::setSubtitleSizePercent)
             reportFontAdjustment(false)
@@ -98,7 +100,7 @@ private fun SubtitleText(state: AppState, model: AppViewModel, modifier: Modifie
                     state.subtitleSizePercent, Modifier.fillMaxSize(),
                     onQuickSwipe = { model.subtitleRenderer.setQuickSwipe(selection.owner, it) }, onUnavailable = {
                         model.rendererUnavailable(selection.owner)
-                    }, reducedMotion = state.subtitleAppearance.reducedMotion,
+                    }, reducedMotion = state.reducedUiMotion,
                     zoomPreview = model.subtitleRenderer::ledZoomPreview, ledPlayback = model.subtitleRenderer.ledPlayback) }
                 // Display renderers never own editing/zoom gestures. Keep the native input affordance.
                 if (!strokes)

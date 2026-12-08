@@ -1,5 +1,7 @@
 package com.kigtts.next.quickactions
 
+import com.kigtts.next.ui.components.TonalActionButton
+
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -73,12 +75,12 @@ internal fun KeyguardMainScreen(session: KeyguardMainSession, theme: ThemeSettin
                             KeyguardSubtitleCard(session.text, { session.text = it }, theme, reading, read,
                                 Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp))
                             Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                FilledTonalButton(feedbackClick { session.target = LockScreenTarget.SKETCH }, Modifier.weight(1f)) {
+                                TonalActionButton(feedbackClick { session.target = LockScreenTarget.SKETCH }, Modifier.weight(1f)) {
                                     Icon(MaterialSymbols.vector("draw") ?: Icons.Default.Edit, null)
                                     Spacer(Modifier.width(6.dp))
                                     Text(uiText("quick_actions.lock_sketch"))
                                 }
-                                FilledTonalButton(feedbackClick { session.target = LockScreenTarget.CAMERA }, Modifier.weight(1f)) {
+                                TonalActionButton(feedbackClick { session.target = LockScreenTarget.CAMERA }, Modifier.weight(1f)) {
                                     Icon(Icons.Default.PhotoCamera, null)
                                     Spacer(Modifier.width(6.dp))
                                     Text(uiText("nav.camera"))

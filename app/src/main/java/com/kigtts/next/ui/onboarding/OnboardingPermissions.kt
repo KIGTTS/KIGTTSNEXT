@@ -1,5 +1,7 @@
 package com.kigtts.next.ui.onboarding
 
+import com.kigtts.next.ui.components.ActionButton
+
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -83,7 +85,7 @@ internal fun OnboardingPermissions() {
                             }
                         }
                     } else {
-                        Button(onClick = feedbackClick {
+                        ActionButton(onClick = feedbackClick {
                             if (option.permission == Manifest.permission.SYSTEM_ALERT_WINDOW) {
                                 val settings = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
                                 runCatching { overlaySettings.launch(Intent(settings).setData(Uri.fromParts("package", context.packageName, null))) }

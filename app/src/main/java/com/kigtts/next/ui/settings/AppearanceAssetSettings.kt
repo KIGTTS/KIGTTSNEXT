@@ -23,11 +23,14 @@ import com.kigtts.next.ui.components.*
 import kotlinx.coroutines.*
 
 @Composable internal fun AppearanceAssetSettings(settings: ThemeSettings, onChange: (ThemeSettings) -> Unit, onFonts: () -> Unit) {
-    SettingsGroup(uiText("appearance.background_fonts")) {
-        AppearanceBackgroundRows(settings, onChange, startsGroup = true, endsGroup = false)
-        ToggleSetting(uiText("appearance.other_pages"), "", Icons.Default.Wallpaper, settings.secondaryPageBackground,
-            { onChange(settings.copy(secondaryPageBackground = it)) }, position = SettingPosition.MIDDLE)
-        SettingItem(uiText("nav.fonts"), settings.fontName, Icons.Default.TextFields, SettingPosition.LAST,
+    SettingsGroup(uiText(if (settings.inkScreen) "nav.fonts" else "appearance.background_fonts")) {
+        if (!settings.inkScreen) {
+            AppearanceBackgroundRows(settings, onChange, startsGroup = true, endsGroup = false)
+            ToggleSetting(uiText("appearance.other_pages"), "", Icons.Default.Wallpaper, settings.secondaryPageBackground,
+                { onChange(settings.copy(secondaryPageBackground = it)) }, position = SettingPosition.MIDDLE)
+        }
+        SettingItem(uiText("nav.fonts"), settings.fontName, Icons.Default.TextFields,
+            if (settings.inkScreen) SettingPosition.SINGLE else SettingPosition.LAST,
             onClick = onFonts, trailing = { Icon(Icons.Default.ChevronRight, null) })
     }
 }

@@ -30,6 +30,7 @@ import com.kigtts.next.ui.components.*
 import com.kigtts.plugin.api.UiSlot
 import com.kigtts.next.ui.media.MediaTransition
 import com.kigtts.next.theme.themeFill
+import com.kigtts.next.theme.inkControl
 
 @Composable
 fun TextEditor(
@@ -38,13 +39,14 @@ fun TextEditor(
     neighbors: CornerNeighbors = CornerNeighbors(above = captionsAbove, below = panelBelow),
 ) {
     val media=model.mediaRepository.get(state.mediaId)
-    val renderer by model.subtitleRenderer.selection.collectAsState()
+    val selectedRenderer by model.subtitleRenderer.selection.collectAsState()
+    val renderer = selectedRenderer.takeUnless { state.theme.inkScreen }
     val webPresentation by model.webPresentation.collectAsState()
-    val webFade = webPresentation?.takeIf { it.matches(state) }?.fadeControlsWhenIdle == true
+    val webFade = !state.theme.inkScreen && webPresentation?.takeIf { it.matches(state) }?.fadeControlsWhenIdle == true
     val rendererFade = renderer?.presentation?.fadeControlsWhenIdle == true && media == null
     val (idle, controlsAlpha) = rememberPanelIdleChrome(webFade || rendererFade,
         state.editing || webFade && (state.mediaEditing || state.voiceInputActive || (LocalModalWindows.current?.count ?: 0) > 0),
-        reducedMotion = state.subtitleAppearance.reducedMotion)
+        reducedMotion = state.reducedUiMotion)
     var top by remember { mutableIntStateOf(0) }; var bottom by remember { mutableIntStateOf(0) }
     val sliderAdjusting = remember { mutableStateOf(false) }
     val pinchAdjusting = remember { mutableStateOf(false) }
@@ -55,7 +57,10 @@ fun TextEditor(
     Box(modifier.testTag("subtitle-card").homePreviewRegion("subtitle").panelIdleWake(idle)
         .subtitleCardCorners(neighbors, square), propagateMinConstraints = true) {
         CompositionLocalProvider(LocalContentColor provides contentColor) {
-            Box(Modifier.themeFill { it.surfaceContainerHigh.copy(alpha = backgroundAlpha) }) {
+            val backdrop = if (state.theme.inkScreen) Modifier.inkControl(
+                if (square) androidx.compose.ui.graphics.RectangleShape else homeCardShape(neighbors))
+                else Modifier.themeFill { it.surfaceContainerHigh.copy(alpha = backgroundAlpha) }
+            Box(backdrop) {
                 val safeArea = com.kigtts.next.ui.media.MediaSafeArea(top, horizontal, bottom, horizontal)
                 SubtitleRendererBackdrop(state, model, safeArea, Modifier.matchParentSize())
                 CompositionLocalProvider(com.kigtts.next.ui.media.LocalMediaSafeArea provides safeArea) {

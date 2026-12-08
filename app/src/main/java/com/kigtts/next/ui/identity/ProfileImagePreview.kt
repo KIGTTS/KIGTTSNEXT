@@ -1,5 +1,7 @@
 package com.kigtts.next.ui.identity
 
+import com.kigtts.next.ui.components.TonalActionButton
+
 import com.kigtts.next.i18n.uiText
 
 import androidx.compose.animation.AnimatedVisibility
@@ -70,7 +72,7 @@ import java.io.File
                             scaleX = zoom; scaleY = zoom; translationX = pan.x; translationY = pan.y
                         }, description, fit = true)
                     }
-                    FilledTonalButton(feedbackClick {
+                    TonalActionButton(feedbackClick {
                         if (!saving) { saving = true; scope.launch {
                             try { save(context, file); saving = false; snack.showSnackbar("已保存到系统相册") }
                             catch (cancel: CancellationException) { throw cancel }

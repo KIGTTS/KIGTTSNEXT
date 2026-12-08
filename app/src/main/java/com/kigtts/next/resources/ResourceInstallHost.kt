@@ -1,5 +1,7 @@
 package com.kigtts.next.resources
 
+import com.kigtts.next.ui.components.ActionButton
+
 import com.kigtts.next.i18n.uiText
 
 import androidx.compose.foundation.layout.*
@@ -30,7 +32,7 @@ import com.kigtts.next.ui.components.*
             if (archive.manifest.resourceType == com.kigtts.plugin.api.ResourceType.QUICK_TEXT) Text(uiText("resource.quick_text_group"), style = MaterialTheme.typography.bodyMedium)
             prompt.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             if (prompt.busy) { Text(uiText("resource.adding")); LinearProgressIndicator(Modifier.fillMaxWidth()) }
-        } }, confirmButton = { Button(dialogFeedbackClick(model.resourceInstalls::confirm), enabled = !prompt.busy) {
+        } }, confirmButton = { ActionButton(dialogFeedbackClick(model.resourceInstalls::confirm), enabled = !prompt.busy) {
             Text(if (expression) uiText(if (prompt.error != null) "camera.retry" else "expression.install_action")
                 else if (missingVoice != null) uiText("resource.voice_open_market") else if (prompt.error != null) "重试" else "添加")
         } }, dismissButton = { TextButton(dialogFeedbackClick(model.resourceInstalls::dismiss)) { Text(if (expression) uiText(if (prompt.busy) "expression.install_background" else "action.cancel")

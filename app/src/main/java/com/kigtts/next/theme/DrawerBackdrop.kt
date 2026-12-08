@@ -21,7 +21,7 @@ val LocalBackdropViewport = compositionLocalOf { Rect.Zero }
     val context = androidx.compose.ui.platform.LocalContext.current
     val viewport = LocalBackdropViewport.current
     var origin by remember { mutableStateOf(Offset.Zero) }
-    val asset = settings.background.takeIf { settings.backgroundDim < 1f }
+    val asset = settings.visibleBackground.takeIf { settings.backgroundDim < 1f }
     val bitmap by produceState(AppearanceBackgrounds.peek(context, asset, true)?.asImageBitmap(), asset) {
         value = withContext(Dispatchers.IO) { runCatching {
             AppearanceBackgrounds.load(context, asset, true)?.asImageBitmap()
