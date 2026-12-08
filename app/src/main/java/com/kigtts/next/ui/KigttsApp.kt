@@ -83,7 +83,11 @@ internal fun KigttsApp(model: AppViewModel, onboarding: FirstRunStore?) {
     val externalLink by model.externalLinks.pending.collectAsStateWithLifecycle()
     val resourceInstall by model.resourceInstalls.prompt.collectAsStateWithLifecycle()
     val modalWindows = remember { ModalWindows() }
-    val inputOverlay = recovery.prompt || resourceInstall != null || externalLink != null || modalWindows.count > 0 || dialog != null || pluginMenu != null || quickTextSelector != null || artworkSelector != null || pluginControls != null || pluginConfirmation != null || pluginInput != null || packageInstall != null || sharingSetup != null || profileShareFormat != null || speechPrompt != null || legacyPiperPrompt != null || externalFile != null || savedAppearance != null
+    val inputOverlay = recovery.prompt || resourceInstall != null || externalLink != null || modalWindows.count > 0 ||
+        dialog != null || pluginMenu != null || quickTextSelector != null || artworkSelector != null || pluginControls != null ||
+        pluginConfirmation != null || pluginInput != null || packageInstall != null || sharingSetup != null ||
+        profileShareFormat != null || speechPrompt != null || legacyPiperPrompt != null ||
+        externalFile?.browsingEngine == false || savedAppearance != null
     LaunchedEffect(state.mediaId) { if (state.mediaId != null) { focus.clearFocus(); keyboard?.hide() } }
     var restoreInput by remember { mutableStateOf(false) }
     ObserveImeDismissal(state.editing, inputOverlay) { model.editing(false) }

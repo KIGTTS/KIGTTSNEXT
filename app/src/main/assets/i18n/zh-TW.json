@@ -1,4 +1,8 @@
 {
+  "resource.voice_engine_needed": "需要語音引擎",
+  "resource.voice_open_market": "前往擴充市集",
+  "resource.voice_market_hint": "需要安裝{name}。安裝後返回繼續匯入",
+  "resource.voice_market_download_hint": "需要安裝{name}。安裝後回到下載管理繼續加入",
   "desktop.captions": "字幕板",
   "settings.category.quick_actions": "快速操作",
   "settings.category.quick_actions.summary": "鎖定畫面入口、藍牙字幕與手勢觸發",
@@ -1018,7 +1022,7 @@
   "plugin.publisher_hash": "發佈者 SHA-256",
   "plugin.unavailable_details": "暫時無法讀取外掛資訊",
   "plugin.license_view": "查看開源許可",
-  "plugin.piper_saved": "偵測到已儲存的 Piper 語音套件。安裝以下外掛後即可繼續使用朗讀：",
+  "plugin.piper_saved": "偵測到已儲存的 Piper 語音套件。安裝 Piper 引擎後即可用這些聲音朗讀",
   "plugin.inspecting": "正在檢查安裝檔…",
   "plugin.downgrade_hint": "此次切換會替換目前版本，保留資源和設定。舊版可能無法讀取新版資料。",
   "plugin.stroke_done": "知道了",

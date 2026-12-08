@@ -76,6 +76,14 @@ class PluginManager(private val context: Context, private val builtins: List<Kig
     suspend fun reload() = mutation.withLock { reloadLocked() }
     suspend fun workers() = mutation.withLock { loaded.map { (id, entry) -> WorkerStatus(id, entry.first, entry.second.alive) } }
     suspend fun restart(id: String) = mutation.withLock { paths.validateId(id);unload(id);reloadLocked() }
+    private suspend fun recoverTts(failed: RemotePlugin): RemotePlugin? = mutation.withLock {
+        if (safeMode()) return@withLock null
+        val id = failed.descriptor.id
+        val current = loaded[id]?.second ?: return@withLock null
+        if (current.alive) return@withLock current
+        reloadLocked()
+        loaded[id]?.second?.takeIf { it.alive }
+    }
     suspend fun refreshContext(context: PluginContext): Boolean = mutation.withLock {
         if (builtinsAttached) builtins.forEach { it.contributions(context) }
         readiness.observe(context)
@@ -153,7 +161,7 @@ class PluginManager(private val context: Context, private val builtins: List<Kig
                         val proxy = RemotePlugin(connection, connection.connect(info.manifest.id), onTtsChanged = { provider ->
                             ProviderCatalog(paths).save(provider)
                             catalogRevision.update { it + 1 }
-                        }) { permission -> requestPermission(info.manifest.id, permission) }
+                        }, recoverTts = ::recoverTts) { permission -> requestPermission(info.manifest.id, permission) }
                         try { PluginRegistry(builtins + loaded.values.map { it.second } + proxy) }
                         catch (failure: Exception) { proxy.close(); throw failure }
                         loaded[info.manifest.id] = slot to proxy

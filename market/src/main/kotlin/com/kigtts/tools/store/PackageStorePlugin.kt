@@ -97,6 +97,17 @@ class PackageStorePlugin(private val bundledStrings: (() -> PluginStrings)? = nu
                 jobs.entered()
                 PluginOutcome.OpenPage(catalogPageId(category = ResourceType.EXPRESSION.label))
             }
+            "voice-engine" -> {
+                require(CatalogCodec.ID.matches(id))
+                val source = sources.entries().firstOrNull { it.item.id == id }?.source?.url
+                    ?: OfficialPluginSource.URL.takeIf { id == "engine.piper" || id == "engine.zipvoice-clone" }
+                if (source == null) {
+                    jobs.entered()
+                    PluginOutcome.OpenPage("speech/synthesis")
+                } else proposeSource(sources, view, source, id, requireAddition = false, copy = copy).also {
+                    if (sources.findUrl(source)?.enabled == true) jobs.preview(source)
+                }
+            }
             "font-library" -> openFontLibrary(sources, view, copy).also {
                 if (it is PluginOutcome.OpenPage && it.pageId.startsWith("catalog/")) jobs.entered()
             }

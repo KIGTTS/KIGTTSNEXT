@@ -1,4 +1,8 @@
 {
+  "resource.voice_engine_needed": "需要语音引擎",
+  "resource.voice_open_market": "前往拓展市场",
+  "resource.voice_market_hint": "需要安装{name}。安装后返回继续导入",
+  "resource.voice_market_download_hint": "需要安装{name}。安装后回到下载管理继续添加",
   "desktop.captions": "字幕板",
   "settings.category.quick_actions": "快捷操作",
   "settings.category.quick_actions.summary": "锁屏入口、蓝牙字幕与手势触发",
@@ -1018,7 +1022,7 @@
   "plugin.publisher_hash": "发布者 SHA-256",
   "plugin.unavailable_details": "暂时无法读取插件信息",
   "plugin.license_view": "查看开源许可",
-  "plugin.piper_saved": "检测到已保存的 Piper 语音包。安装以下插件后即可继续使用朗读：",
+  "plugin.piper_saved": "检测到已保存的 Piper 语音包。安装 Piper 引擎后就能用这些声音朗读",
   "plugin.inspecting": "正在检查安装包…",
   "plugin.downgrade_hint": "此次切换会替换当前版本，保留资源和设置。旧版可能无法读取新版数据。",
   "plugin.stroke_done": "知道了",

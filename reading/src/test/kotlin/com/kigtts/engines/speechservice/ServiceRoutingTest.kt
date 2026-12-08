@@ -81,9 +81,8 @@ class ServiceRoutingTest {
         val broker = Broker(); val routing = ServiceRouting(settings, broker, System())
         routing.control(TtsControl(TtsControlOperation.PREPARE)); broker.controls.clear()
         broker.generation = "2"; routing.use { }
-        assertEquals(listOf(TtsControlOperation.SET_RESIDENT, TtsControlOperation.RELEASE, TtsControlOperation.SET_RESIDENT,
-            TtsControlOperation.PREPARE), broker.controls.map { it.second.operation })
-        assertTrue(broker.controls[2].second.resident)
+        assertEquals(listOf(TtsControlOperation.SET_RESIDENT, TtsControlOperation.PREPARE), broker.controls.map { it.second.operation })
+        assertTrue(broker.controls.first().second.resident)
         routing.close()
     }
     @Test fun automaticReadPreparesNewProviderOnRoutingChangeWithoutRewarmingEveryUpdate() = runBlocking {

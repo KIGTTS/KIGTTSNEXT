@@ -20,10 +20,12 @@ class ServiceSynthesisTest {
     private class Broker : SpeechBroker {
         @Volatile var catalog = listOf(TtsProvider("test.provider", "test", TtsInfo(maxTextLength = 3)))
         var catalogError = false
+        var controlError = false
         val requests = CopyOnWriteArrayList<TtsRequest>()
         var output: suspend FlowCollector<SynthesisEvent>.(TtsRequest) -> Unit = { emit(SynthesisEvent.Audio(PcmAudio(byteArrayOf(2, 0)))) }
         override fun providers(): List<TtsProvider> { if (catalogError) error("broker disconnected"); return catalog }
         override suspend fun command(pluginId: String, command: VoiceCommand) = PluginOutcome.RefreshUi
+        override suspend fun control(pluginId: String, command: TtsControl) { if (controlError) error("worker stopped") }
         override fun synthesize(pluginId: String, request: TtsRequest) = flow {
             requests += request; emit(SynthesisEvent.Started); output(request); emit(SynthesisEvent.Finished())
         }
@@ -35,6 +37,26 @@ class ServiceSynthesisTest {
         }
     }
     private fun settings() = ServiceSettings(PluginStorage(files.newFolder())).also { it.provider = "test.provider"; it.voice = "chosen" }
+
+    @Test fun stalledProviderCanFallBackAndNextReadReusesTheSelectedVoice() = runBlocking {
+        val broker = Broker().apply {
+            controlError = true
+            catalog = catalog.map { it.copy(info = it.info.copy(supportsControl = true)) }
+            output = { throw EngineException(EngineError.TIMEOUT, "worker stalled") }
+        }
+        val system = System()
+        val options = settings()
+        val facade = ServiceSynthesis(options, broker, system)
+        suspend fun read() = facade.synthesize(TtsRequest("甲")).filterIsInstance<SynthesisEvent.Audio>()
+            .single().audio.bytes[0].toInt()
+        try {
+            assertEquals(1, read())
+            assertEquals("test.provider", options.provider)
+            broker.output = { emit(SynthesisEvent.Audio(PcmAudio(byteArrayOf(2, 0)))) }
+            assertEquals(2, read())
+            assertEquals(listOf("甲"), system.requests.map { it.text })
+        } finally { facade.close() }
+    }
     private class ShortcutUpdates(initial: Map<String, String> = emptyMap()) {
         private val loaded = CompletableDeferred<Unit>()
         private val updates = MutableStateFlow(initial)

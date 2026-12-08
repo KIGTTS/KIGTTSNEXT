@@ -54,7 +54,8 @@ class QuickActionsTest {
         val manager = app.getSystemService(NotificationManager::class.java)
         val notification = manager.activeNotifications.single().notification
         assertEquals(Notification.VISIBILITY_PUBLIC, notification.visibility)
-        assertEquals(R.drawable.overlay_logo, notification.smallIcon.resId)
+        assertEquals(R.drawable.ic_live_shortcut_notification, notification.smallIcon.resId)
+        assertNotNull(notification.getLargeIcon())
         assertEquals("KIGTTS", notification.extras.getCharSequence(Notification.EXTRA_TITLE))
         assertEquals(app.packageName, notification.contentIntent.creatorPackage)
         assertTrue(notification.flags and Notification.FLAG_ONGOING_EVENT != 0)

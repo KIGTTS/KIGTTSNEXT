@@ -1,4 +1,9 @@
 {
+  "resource.voice_engine_needed": "需要语音引擎",
+  "resource.voice_open_market": "去拓展市场",
+  "resource.voice_market_hint": "装好{name}，再回来导入这个语音包",
+  "resource.voice_market_download_hint": "装好{name}，再回下载管理添加语音包",
+  "plugin.piper_saved": "你的 Piper 语音包还在，装好 Piper 引擎就能接着用",
   "backup.quick_phrase_import": "导入快捷短语",
   "backup.quick_phrase_count": "{count} 条",
   "backup.quick_import_done": "快捷短语导入好了",

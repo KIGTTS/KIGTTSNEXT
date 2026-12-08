@@ -43,6 +43,6 @@ internal fun LegacyPiperPrompt(missing: Set<MissingPiperComponent>?, install: (B
                 Text(uiText("plugin.no_reminder"), Modifier.padding(start = 8.dp))
             }
         }
-    }, confirmButton = { MotionTextButton(dialogFeedbackClick { install(neverRemind) }) { Text(uiText("plugin.go_install")) } },
+    }, confirmButton = { MotionTextButton(dialogFeedbackClick { install(neverRemind) }) { Text(uiText("resource.voice_open_market")) } },
         dismissButton = { MotionTextButton(dialogFeedbackClick { dismiss(neverRemind) }) { Text(uiText("overlay.later")) } })
 }

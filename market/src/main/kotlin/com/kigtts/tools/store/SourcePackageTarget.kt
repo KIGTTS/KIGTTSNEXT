@@ -23,7 +23,10 @@ internal fun sourcePackagePage(sources: SourceStore, jobs: StoreJobs, view: Stor
         else -> copy.text("source.preview.removed")
     })
     val entry = CatalogEntry(source, item, catalog.category(item))
-    if (view.selected?.source?.key != source.key || view.selected?.item?.id != item.id) {
+    val previous = view.selected
+    if (previous?.source?.key != source.key || previous.item.id != item.id ||
+        view.selectedVersion == previous.latest(device)?.versionCode ||
+        item.releases.none { it.versionCode == view.selectedVersion && it.compatible(device) }) {
         view.selectedVersion = entry.latest(device)?.versionCode
     }
     view.selected = entry

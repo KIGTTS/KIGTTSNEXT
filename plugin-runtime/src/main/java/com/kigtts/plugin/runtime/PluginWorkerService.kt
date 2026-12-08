@@ -44,7 +44,16 @@ open class PluginWorkerService : Service() {
         override fun ttsControl(command: String) = runBlocking(Dispatchers.IO) {
             require(command.length <= 8192)
             val engine = requireNotNull(plugin?.tts)
-            if (engine.info.supportsControl) engine.control(PluginJson.decodeFromString(command))
+            if (engine.info.supportsControl) {
+                val control = PluginJson.decodeFromString<TtsControl>(command)
+                val task = scope.async { engine.control(control) }
+                val timeout = if (control.operation == TtsControlOperation.PREPARE) 20_000L else 3_000L
+                try {
+                    if (withTimeoutOrNull(timeout) { task.await(); true } != true)
+                        error("语音引擎控制操作超时")
+                }
+                finally { task.cancel() }
+            }
         }
         override fun initialize(pluginId: String, broker: IHostSpeechBroker?): String = runBlocking(Dispatchers.IO) {
             check(plugin == null) { "工作进程已分配" }

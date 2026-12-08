@@ -13,7 +13,7 @@ interface IPluginWorker {
     String execute(String actionId, String context);
     ParcelFileDescriptor synthesize(String request, String token);
     ParcelFileDescriptor recognize(in ParcelFileDescriptor input, boolean streaming, String config, String token);
-    void cancel(String token);
+    oneway void cancel(String token);
     oneway void shutdown();
     void attachQuickTextBroker(IHostQuickTextBroker broker);
     void attachAppBroker(IHostAppBroker broker);

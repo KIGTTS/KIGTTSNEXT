@@ -1,6 +1,7 @@
 package com.kigtts.plugin.runtime
 
 import android.os.ParcelFileDescriptor
+import android.os.DeadObjectException
 import com.kigtts.plugin.api.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
@@ -13,6 +14,7 @@ import java.util.UUID
 /** Only wire DTOs and file descriptors live in the app process. */
 internal class RemotePlugin(private val connection: WorkerConnection, initial: PluginSnapshot,
     private val onTtsChanged: (RemotePlugin) -> Unit = {},
+    private val recoverTts: suspend (RemotePlugin) -> RemotePlugin? = { null },
     private val permit: suspend (String) -> Boolean = { true }) : KigPlugin {
     val generation: String = UUID.randomUUID().toString()
     val alive get() = connection.alive
@@ -33,14 +35,39 @@ internal class RemotePlugin(private val connection: WorkerConnection, initial: P
     override val tts: TtsEngine? = initial.tts?.let { object : TtsEngine {
         override val info get() = requireNotNull(snapshot.tts)
         override suspend fun control(command: TtsControl) = withContext(Dispatchers.IO) {
-            if (info.supportsControl) connection.worker.ttsControl(PluginJson.encodeToString(command))
+            if (alive && info.supportsControl) connection.worker.ttsControl(PluginJson.encodeToString(command))
         }
         override fun synthesize(request: TtsRequest) = flow {
             check(permit(if (info.role == TtsRole.SERVICE) "speech-service" else "tts")) { "语音合成权限未授权" }
-            emitAll(synthesisPipe({ token -> connection.worker.synthesize(PluginJson.encodeToString(request), token) },
-                { token -> connection.worker.cancel(token) }))
+            val target = if (alive) this@RemotePlugin else requireNotNull(recoverTts(this@RemotePlugin))
+            var sentAudio = false
+            var started = false
+            val retry = target.streamSpeech(request).catch { failure ->
+                if (failure !is SynthesisDisconnected && failure !is DeadObjectException) throw failure
+                if (sentAudio || target !== this@RemotePlugin || request.profile == TtsProfile.PREBAKE) throw failure
+                val replacement = recoverTts(target) ?: throw failure
+                emitAll(replacement.streamSpeech(request).filterNot { started && it is SynthesisEvent.Started })
+            }
+            retry.collect { event ->
+                if (event is SynthesisEvent.Started) started = true
+                if (event is SynthesisEvent.Audio && event.audio.bytes.isNotEmpty()) sentAudio = true
+                emit(event)
+            }
         }
     } }
+    private fun streamSpeech(request: TtsRequest) = synthesisPipe(
+        { token -> connection.worker.synthesize(PluginJson.encodeToString(request), token) },
+        { token -> connection.worker.cancel(token) },
+        stallMillis = if (request.profile == TtsProfile.PREBAKE) 90_000L else 30_000L).catch { failure ->
+        when (failure) {
+            is SynthesisStalled -> {
+                connection.retire()
+                throw EngineException(EngineError.TIMEOUT, failure.message.orEmpty(), failure)
+            }
+            is SynthesisDisconnected, is DeadObjectException -> connection.retire()
+        }
+        throw failure
+    }
     override val asr: AsrEngine? = initial.asr?.let { object : ControlledAsrEngine {
         override suspend fun control(command: AsrControl): Boolean = withContext(Dispatchers.IO) {
             connection.worker.asrControl(PluginJson.encodeToString(command))

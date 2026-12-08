@@ -7,8 +7,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 
-internal enum class MissingPiperComponent(val label: String) {
-    SERVICE("语音合成服务"), ENGINE("Piper 语音引擎")
+internal enum class MissingPiperComponent(val label: String, val packageId: String) {
+    SERVICE("语音合成服务", "service.speech-synthesis"), ENGINE("Piper 语音引擎", "engine.piper")
 }
 
 /** The gate lives with the process; only an explicit checkbox persists across launches. */
@@ -34,6 +34,7 @@ internal class LegacyPiperGuidance(context: Context, private val gate: AtomicBoo
         if (mutablePrompt.value == null) return
         val components = missing()
         dismiss(neverRemind)
-        if (components.isNotEmpty()) install(if (MissingPiperComponent.ENGINE in components) "Piper" else "语音合成服务")
+        (MissingPiperComponent.ENGINE.takeIf { it in components } ?: components.firstOrNull())
+            ?.let { install(it.packageId) }
     }
 }

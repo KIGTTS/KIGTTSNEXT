@@ -51,23 +51,25 @@ internal class SpeechPlayback(private val scope: CoroutineScope, private val reg
         if (engine == null) { message(copy("reading.engine_missing", "请在朗读设置中选择引擎和声音")); return null }
         if (engine.info.availability != EngineAvailability.READY) { message(copy("reading.resources_missing", "请在朗读设置中配置当前引擎")); return null }
         val previous = current; previous?.cancel(); val epoch = ++generation
-        return scope.launch {
-            previous?.join()
-            update { it.copy(speaking = true) }
-            val player = audio.player()
+        return scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            var player: PcmPlayer? = null
             try {
+                previous?.join()
+                ensureActive()
+                update { it.copy(speaking = true) }
+                val output = audio.player().also { player = it }
                 if (plugin is com.kigtts.engines.speechservice.SpeechServicePlugin) {
-                    plugin.synthesizeText(TtsRequest(text), phraseId).collect { event -> if (event is SynthesisEvent.Audio) player.write(event.audio) }
+                    plugin.synthesizeText(TtsRequest(text), phraseId).collect { event -> if (event is SynthesisEvent.Audio) output.write(event.audio) }
                 } else {
                     var offset = 0; val limit = engine.info.maxTextLength.coerceAtLeast(2)
                     while (offset < text.length) {
                         var end = minOf(offset + limit, text.length)
                         if (end < text.length && text[end - 1].isHighSurrogate()) end--
-                        engine.synthesize(TtsRequest(text.substring(offset, end))).collect { event -> if (event is SynthesisEvent.Audio) player.write(event.audio) }
+                        engine.synthesize(TtsRequest(text.substring(offset, end))).collect { event -> if (event is SynthesisEvent.Audio) output.write(event.audio) }
                         offset = end
                     }
                 }
-                player.finish()
+                output.finish()
             } catch (cancel: CancellationException) { throw cancel }
             catch (error: Exception) {
                 message(if (error is com.kigtts.engines.speechservice.SystemReadingUnavailable)
@@ -78,7 +80,11 @@ internal class SpeechPlayback(private val scope: CoroutineScope, private val reg
                     else -> copy("reading.failed", "朗读失败，请重试")
                 })
             }
-            finally { player.close(); if (epoch == generation) update { it.copy(speaking = false) } }
+            finally {
+                try { player?.close() }
+                catch (error: Exception) { android.util.Log.w("SpeechPlayback", "Unable to close audio output", error) }
+                finally { if (epoch == generation) update { it.copy(speaking = false) } }
+            }
         }.also { current = it }
     }
     suspend fun stop() {

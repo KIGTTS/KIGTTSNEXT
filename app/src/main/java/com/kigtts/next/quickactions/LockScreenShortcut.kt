@@ -8,6 +8,9 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.os.Build
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
@@ -61,7 +64,9 @@ internal object LockScreenShortcut {
         notifications.createNotificationChannel(channel)
         val buttons = lockScreenNotificationButtons(context)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.overlay_logo)
+            .setSmallIcon(R.drawable.ic_live_shortcut_notification)
+            .setLargeIcon(notificationBadge(context))
+            .setColor(0xFF038387.toInt())
             .setContentTitle(context.uiCopy("quick_actions.lock_notification_title"))
             .setContentText(context.uiCopy("quick_actions.lock_notification_summary"))
             .setContentIntent(buttons.first().intent)
@@ -69,10 +74,11 @@ internal object LockScreenShortcut {
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .setCategory(Notification.CATEGORY_SERVICE)
+            .setCategory(Notification.CATEGORY_STATUS)
         if (Build.VERSION.SDK_INT >= 36 && notifications.canPostPromotedNotifications()) {
             // Live updates require a system template. The notification body is the subtitle entry.
             notification.setRequestPromotedOngoing(true)
+                .setShortCriticalText(context.uiCopy("quick_actions.lock_notification_title"))
                 .setStyle(NotificationCompat.BigTextStyle().bigText(context.uiCopy("quick_actions.lock_notification_summary")))
             buttons.drop(1).forEach { button -> notification.addAction(button.icon, button.label, button.intent) }
         } else {
@@ -81,6 +87,15 @@ internal object LockScreenShortcut {
                 .setCustomBigContentView(lockScreenButtonRow(context, buttons))
         }
         notifications.notify(NOTIFICATION_ID, notification.build())
+    }
+
+    private fun notificationBadge(context: Context): Bitmap = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888).also {
+        val canvas = Canvas(it)
+        canvas.drawCircle(48f, 48f, 48f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF038387.toInt() })
+        context.getDrawable(R.drawable.ic_live_shortcut_notification)?.apply {
+            setBounds(9, 9, 87, 87)
+            draw(canvas)
+        }
     }
 
     fun shortcutIntent(context: Context, target: LockScreenTarget): PendingIntent = PendingIntent.getActivity(

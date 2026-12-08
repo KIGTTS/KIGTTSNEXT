@@ -17,7 +17,7 @@ import org.robolectric.shadows.AudioDeviceInfoBuilder
 import java.lang.reflect.Proxy
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 35])
+@Config(sdk = [26, 35], qualifiers = "zh-rCN")
 class AudioDeviceRoutingTest {
     private val app = ApplicationProvider.getApplicationContext<Application>()
     private val manager = app.getSystemService(AudioManager::class.java)

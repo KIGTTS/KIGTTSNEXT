@@ -2,6 +2,7 @@ package com.kigtts.plugin.runtime
 
 import android.content.*
 import android.os.IBinder
+import java.util.concurrent.atomic.AtomicBoolean
 import com.kigtts.plugin.api.*
 import kotlinx.coroutines.*
 import kotlin.coroutines.resume
@@ -12,19 +13,42 @@ internal class WorkerConnection(private val context: Context, private val slot: 
     private val stickers: IHostStickerBroker? = null,
     private val uiChanged: () -> Unit = {}) {
     private val died = CompletableDeferred<Unit>()
+    private val retired = AtomicBoolean(false)
     lateinit var worker: IPluginWorker
         private set
     private var connection: ServiceConnection? = null
-    val alive get() = ::worker.isInitialized && !died.isCompleted && worker.asBinder().isBinderAlive
-    suspend fun connect(id: String): PluginSnapshot = withTimeout(15_000) {
+    val alive get() = ::worker.isInitialized && !retired.get() && !died.isCompleted && worker.asBinder().isBinderAlive
+    fun retire() {
+        if (retired.compareAndSet(false, true) && ::worker.isInitialized && !died.isCompleted) {
+            runCatching { worker.shutdown() }
+        }
+    }
+    suspend fun connect(id: String): PluginSnapshot = try {
+        withTimeoutOrNull(15_000) { initialize(id) } ?: error("插件工作进程连接超时")
+    } catch (error: Exception) {
+        withContext(NonCancellable) { runCatching { stop() } }
+        throw error
+    }
+
+    private suspend fun initialize(id: String): PluginSnapshot {
         suspendCancellableCoroutine { continuation ->
             val service = object : ServiceConnection {
                 override fun onServiceConnected(name: ComponentName, binder: IBinder) {
-                    worker = IPluginWorker.Stub.asInterface(binder)
-                    binder.linkToDeath({ died.complete(Unit) }, 0)
-                    if (continuation.isActive) continuation.resume(Unit)
+                    if (!continuation.isActive) return
+                    try {
+                        binder.linkToDeath({ died.complete(Unit) }, 0)
+                        worker = IPluginWorker.Stub.asInterface(binder)
+                        continuation.resume(Unit)
+                    } catch (error: android.os.RemoteException) {
+                        died.complete(Unit)
+                        continuation.resumeWithException(error)
+                    }
                 }
                 override fun onServiceDisconnected(name: ComponentName) { died.complete(Unit) }
+                override fun onBindingDied(name: ComponentName) {
+                    died.complete(Unit)
+                    if (continuation.isActive) continuation.resumeWithException(IllegalStateException("插件工作进程连接已失效"))
+                }
                 override fun onNullBinding(name: ComponentName) { if (continuation.isActive) continuation.resumeWithException(IllegalStateException("插件工作进程不可用")) }
             }
             connection = service
@@ -34,24 +58,26 @@ internal class WorkerConnection(private val context: Context, private val slot: 
             }
             continuation.invokeOnCancellation { unbind() }
         }
-        try { withContext(Dispatchers.IO) {
+        return withContext(Dispatchers.IO) {
             worker.attachQuickTextBroker(quickText); worker.attachAppBroker(app); worker.attachStickerBroker(stickers)
             val snapshot = PluginJson.decodeFromString<PluginSnapshot>(worker.initialize(id, broker))
             worker.observeUi(object : IPluginUiObserver.Stub() { override fun changed(revision: Long) { uiChanged() } })
             snapshot
-        } }
-        catch (error: Exception) { stop(); throw error }
+        }
     }
     suspend fun stop() {
         (quickText as? HostQuickTextBroker)?.close()
         (app as? HostAppBroker)?.close()
         (stickers as? HostStickerBroker)?.close()
-        if (::worker.isInitialized && !died.isCompleted) {
-            runCatching { withContext(Dispatchers.IO) { worker.shutdown() } }
-            withTimeout(10_000) { died.await() }
+        try {
+            if (::worker.isInitialized && !died.isCompleted) {
+                retire()
+                check(withTimeoutOrNull(10_000) { died.await(); true } == true) { "插件工作进程退出超时" }
+            }
+        } finally {
+            unbind()
+            (broker as? HostSpeechBroker)?.close()
         }
-        unbind()
-        (broker as? HostSpeechBroker)?.close()
     }
     private fun unbind() {
         connection?.let { runCatching { context.unbindService(it) } }

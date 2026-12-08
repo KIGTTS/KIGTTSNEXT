@@ -25,7 +25,7 @@ class LegacyPiperGuidanceTest {
         first.dismiss(false); first.onStartup(); assertNull(first.prompt.value)
         val recreated = guide(gate); recreated.onStartup(); assertNull(recreated.prompt.value)
         val restart = guide(); restart.onStartup(); assertEquals(missing, restart.prompt.value)
-        restart.proceed(true); assertEquals("Piper", query)
+        restart.proceed(true); assertEquals("engine.piper", query)
         val afterOptOut = guide(); afterOptOut.onStartup(); assertNull(afterOptOut.prompt.value)
     }
     @Test fun noPacksOrNoMissingComponentsNeverPromptAndServiceAloneHasItsOwnInstallQuery() = runBlocking {
@@ -35,7 +35,7 @@ class LegacyPiperGuidanceTest {
         val complete = LegacyPiperGuidance(app, AtomicBoolean(), { error("should not scan") }, { emptySet() }, {})
         complete.onStartup(); assertNull(complete.prompt.value)
         val service = LegacyPiperGuidance(app, AtomicBoolean(), { true }, { setOf(MissingPiperComponent.SERVICE) }, { query = it })
-        service.onStartup(); service.proceed(false); assertEquals("语音合成服务", query)
+        service.onStartup(); service.proceed(false); assertEquals("service.speech-synthesis", query)
     }
     @Test fun detectionReadsOnlyWhitelistedPackMetadataAndNeverChangesOriginalFiles() {
         val root = File(app.cacheDir, "piper-detection-test").apply { mkdirs() }

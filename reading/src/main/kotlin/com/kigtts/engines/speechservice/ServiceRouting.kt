@@ -85,8 +85,14 @@ internal class ServiceRouting(private val settings: ServiceSettings, private val
     }
     private suspend fun send(target: Route, command: TtsControl) {
         if (target.id == null) system.control(command)
-        else if (broker.providers().firstOrNull { it.pluginId == target.id }?.info?.supportsControl == true)
-            broker.control(target.id, command)
+        else {
+            // An unavailable worker must not prevent the synthesis request from reconnecting.
+            try {
+                if (broker.providers().any { it.pluginId == target.id && it.generation == target.generation && it.info.supportsControl })
+                    broker.control(target.id, command)
+            } catch (cancel: CancellationException) { throw cancel }
+            catch (_: Exception) { }
+        }
     }
     suspend fun fallback() = mutex.withLock {
         system.control(TtsControl(TtsControlOperation.SET_RESIDENT, resident = true))

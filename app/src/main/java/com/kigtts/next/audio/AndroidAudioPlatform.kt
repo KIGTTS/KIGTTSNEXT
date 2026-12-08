@@ -58,23 +58,45 @@ private class AndroidPcmPlayer(private val devices: AudioDeviceRouting) : PcmPla
             track = AudioTrack.Builder().setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
                 .setAudioFormat(NativeAudioFormat.Builder().setEncoding(NativeAudioFormat.ENCODING_PCM_16BIT).setSampleRate(audio.sampleRate).setChannelMask(mask).build())
-                .setTransferMode(AudioTrack.MODE_STREAM).setBufferSizeInBytes(minimum * 2).build().also { devices.bind(it, false); it.play() }
+                .setTransferMode(AudioTrack.MODE_STREAM).setBufferSizeInBytes(minimum * 2).build()
+            requireNotNull(track).also { devices.bind(it, false); it.play() }
             currentFormat = format; frames = 0
         }
         val playback = speechPcmGain(audio.bytes, devices.outputGain)
         var offset = 0
+        var lastWrite = android.os.SystemClock.elapsedRealtime()
         while (offset < playback.size) {
             currentCoroutineContext().ensureActive()
             val count = requireNotNull(track).write(playback, offset, playback.size - offset, AudioTrack.WRITE_NON_BLOCKING)
             check(count >= 0) { "音频播放失败（$count）" }
             offset += count
-            if (count == 0) delay(5)
+            if (count != 0) lastWrite = android.os.SystemClock.elapsedRealtime()
+            else {
+                if (android.os.SystemClock.elapsedRealtime() - lastWrite >= 5_000) throw playbackTimeout()
+                delay(5)
+            }
         }
         frames += audio.bytes.size / (2 * audio.channels)
     }
     override suspend fun finish() {
         val player = track ?: return
-        withTimeout(30_000) { while ((player.playbackHeadPosition.toLong() and 0xffffffffL) < frames) delay(10) }
+        var played = player.playbackHeadPosition.toLong() and 0xffffffffL
+        var lastProgress = android.os.SystemClock.elapsedRealtime()
+        while (played < frames) {
+            delay(10)
+            val next = player.playbackHeadPosition.toLong() and 0xffffffffL
+            if (next != played) lastProgress = android.os.SystemClock.elapsedRealtime()
+            else if (android.os.SystemClock.elapsedRealtime() - lastProgress >= 5_000) throw playbackTimeout()
+            played = next
+        }
     }
-    override fun close() { track?.let { devices.unbind(it); runCatching { it.stop() }; it.release() }; track = null; currentFormat = null; frames = 0 }
+    private fun playbackTimeout() = com.kigtts.plugin.api.EngineException(com.kigtts.plugin.api.EngineError.TIMEOUT, "音频输出没有响应")
+    override fun close() {
+        val previous = track
+        track = null; currentFormat = null; frames = 0
+        if (previous != null) {
+            try { devices.unbind(previous); runCatching { previous.stop() } }
+            finally { previous.release() }
+        }
+    }
 }

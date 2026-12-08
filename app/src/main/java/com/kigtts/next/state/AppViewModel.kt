@@ -340,13 +340,20 @@ class AppViewModel @JvmOverloads constructor(application: Application, engineFix
             else message(hostCopy("market.unavailable"))
         }
     }
+
+    internal fun openVoiceEngineStore(packageId: String, complete: (Boolean) -> Unit = {}) {
+        invokeWithResult(com.kigtts.next.plugins.control.STORE_ID, "voice-engine/$packageId", emptyMap()) { accepted ->
+            if (!accepted) message(hostCopy("market.unavailable"))
+            complete(accepted)
+        }
+    }
+
     internal val legacyPiperGuidance = LegacyPiperGuidance(application,
         hostRuntime?.legacyPiperStartupChecked ?: java.util.concurrent.atomic.AtomicBoolean(false),
         hasPacks = { LegacyPiperPacks.exists(application.filesDir, pluginManager.paths.data) },
         missing = { buildSet {
-            if (registry.plugins.none { it.tts?.info?.role == TtsRole.SERVICE }) add(MissingPiperComponent.SERVICE)
             if (registry.plugin("engine.piper")?.let(registry::available) != true) add(MissingPiperComponent.ENGINE)
-        } }, install = ::openSpeechPluginStore)
+        } }, install = { openVoiceEngineStore(it) })
     private val sourceLinks: com.kigtts.next.plugins.control.SourceLinkCoordinator by lazy { com.kigtts.next.plugins.control.SourceLinkCoordinator(application, registry,
         ::invokeWithResult, ::message, available = { it !in state.value.busyPlugins },
         ready = { pluginCatalogReady }, missingStore = { message(hostCopy("market.unavailable")) }) }

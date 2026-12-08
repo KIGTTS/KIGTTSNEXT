@@ -1,6 +1,8 @@
 package com.kigtts.next.resources
 
 import com.kigtts.next.state.AppViewModel
+import com.kigtts.next.state.ExternalFileType
+import com.kigtts.next.state.ExternalFileTypes
 import com.kigtts.plugin.api.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
@@ -10,7 +12,8 @@ import kotlinx.serialization.json.*
 import java.io.File
 import java.util.UUID
 
-internal data class ResourceInstallPrompt(val token: String, val archive: ResourceArchive, val busy: Boolean = false, val error: String? = null)
+internal data class ResourceInstallPrompt(val token: String, val archive: ResourceArchive, val busy: Boolean = false,
+    val error: String? = null, val voiceType: ExternalFileType? = null)
 private data class ResourceReceipt(val owner: String, val state: String, val message: String = "")
 
 /** Caller-bound receipts report real import results, independently of plugin installation metadata. */
@@ -29,24 +32,35 @@ class ResourceInstalls(private val model: AppViewModel, private val scope: Corou
         val file = requireNotNull(model.pluginManager.paths.existingResource(owner, source.path))
         val token = UUID.randomUUID().toString()
         val directory = File(model.getApplication<android.app.Application>().cacheDir, "kpm-imports/$token")
-        val archive = withContext(Dispatchers.IO) { ResourceArchive.read(file, directory, command.expectedPublisher?.takeIf(String::isNotBlank)) }
+        val prompt = withContext(Dispatchers.IO) {
+            val archive = ResourceArchive.read(file, directory, command.expectedPublisher?.takeIf(String::isNotBlank))
+            val voiceType = if (archive.manifest.resourceType == ResourceType.VOICE) {
+                val payload = archive.file(requireNotNull(archive.content.payload))
+                runCatching { ExternalFileTypes.inspect(payload, payload.name) }.getOrNull()?.takeIf { it.isVoice }
+            } else null
+            ResourceInstallPrompt(token, archive, voiceType = voiceType)
+        }
         receipts[token] = ResourceReceipt(owner, "PENDING")
         while (receipts.size > 128) receipts.remove(receipts.keys.first())
-        withContext(Dispatchers.Main) { mutable.value = ResourceInstallPrompt(token, archive) }
+        withContext(Dispatchers.Main) { mutable.value = prompt }
         status(owner, token)
     }
     private fun status(owner: String, token: String): AppReply {
         val receipt = receipts[token]?.takeIf { it.owner == owner } ?: return AppReply.Failure("NOT_FOUND", "导入记录不存在")
         return AppReply.Data(buildJsonObject { put("token", token); put("state", receipt.state); put("message", receipt.message) })
     }
-    internal fun missingVoice(): Boolean = mutable.value?.archive?.manifest?.resourceType == ResourceType.VOICE &&
-        (model.registry.plugin("engine.piper")?.let { model.registry.available(it) && it.voiceManager != null } != true ||
-            model.registry.plugins.none { model.registry.available(it) && it.tts?.info?.role == TtsRole.SERVICE })
+    internal fun missingVoice(): ExternalFileType? = mutable.value?.voiceType?.let(model.externalFiles::resolveVoiceEngine)
+        ?.takeUnless(model.externalFiles::engineReady)
     internal fun guide() {
         val prompt = mutable.value ?: return
-        receipts[prompt.token]?.let { receipts[prompt.token] = it.copy(state = "DEFERRED") }
-        mutable.value = null; discard(prompt)
-        model.openSpeechPluginStore(if (model.registry.plugins.none { model.registry.available(it) && it.tts?.info?.role == TtsRole.SERVICE }) "语音合成服务" else "Piper 语音引擎")
+        val engine = missingVoice()?.engineId ?: return
+        model.openVoiceEngineStore(engine) { opened ->
+            if (opened && mutable.value?.token == prompt.token) {
+                receipts[prompt.token]?.let { receipts[prompt.token] = it.copy(state = "DEFERRED") }
+                mutable.value = null
+                discard(prompt)
+            }
+        }
     }
     internal fun dismiss() {
         if (mutable.value?.busy == true) { mutable.value = null; return }
@@ -59,7 +73,7 @@ class ResourceInstalls(private val model: AppViewModel, private val scope: Corou
     }
     internal fun confirm() {
         val prompt = mutable.value?.takeUnless { it.busy } ?: return
-        if (missingVoice()) { guide(); return }
+        if (missingVoice() != null) { guide(); return }
         mutable.value = prompt.copy(busy = true, error = null)
         importing = scope.launch {
             try {

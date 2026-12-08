@@ -10,7 +10,6 @@ import com.kigtts.next.identity.ProfileLongCardRestore
 import com.kigtts.next.legacy.LegacyArchive
 import com.kigtts.next.legacy.LegacyContactCards
 import com.kigtts.next.ui.plugins.PendingPackage
-import com.kigtts.next.ui.plugins.inspectPackage
 import com.kigtts.plugin.api.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
@@ -22,8 +21,8 @@ import java.util.UUID
 
 internal data class ExternalFilePrompt(val name: String, val kind: ExternalFileType = ExternalFileType.UNKNOWN,
     val busy: Boolean = false, val missing: List<String> = emptyList(), val error: String? = null,
-    val candidate: PendingPackage? = null, val dependency: PendingPackage? = null, val sharedClone: Boolean = false,
-    val engineAction: VoiceImportAction? = null)
+    val candidate: PendingPackage? = null, val engineAction: VoiceImportAction? = null,
+    val browsingEngine: Boolean = false)
 
 internal enum class VoiceImportAction { INSTALL, ENABLE }
 
@@ -34,6 +33,7 @@ internal class ExternalFileOpen(private val model: AppViewModel, private val sco
     val prompt = mutable.asStateFlow()
     private var staged: File? = null
     private var pending: ExternalFilePrompt? = null
+    private var browsingEngine = false
     private var job: Job? = null
     private val chooseVoiceEvent = Channel<Unit>(Channel.CONFLATED)
     val chooseVoiceRequests = chooseVoiceEvent.receiveAsFlow()
@@ -158,10 +158,10 @@ internal class ExternalFileOpen(private val model: AppViewModel, private val sco
         if (!engineReady(kind)) add(requireNotNull(kind.engineName))
     }
 
-    private fun engineReady(kind: ExternalFileType) =
+    internal fun engineReady(kind: ExternalFileType) =
         kind.engineId?.let(model.registry::plugin)?.let { model.registry.available(it) && it.voiceManager != null } == true
 
-    private fun resolveVoiceEngine(kind: ExternalFileType): ExternalFileType {
+    internal fun resolveVoiceEngine(kind: ExternalFileType): ExternalFileType {
         if (kind != ExternalFileType.SHARED_CLONE_VOICE) return kind
         // Early clone exports use an interchangeable reference-audio format with no engine ID.
         return cloneEngines.firstOrNull(::engineReady)
@@ -171,7 +171,7 @@ internal class ExternalFileOpen(private val model: AppViewModel, private val sco
 
     private fun showReady(error: String? = null) {
         val item = pending ?: return
-        val current = item.copy(kind = resolveVoiceEngine(item.kind), sharedClone = item.kind == ExternalFileType.SHARED_CLONE_VOICE)
+        val current = item.copy(kind = resolveVoiceEngine(item.kind), browsingEngine = browsingEngine)
         mutable.value = if (current.kind.isVoice) {
             if (!model.pluginCatalogReady) current.copy(busy = true)
             else {
@@ -188,7 +188,7 @@ internal class ExternalFileOpen(private val model: AppViewModel, private val sco
     }
 
     fun pluginsChanged() {
-        if (pending?.kind?.isVoice != true || job?.isActive == true || mutable.value?.dependency != null) return
+        if (pending?.kind?.isVoice != true || job?.isActive == true) return
         showReady()
     }
 
@@ -207,36 +207,28 @@ internal class ExternalFileOpen(private val model: AppViewModel, private val sco
         }
     }
 
-    fun dependencyPicked(uri: Uri) {
+    fun openEngineMarket() {
         val current = mutable.value ?: return
         val id = current.kind.engineId ?: return
-        if (current.engineAction != VoiceImportAction.INSTALL || job?.isActive == true) return
-        mutable.value = current.copy(busy = true, error = null)
-        job = scope.launch {
-            var inspected: PendingPackage? = null
-            try {
-                val candidate = inspectPackage(context, model, uri)
-                inspected = candidate
-                val manifest = candidate.preview.manifest
-                val matching = manifest.id == id || current.sharedClone && cloneEngines.any { it.engineId == manifest.id }
-                require(matching && manifest.capabilities.containsAll(listOf("tts", "voice-packs"))) {
-                    "此安装包与所选语音包不兼容"
-                }
-                mutable.value = current.copy(dependency = candidate, error = null)
-                inspected = null
-            } catch (cancel: CancellationException) { throw cancel }
-            catch (failure: Exception) { showReady(failure.message ?: "无法读取引擎安装包") }
-            finally { inspected?.file?.delete() }
+        if (current.engineAction != VoiceImportAction.INSTALL || current.busy) return
+        val request = pending ?: return
+        model.openVoiceEngineStore(id) { opened ->
+            if (opened && pending === request) {
+                browsingEngine = true
+                showReady()
+            }
         }
     }
 
-    fun finishDependencyInstaller() {
-        mutable.value?.dependency?.file?.delete()
-        showReady()
+    fun returnFromEngineMarket() {
+        if (browsingEngine) {
+            browsingEngine = false
+            showReady()
+        }
     }
 
     fun confirm() {
-        val current = mutable.value?.takeUnless { it.busy || it.dependency != null } ?: return
+        val current = mutable.value?.takeUnless { it.busy || it.browsingEngine } ?: return
         if (pending == null) return
         val file = staged ?: return
         if (job?.isActive == true) return
@@ -289,10 +281,10 @@ internal class ExternalFileOpen(private val model: AppViewModel, private val sco
 
     fun dismiss() { if (job?.isActive != true) { cleanup(); mutable.value = null } }
     private fun cleanup() {
-        mutable.value?.dependency?.file?.delete()
         staged?.delete()
         staged = null
         pending = null
+        browsingEngine = false
     }
 
     companion object {

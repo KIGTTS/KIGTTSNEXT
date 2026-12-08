@@ -1,4 +1,8 @@
 {
+  "resource.voice_engine_needed": "음성 엔진이 필요해요",
+  "resource.voice_open_market": "확장 마켓 열기",
+  "resource.voice_market_hint": "{name} 설치 후 돌아와 음성 팩을 가져오세요",
+  "resource.voice_market_download_hint": "{name} 설치 후 다운로드 관리로 돌아가 음성 팩을 추가하세요",
   "desktop.captions": "자막판",
   "settings.category.quick_actions": "빠른 작업",
   "settings.category.quick_actions.summary": "잠금 화면, 블루투스 자막 및 제스처",
@@ -1018,7 +1022,7 @@
   "plugin.publisher_hash": "게시자 SHA-256",
   "plugin.unavailable_details": "플러그인 정보를 읽을 수 없습니다",
   "plugin.license_view": "오픈 소스 라이선스 보기",
-  "plugin.piper_saved": "저장된 Piper 음성이 있습니다. 다음 플러그인을 설치하면 다시 낭독할 수 있습니다.",
+  "plugin.piper_saved": "저장된 Piper 음성으로 읽으려면 Piper 엔진을 설치하세요",
   "plugin.inspecting": "패키지 확인 중…",
   "plugin.downgrade_hint": "현재 버전을 교체하며 설정과 리소스는 유지됩니다. 이전 버전에서 최신 데이터를 열 수 없을 수 있습니다.",
   "plugin.stroke_done": "확인",
