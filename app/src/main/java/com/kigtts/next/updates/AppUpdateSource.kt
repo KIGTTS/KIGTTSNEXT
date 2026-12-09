@@ -63,6 +63,7 @@ private fun fetchUpdate(url: String): UpdateResponse {
     try {
         connection.connectTimeout = 4_000
         connection.readTimeout = 4_000
+        connection.useCaches = false
         connection.setRequestProperty("Accept", "application/json")
         val status = connection.responseCode
         if (status != HttpURLConnection.HTTP_OK) return UpdateResponse(status, "")

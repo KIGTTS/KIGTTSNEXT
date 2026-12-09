@@ -4,7 +4,14 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.kigtts.next.updates.*
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.*
 import org.junit.Test
@@ -14,6 +21,7 @@ import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
+@OptIn(ExperimentalCoroutinesApi::class)
 class AppUpdatesTest {
     private fun mirror(version: String) = UpdateResponse(200,
         """{"schema":1,"release":{"version":"$version","notes":"魔搭更新内容"}}""")
@@ -66,5 +74,66 @@ class AppUpdatesTest {
         assertFalse(restarted.state.value.pending)
         assertFalse(controller().state.value.automatic)
         assertNotNull(controller().state.value.release)
+    }
+
+    @Test fun coldStartupBypassesPreviousSessionCooldownButReconnectAfterSuccessDoesNot() = runTest {
+        val prefs = ApplicationProvider.getApplicationContext<Context>().getSharedPreferences("startup-update-test", 0)
+        val now = 50_000_000L
+        prefs.edit().putLong("last-check", now - 1000).commit()
+        var calls = 0
+        val source = AppUpdateSource { calls++; mirror("1.0.1") }
+        val updates = AppUpdates(prefs, this, ReleaseVersion(1, 0, 0), source, StandardTestDispatcher(testScheduler)) { now }
+        val network = MutableStateFlow<Long?>(1)
+        backgroundScope.launch { updates.monitor(network) }
+        runCurrent()
+        assertEquals(1, calls)
+        assertTrue(updates.state.value.pending)
+        updates.later()
+        network.value = 2
+        runCurrent()
+        assertEquals(1, calls)
+        assertFalse(updates.state.value.pending)
+    }
+
+    @Test fun offlineStartupWaitsForNetworkAndRetriesFailureWithoutAnotherForegroundEvent() = runTest {
+        val prefs = ApplicationProvider.getApplicationContext<Context>().getSharedPreferences("offline-update-test", 0)
+        val urls = mutableListOf<String>()
+        val source = AppUpdateSource { url ->
+            urls += url
+            if (urls.size <= 2) UpdateResponse(503, "") else mirror("1.0.1")
+        }
+        val updates = AppUpdates(prefs, this, ReleaseVersion(1, 0, 0), source, StandardTestDispatcher(testScheduler))
+        val network = MutableStateFlow<Long?>(null)
+        backgroundScope.launch { updates.monitor(network) }
+        runCurrent()
+        assertTrue(urls.isEmpty())
+        network.value = 1
+        runCurrent()
+        assertEquals(listOf(MODELSCOPE_UPDATES, GITHUB_UPDATES), urls)
+        assertEquals(UpdateResult.FAILED, updates.state.value.result)
+        advanceTimeBy(5000)
+        runCurrent()
+        assertEquals(listOf(MODELSCOPE_UPDATES, GITHUB_UPDATES, MODELSCOPE_UPDATES), urls)
+        assertTrue(updates.state.value.pending)
+    }
+
+    @Test fun disablingAutomaticUpdatesCancelsPendingRetries() = runTest {
+        val prefs = ApplicationProvider.getApplicationContext<Context>().getSharedPreferences("disabled-update-test", 0)
+        var calls = 0
+        val source = AppUpdateSource { calls++; UpdateResponse(503, "") }
+        val updates = AppUpdates(prefs, this, ReleaseVersion(1, 0, 0), source, StandardTestDispatcher(testScheduler))
+        val network = MutableStateFlow<Long?>(1)
+        backgroundScope.launch { updates.monitor(network) }
+        runCurrent()
+        assertEquals(2, calls)
+        updates.automatic(false)
+        runCurrent()
+        advanceTimeBy(60_000)
+        runCurrent()
+        assertEquals(2, calls)
+        assertFalse(updates.state.value.pending)
+        updates.automatic(true)
+        runCurrent()
+        assertEquals(4, calls)
     }
 }

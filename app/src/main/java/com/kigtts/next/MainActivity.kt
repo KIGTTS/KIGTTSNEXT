@@ -11,6 +11,9 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.kigtts.next.state.AppViewModel
 import com.kigtts.next.desktop.DesktopEntry
 import com.kigtts.next.desktop.DesktopUpdates
@@ -25,6 +28,8 @@ import com.kigtts.next.ui.onboarding.NativeStartup
 import com.kigtts.next.ui.onboarding.WelcomeIllustration
 import com.kigtts.next.ui.cards.camera.CameraShutterKeys
 import com.kigtts.next.ui.cards.camera.CameraShutterKeyOwner
+import com.kigtts.next.updates.appUpdateNetwork
+import kotlinx.coroutines.launch
 
 private const val PENDING_LAUNCH = "pending-launch"
 private const val EXTERNAL_OPEN = "external-open"
@@ -41,6 +46,7 @@ class MainActivity : ComponentActivity(), CameraShutterKeyOwner {
             install.lastUpdateTime > install.firstInstallTime && com.kigtts.next.legacy.OriginalPreferences.exists(this))
     }
     private var pendingLaunch = false
+    private var observingUpdates = false
     private var externalOpen by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -82,7 +88,16 @@ class MainActivity : ComponentActivity(), CameraShutterKeyOwner {
         if (!isTaskRoot || !moveTaskToBack(true)) finish()
     }
     private fun deliverLaunch() {
-        if (!pendingLaunch || onboarding.step() != FirstRunStep.COMPLETE) return
+        if (onboarding.step() != FirstRunStep.COMPLETE) return
+        if (!observingUpdates) {
+            observingUpdates = true
+            lifecycleScope.launch {
+                repeatOnLifecycle(Lifecycle.State.STARTED) {
+                    model.appUpdates.monitor(appUpdateNetwork(application))
+                }
+            }
+        }
+        if (!pendingLaunch) return
         if (LockScreenShortcut.isLaunch(intent)) {
             val keyguard = getSystemService(KeyguardManager::class.java)
             if (requiresKeyguardAuthentication(keyguard.isDeviceSecure, keyguard.isDeviceLocked)) return
