@@ -55,7 +55,7 @@ internal fun QuickActionsSettings(model: AppViewModel) {
 
     SettingsLayout {
         SettingsGroup(uiText("quick_actions.shortcuts")) {
-            ToggleSetting(uiText("quick_actions.lock_screen"), uiText("quick_actions.lock_body"), Icons.Default.ScreenLockPortrait,
+            ToggleSetting(uiText("quick_actions.lock_screen"), uiText("quick_actions.lock_body"), Icons.Default.NotificationsActive,
                 lock, { enabled ->
                     lock = enabled
                     prefs.lockScreenShortcut = enabled

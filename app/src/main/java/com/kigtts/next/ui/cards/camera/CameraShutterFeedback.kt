@@ -1,6 +1,6 @@
 package com.kigtts.next.ui.cards.camera
 
-import android.media.MediaActionSound
+import android.content.Context
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -9,19 +9,20 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import com.kigtts.next.theme.LocalInkScreen
 
 internal class CameraShutterFeedback {
-    private var sound: MediaActionSound? = null
+    private var sound: CameraShutterSound? = null
     var shot by mutableIntStateOf(0); private set
 
-    fun loadSound() {
-        runCatching { MediaActionSound().also { sound = it; it.load(MediaActionSound.SHUTTER_CLICK) } }
+    fun loadSound(context: Context) {
+        sound = runCatching { CameraShutterSound(context) }.getOrNull()
     }
 
     fun expose() {
         shot++
-        runCatching { sound?.play(MediaActionSound.SHUTTER_CLICK) }
+        sound?.play()
     }
 
     fun releaseSound() {
@@ -33,8 +34,9 @@ internal class CameraShutterFeedback {
 @Composable
 internal fun rememberCameraShutterFeedback(soundEnabled: Boolean): CameraShutterFeedback {
     val feedback = remember { CameraShutterFeedback() }
-    DisposableEffect(feedback, soundEnabled) {
-        if (soundEnabled) feedback.loadSound()
+    val context = LocalContext.current.applicationContext
+    DisposableEffect(feedback, soundEnabled, context) {
+        if (soundEnabled) feedback.loadSound(context)
         onDispose { feedback.releaseSound() }
     }
     return feedback
