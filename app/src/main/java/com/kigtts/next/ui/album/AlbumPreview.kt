@@ -49,20 +49,21 @@ import kotlinx.coroutines.withContext
     edit: (Uri) -> Unit, message: (String) -> Unit, removed: () -> Unit) {
     val context = LocalContext.current
     val dateLabel = rememberAlbumDateFormat()
-    val media = remember(photos, initial) { if (photos.any { it.uri == initial }) photos else
-        listOf(AlbumMedia(initial, "照片", context.contentResolver.getType(initial) ?: "image/jpeg", System.currentTimeMillis(), 0, 0)) + photos }
+    // External opens can arrive before MediaStore. Keep that first page anchored as the list fills.
+    val pinnedFirst = remember(initial) { photos.none { it.uri == initial } }
+    val placeholder = remember(initial, context) {
+        lazy(LazyThreadSafetyMode.NONE) {
+            val mime = runCatching { context.contentResolver.getType(initial) }.getOrNull() ?: "image/jpeg"
+            AlbumMedia(initial, "照片", mime, System.currentTimeMillis(), 0, 0)
+        }
+    }
+    val media = remember(photos, initial, pinnedFirst) {
+        val selected = photos.firstOrNull { it.uri == initial }
+        if (selected != null && !pinnedFirst) photos
+        else listOf(selected ?: placeholder.value) + photos.filterNot { it.uri == initial }
+    }
     val pager = key(initial) {
         rememberPagerState(initialPage = media.indexOfFirst { it.uri == initial }.coerceAtLeast(0)) { media.size }
-    }
-    var awaitingInitial by remember(initial) { mutableStateOf(photos.none { it.uri == initial }) }
-    LaunchedEffect(initial, photos) {
-        if (awaitingInitial) {
-            val index = photos.indexOfFirst { it.uri == initial }
-            if (index >= 0) {
-                pager.requestScrollToPage(index)
-                awaitingInitial = false
-            }
-        }
     }
     val scope = rememberCoroutineScope()
     val share = rememberAlbumMediaShare(message)
@@ -102,16 +103,16 @@ import kotlinx.coroutines.withContext
         }
     }
     Dialog(dismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        val photo = media[pager.currentPage]
+        val page = pager.currentPage.coerceIn(media.indices)
+        val photo = media[page]
         Surface(color = Color.Black) { Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(feedbackClick(dismiss)) { Icon(Icons.Default.ArrowBack, uiText("nav.back"), tint = Color.White) }
-                Text("${pager.currentPage + 1} / ${media.size}", color = Color.White, modifier = Modifier.weight(1f))
+                Text("${page + 1} / ${media.size}", color = Color.White, modifier = Modifier.weight(1f))
                 Text(dateLabel(photo.day), Modifier.padding(end = 16.dp), color = Color.LightGray)
             }
-            HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), pageSpacing = 12.dp,
-                key = { media[it].uri.toString() }) { index ->
-                val item = media[index]
+            HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), pageSpacing = 12.dp) { index ->
+                val item = media.getOrNull(index) ?: return@HorizontalPager
                 if (item.video && pager.currentPage == index) AlbumVideo(item)
                 else Box(Modifier.fillMaxSize().clipToBounds()) {
                     AlbumZoomImage(item)
