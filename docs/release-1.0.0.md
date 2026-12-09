@@ -22,10 +22,10 @@ Android 安装包以版本标签在 GitHub 正式发行。1.0.1 使用构建号 
 核对本地 APK 的包名、版本和签名后，复制为 `KIGTTS.apk` 并上传到两个平台。同版修订可直接更新现有 GitHub Release。
 
 ```powershell
-gh release upload v1.0.0 KIGTTS.apk --clobber --repo KIGTTS/KIGTTSNEXT
+gh release upload v1.0.1 KIGTTS.apk --clobber --repo KIGTTS/KIGTTSNEXT
 ```
 
-同版修订时同步更新两处的 相应的带版本号 APK，使已分享的地址仍可获取该版本的最新构建。每次替换都更新 Release 的构建说明和对应源码提交，并从两个最新版链接匿名下载，核对大小及 SHA-256。
+每个 GitHub Release 的 APK 附件统一使用 KIGTTS.apk。每次发布都更新 Release 的构建说明和对应源码提交，并从两个最新版链接匿名下载，核对大小及 SHA-256。
 
 魔搭 `android/latest.json` 的 `release` 为 `null` 时，客户端读取 GitHub 最新正式 Release。更新公告与市场目录各自按发布计划同步，详见 [Android 更新检查](app-updates.md)。
 
