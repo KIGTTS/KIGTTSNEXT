@@ -6,12 +6,12 @@ import androidx.webkit.WebViewFeature
 import kotlinx.coroutines.*
 
 /** CSP covers sockets/fetch which WebView resource interception alone cannot police. */
-fun WebView.installNetworkConsent(scope: CoroutineScope, authorize: (String) -> Boolean) {
+fun WebView.installNetworkConsent(scope: CoroutineScope, authorize: (String) -> Boolean, originRule: String) {
     if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER) || !WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
     var requesting = false
-    WebViewCompat.addWebMessageListener(this, "KigttsNetworkConsent", setOf(WebContentPolicy.ORIGIN)) { view, message, origin, mainFrame, _ ->
+    WebViewCompat.addWebMessageListener(this, "KigttsNetworkConsent", setOf(originRule)) { view, message, origin, mainFrame, _ ->
         val url = message.data.orEmpty().replaceFirst("wss://", "https://")
-        if (mainFrame && origin.toString() == WebContentPolicy.ORIGIN && url.length <= 4000 && WebContentPolicy.https(url) && !WebContentPolicy.internal(url) && !requesting) {
+        if (mainFrame && origin.toString() == originRule && url.length <= 4000 && WebContentPolicy.https(url) && !WebContentPolicy.internal(url) && !requesting) {
             requesting = true
             scope.launch {
                 try { if (withContext(Dispatchers.IO) { authorize(url) }) view.reload() }
@@ -24,5 +24,5 @@ fun WebView.installNetworkConsent(scope: CoroutineScope, authorize: (String) -> 
           if((e.violatedDirective.startsWith('connect-src')||e.violatedDirective==='form-action')&&/^(https|wss):\/\//.test(e.blockedURI))
             KigttsNetworkConsent.postMessage(e.blockedURI);
         });
-    """.trimIndent(), setOf(WebContentPolicy.ORIGIN))
+    """.trimIndent(), setOf(originRule))
 }

@@ -10,10 +10,16 @@ interface WebCookieJar {
 object WebCookies : WebCookieJar {
     fun enable() { CookieManager.getInstance().setAcceptCookie(true) }
     override fun header(url: String) = CookieManager.getInstance().getCookie(url)
-    override fun receive(url: String, cookies: List<String>) {
-        val manager = CookieManager.getInstance()
-        cookies.forEach { manager.setCookie(url, it) }
-        if (cookies.isNotEmpty()) manager.flush()
-    }
+    override fun receive(url: String, cookies: List<String>) = writeWebCookies(CookieManager.getInstance(), url, cookies)
     fun clear(complete: () -> Unit) { CookieManager.getInstance().removeAllCookies { complete() } }
+}
+
+internal class ProfileWebCookies(private val manager: CookieManager) : WebCookieJar {
+    override fun header(url: String) = manager.getCookie(url)
+    override fun receive(url: String, cookies: List<String>) = writeWebCookies(manager, url, cookies)
+}
+
+private fun writeWebCookies(manager: CookieManager, url: String, cookies: List<String>) {
+    cookies.forEach { manager.setCookie(url, it) }
+    if (cookies.isNotEmpty()) manager.flush()
 }

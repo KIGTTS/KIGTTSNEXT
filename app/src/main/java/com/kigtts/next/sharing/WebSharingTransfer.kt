@@ -17,7 +17,7 @@ import java.util.UUID
 /** Streaming, acknowledged chunks avoid the WebView URL/download size limits. Local sharing pages only. */
 internal class WebSharingTransfer(private val model: AppViewModel, private val owner: String,
     private val web: WebView, private val scope: CoroutineScope, private val active: () -> Boolean,
-    private val completed: ((File, String, String?) -> Unit)? = null) : AutoCloseable {
+    private val completed: ((File, String, String?) -> Unit)? = null, private val localOrigin: String = WebContentPolicy.ORIGIN) : AutoCloseable {
     private val mutex = Mutex()
     private var output: FileOutputStream? = null
     private var target: File? = null
@@ -28,8 +28,8 @@ internal class WebSharingTransfer(private val model: AppViewModel, private val o
     private var closed = false
     fun install() {
         if (!model.sharing.isProvider(owner) || !WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return
-        WebViewCompat.addWebMessageListener(web, "KigttsTransfer", setOf(WebContentPolicy.ORIGIN)) { _, message, origin, main, reply ->
-            if (closed || !main || !active() || origin.toString() != WebContentPolicy.ORIGIN) return@addWebMessageListener
+        WebViewCompat.addWebMessageListener(web, "KigttsTransfer", setOf(localOrigin)) { _, message, origin, main, reply ->
+            if (closed || !main || !active() || origin.toString() != localOrigin) return@addWebMessageListener
             val raw = message.data.orEmpty(); if (raw.length > 64*1024) return@addWebMessageListener
             scope.launch {
                 var id = ""

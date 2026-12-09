@@ -15,7 +15,8 @@ import java.security.MessageDigest
 /** Device grants belong to an entry and origin; the Android grant alone never authorizes a webpage. */
 internal class WebPagePrivileges(private val web: WebView, private val ledger: PluginPermissions, private val entry: String,
     private val name: String, private val scope: CoroutineScope, private val active: () -> Boolean,
-    private val network: (String) -> Boolean, private val presentation: WebPresentationSession? = null) {
+    private val network: (String) -> Boolean, private val presentation: WebPresentationSession? = null,
+    private val localOrigin: String? = WebContentPolicy.ORIGIN) {
     private val requests = mutableMapOf<PermissionRequest, Job>()
     private val motion = WebMotion(web) { active() }
     private var motionWanted = false
@@ -77,7 +78,7 @@ internal class WebPagePrivileges(private val web: WebView, private val ledger: P
                             "document-start" -> { motionWanted = false; motion.stop(); result.put("ok", true) }
                             "presentation" -> {
                                 val expected = origin(sourceOrigin.toString())
-                                val allowed = raw.length <= 6 * 1024 * 1024 && presentation?.apply(data, expected == WebContentPolicy.ORIGIN,
+                                val allowed = raw.length <= 6 * 1024 * 1024 && presentation?.apply(data, expected != null && expected == localOrigin,
                                     { active() && origin(web.url) == expected }) { allow("web-presentation", expected) } == true
                                 result.put("ok", allowed)
                             }

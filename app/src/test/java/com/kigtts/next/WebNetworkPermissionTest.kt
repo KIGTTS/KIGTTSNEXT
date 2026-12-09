@@ -16,6 +16,30 @@ import java.net.URL
 
 @RunWith(RobolectricTestRunner::class) @Config(sdk = [35])
 class WebNetworkPermissionTest {
+    @Test fun projectWorkersStayInTheirOwnRootAndNeverRequestAnInteractiveGrant() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val mine = WebContentPolicy.projectOrigin("media:one")
+        val other = WebContentPolicy.projectOrigin("media:two")
+        assertEquals(mine, WebContentPolicy.projectOrigin("media:one"))
+        assertNotEquals(mine, other)
+        val dir = File(app.cacheDir, "local-worker-test").apply { mkdirs() }
+        File(dir, "worker.js").writeText("worker body")
+        val loader = WebResourceLoader(File(dir, "cache"), dir, true, localOrigin = mine, workers = true,
+            authorizeNetwork = { error("Worker cannot ask for new permissions") }, networkGranted = { false })
+        val resource = loader.loadWorker("$mine/content/worker.js", "GET")
+        assertEquals("worker body", resource.data.bufferedReader().use { it.readText() })
+        assertEquals("application/javascript", resource.mimeType)
+        assertTrue(resource.responseHeaders.getValue("Content-Security-Policy").contains("worker-src 'self'"))
+        for (url in listOf("$other/content/worker.js", WebContentPolicy.ORIGIN + "/content/worker.js", "https://example.org/worker.js")) {
+            val unrelated = loader.loadWorker(url, "GET")
+            assertTrue(unrelated.statusCode >= 400)
+            unrelated.data.close()
+        }
+        assertFalse(WebContentPolicy.canNavigate("$other/content/worker.js", mine, true))
+        assertTrue(WebContentPolicy.canNavigate("$mine/content/worker.js", mine, false))
+        assertEquals(403, loader.loadWorker("$mine/content/worker.js", "POST").statusCode)
+    }
+
     @Test fun noExternalConnectionBeforeEntryGrantAndOnceCoversOnlyOneView() = runBlocking {
         val app = ApplicationProvider.getApplicationContext<Application>()
         app.getSharedPreferences("plugin-permissions", 0).edit().clear().commit()

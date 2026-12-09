@@ -42,8 +42,12 @@ internal fun SettingsScreen(open: (Destination) -> Unit, registry: PluginRegistr
     }
     var searching by rememberSaveable { mutableStateOf(false) }
     val active = LocalPageActive.current
+    val webData = rememberWebDataClearAction()
+    fun openEntry(destination: Destination) {
+        if (destination == Destination.SettingsDetail(SettingsCategory.WEB)) webData.request() else open(destination)
+    }
     RegisterPageActions(listOf(ToolbarAction("search-settings", uiText("settings.search"), Icons.Default.Search, click = { searching = true })))
-    if (searching) SettingsSearchDialog(cards, { searching = false }, open)
+    if (searching) SettingsSearchDialog(cards, { searching = false }, ::openEntry)
     ReadablePage(840.dp) {
         LazyColumn(Modifier.fillMaxSize().testTag("settings-list"), contentPadding = pageContentPadding(),
             verticalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -60,6 +64,8 @@ internal fun SettingsScreen(open: (Destination) -> Unit, registry: PluginRegistr
                                     else -> SettingPosition.MIDDLE
                                 }
                                 if (link.id == "face-receive" && receiving != null) receiving(position)
+                                else if (link.id == "web") SettingItem(link.title, webData.summary, link.icon, position,
+                                    Modifier.testTag("clear-web-data"), onClick = webData.request, enabled = active && !webData.running)
                                 else SettingItem(link.title, link.summary, link.icon, position,
                                     Modifier.testTag("settings-entry/${link.id}"), onClick = { open(link.destination) }, enabled = active,
                                     badge = if (link.id == "about") aboutUpdateBadge() else link.badge,

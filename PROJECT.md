@@ -1,5 +1,11 @@
 # KIGTTSNEXT
 
+## 2026-12-09 网页持久存储
+
+- 网页快捷文本与内置浏览器接入 WebView 的 localStorage、IndexedDB、Cache Storage 和 OPFS。独立网页来源按项目隔离，支持独立 WebView 配置的设备可以通过受现有权限约束的 Service Worker 加载资源。
+- 「清除网页数据」放在设置首页的「内容」分组，确认后清除内置网页登录、网站存储和缓存，保留快捷文本、导入文件及插件配置。
+- Mate 20 Pro（Android 10，WebView 129）实测四种存储写入、项目隔离及重启读回均通过，并确认 Service Worker 可提供本地响应。
+
 ## 2026-12-09 KIGTTS 1.0.1
 
 - 主程序版本更新为 1.0.1，构建号 10001，继续使用原 Android 包名、正式签名和插件 API 1。

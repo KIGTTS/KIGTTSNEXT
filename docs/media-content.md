@@ -52,7 +52,13 @@ Kigtts.postMessage(JSON.stringify({action: "save", inputs: {value: "内容"}}));
 
 宿主只接受自身本地来源的主框架消息，动作必须出现在 `allowedActions`（最多 32 个），输入最多 32 个字符串字段，单个值 ≤4096 字符，总消息 ≤64 KiB。宿主按插件 ID 调用原有 `execute(actionId, context.inputs)`；不暴露 Activity 或任意 Android 接口。系统 WebView 必须支持 `WEB_MESSAGE_LISTENER`，否则显示更新提示。远程网页和用户导入 HTML 不拥有插件动作桥。调试插件配置页提供“显示插件网页示例”。
 
-本地页面通过 HTTPS 虚拟来源加载，宿主 HTML 仅可读取该页面项目根目录及其子目录，允许嵌套主页面引用相对资源；插件 HTML 仍仅可读取当前 HTML 所在目录及其子目录；禁用 `file://`、内容 URI、混合内容和 DOM 存储。网页启用原生持久 Cookies，与 HTTPS GET 拦截器共享；主页面重定向逐域收发，第三方子资源 Cookies 关闭，可在设置中确认清除。远程资源只允许 HTTPS GET，显式拒绝非 HTTPS 重定向及外部 Intent；POST 和持久站点存储当前不支持。插件使用 `Web` 或 `Html.allowNetwork=true` 时须声明 `network` 能力。网络响应写入所属插件 `cache/web/<contentId>/`，宿主网页写入 `appdata/Kigtts/media/web-cache/<id>/`；每个资源最多 32 MiB、每个内容缓存最多 128 MiB。此加载器针对可展示及可扩展的网页内容，不能替代完整浏览器的兼容能力。
+本地 HTML 项目使用稳定且独立的 HTTPS 虚拟来源。页面继续用相对路径访问项目文件，并可通过 `/kigtts/` 加载宿主的样式和组件。相同项目的文件更新沿用原来源。文件读取限定在当前项目，经 HTTPS 加载的外部资源沿用原有网络授权。
+
+网页快捷文本和内置浏览器支持原生 `localStorage`。IndexedDB、Cache Storage、OPFS 等 API 随设备的系统 WebView 能力提供，数据可以在关闭页面或重启应用后继续使用。支持独立 WebView 配置的设备按网页打开范围隔离 Cookies、网页存储和 Service Worker。进入独立网页配置时，站点可能需要重新登录。Service Worker 的资源请求通过所属页面的加载器，外部请求沿用已授予的网络权限。
+
+「设置 → 内容 → 清除网页数据」清除内置网页登录信息、网页持久存储和网络缓存。清除后网页重新打开即可使用。快捷文本、导入的 HTML 源文件、插件配置及系统浏览器数据各自保留。系统 WebView 较旧时，应用使用兼容清除流程。
+
+网络响应写入所属插件 `cache/web/<contentId>/`，宿主网页写入 `appdata/Kigtts/media/web-cache/<id>/`。每个响应最多 32 MiB，同一内容的宿主网络缓存最多 128 MiB。
 
 API6 改变 `PluginContext` 二进制结构，API5 及更早的 DEX 包须同签名重建为 0.5.0/API6；升级保留模型、配置和外置资源。主程序仍不包含语音引擎或语音服务实现。
 

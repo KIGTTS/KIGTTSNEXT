@@ -22,7 +22,7 @@ internal fun browserDocument(host: BrowserHost, owner: String, capabilities: Set
         val page = host.manager.registry.plugin(owner)?.page(pageId, host.pluginContext()) ?: error("没有此插件页面")
         val browser = page.blocks.filterIsInstance<PageBlock.Browser>().singleOrNull() ?: error("此插件页面不是浏览器页面")
         val allowed = { host.manager.permissions.access(host.manager.permissionOwner(owner), "network") == com.kigtts.plugin.runtime.PermissionAccess.ALLOW }
-        pluginBrowserDocument(host.manager, owner, pageId, browser).copy(authorizeNetwork = { allowed() }, networkGranted = allowed)
+        pluginBrowserDocument(host.manager, owner, pageId, browser).copy(key = "inspection:$owner:$pageId", authorizeNetwork = { allowed() }, networkGranted = allowed)
     } else {
         require("quick-text-read" in capabilities || "quick-text-write" in capabilities) { "没有页面读取能力" }
         val entry = host.media.get(requireNotNull(selectedMedia)) ?: error("没有此网页附件")
@@ -30,11 +30,11 @@ internal fun browserDocument(host: BrowserHost, owner: String, capabilities: Set
         val source = host.media.file(entry)
         val local = if (entry.kind == MediaKind.WEB) null else if (entry.pluginId == null) host.media.htmlFiles.root(entry.id)
             else entry.projectRoot?.let { host.manager.paths.storage(entry.pluginId).file(it) } ?: source?.parentFile
-        val url = if (entry.kind == MediaKind.WEB) entry.primary else WebContentPolicy.ORIGIN + "/content/" + Uri.encode(requireNotNull(source).relativeTo(requireNotNull(local)).invariantSeparatorsPath, "/")
+        val url = if (entry.kind == MediaKind.WEB) entry.primary else WebContentPolicy.projectOrigin("media:" + entry.id) + "/content/" + Uri.encode(requireNotNull(source).relativeTo(requireNotNull(local)).invariantSeparatorsPath, "/")
         val cards = host.phrases().filter { it.mediaId == entry.id }
         val key = cards.singleOrNull()?.id ?: "media:${entry.id}"
         val allowed = { host.manager.permissions.access(WebNetworkGate.owner(key), "network") == com.kigtts.plugin.runtime.PermissionAccess.ALLOW }
-        BrowserDocument("media:" + entry.id, url, local, host.manager.paths.storage(owner).file("cache/inspection"), true,
+        BrowserDocument("inspection:$owner:" + entry.id, url, local, host.manager.paths.storage(owner).file("cache/inspection"), true,
             authorizeNetwork = { allowed() }, networkGranted = allowed)
     }
  }

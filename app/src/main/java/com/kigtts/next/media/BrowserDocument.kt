@@ -10,25 +10,30 @@ import java.io.File
 /** Shared loader and security settings for plugin pages and actual WebView screenshot inspection. */
 data class BrowserDocument(val key: String, val url: String, val root: File?, val cache: File,
     val network: Boolean, val actions: List<String> = emptyList(), val authorizeNetwork: (String) -> Boolean = { true },
-    val networkGranted: () -> Boolean = { network })
+    val networkGranted: () -> Boolean = { network }) {
+    val localOrigin: String? get() = url.takeIf(WebContentPolicy::internal)?.let(WebContentPolicy::origin)
+}
 
 fun createBrowserView(context: Context, document: BrowserDocument, ready: (WebView) -> Unit,
-    error: (String) -> Unit = {}, action: (String, Map<String, String>) -> Unit = { _, _ -> }): WebView = WebView(context).apply {
-    WebCookies.enable(); CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
+    error: (String) -> Unit = {}, action: (String, Map<String, String>) -> Unit = { _, _ -> }): WebView = StorageWebView(context, document.key).apply {
     settings.apply {
         disabledActionModeMenuItems = WebSettings.MENU_ITEM_PROCESS_TEXT or WebSettings.MENU_ITEM_WEB_SEARCH or WebSettings.MENU_ITEM_SHARE
         javaScriptEnabled = true; allowFileAccess = false; allowContentAccess = false
         mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW; cacheMode = WebSettings.LOAD_NO_CACHE
-        domStorageEnabled = false; mediaPlaybackRequiresUserGesture = true
+        mediaPlaybackRequiresUserGesture = true
     }
-    val loader = WebResourceLoader(document.cache, document.root, document.network, pageOrigin = document.url,
-        bundledResource = { WebUiResources.response(it, context.assets::open) }, authorizeNetwork = document.authorizeNetwork, networkGranted = document.networkGranted)
+    val localOrigin = document.localOrigin
+    val loader = WebResourceLoader(document.cache, document.root.takeIf { localOrigin != null }, document.network, cookies = cookieJar, pageOrigin = document.url,
+        bundledResource = { WebUiResources.response(it, context.assets::open) }, authorizeNetwork = document.authorizeNetwork, networkGranted = document.networkGranted,
+        localOrigin = localOrigin ?: WebContentPolicy.ORIGIN, workers = workers)
+    bindWorker(loader)
     webViewClient = object : WebViewClient() {
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) = loader.intercept(request.url.toString(), request.method, request.isForMainFrame)
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
-            !(request.url.toString().startsWith(WebContentPolicy.ORIGIN + "/content/") || document.network && WebContentPolicy.https(request.url.toString()))
-        override fun onPageFinished(view: WebView, url: String) { view.applyKigttsTheme(); ready(view) }
-        override fun onPageCommitVisible(view: WebView, url: String) { view.applyKigttsTheme(); ready(view) }
+            !WebContentPolicy.canNavigate(request.url.toString(), localOrigin, document.network)
+        override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) { trackOrigin(url) }
+        override fun onPageFinished(view: WebView, url: String) { if (url != "about:blank" && !WebBrowsingData.clearing) { view.applyKigttsTheme(); ready(view) } }
+        override fun onPageCommitVisible(view: WebView, url: String) { if (url != "about:blank" && !WebBrowsingData.clearing) { view.applyKigttsTheme(); ready(view) } }
         override fun onReceivedError(view: WebView, request: WebResourceRequest, problem: WebResourceError) {
             if (request.isForMainFrame) error(problem.description.toString())
         }
@@ -43,10 +48,10 @@ fun createBrowserView(context: Context, document: BrowserDocument, ready: (WebVi
         }
     }
     installKigttsThemeAtDocumentStart()
-    if (document.root != null && document.actions.isNotEmpty() && WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
-        WebViewCompat.addWebMessageListener(this, "Kigtts", setOf(WebContentPolicy.ORIGIN)) { _, message, origin, mainFrame, _ ->
+    if (document.root != null && localOrigin != null && document.actions.isNotEmpty() && WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+        WebViewCompat.addWebMessageListener(this, "Kigtts", setOf(localOrigin)) { _, message, origin, mainFrame, _ ->
             runCatching {
-                require(mainFrame && origin.toString() == WebContentPolicy.ORIGIN)
+                require(mainFrame && origin.toString() == localOrigin)
                 val raw = message.data.orEmpty(); require(raw.length <= 64 * 1024)
                 val value = JSONObject(raw); val id = value.getString("action"); require(id in document.actions)
                 val inputs = value.optJSONObject("inputs") ?: JSONObject(); require(inputs.length() <= 32)

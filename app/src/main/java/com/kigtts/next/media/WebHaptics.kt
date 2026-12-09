@@ -19,14 +19,14 @@ internal class WebHapticGate {
     }
     companion object { val TYPES = setOf("click", "confirm", "reject", "selection", "toggle-on", "toggle-off", "long-press", "drag-start", "drag-end") }
 }
-fun WebView.installKigttsHaptics(active: () -> Boolean = { true }) {
+fun WebView.installKigttsHaptics(originRule: String, active: () -> Boolean = { true }) {
     if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return
     val gate = WebHapticGate(); val preferences = FeedbackSettingsStore(context)
     setOnTouchListener { _, event -> if (event.actionMasked in setOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP)) gate.touched(SystemClock.uptimeMillis()); false }
     setOnKeyListener { _, _, event -> if (event.action == android.view.KeyEvent.ACTION_DOWN) gate.touched(SystemClock.uptimeMillis()); false }
-    WebViewCompat.addWebMessageListener(this, "KigttsHaptics", setOf(WebContentPolicy.ORIGIN)) { _, message, origin, mainFrame, _ ->
+    WebViewCompat.addWebMessageListener(this, "KigttsHaptics", setOf(originRule)) { _, message, origin, mainFrame, _ ->
         val type = message.data.orEmpty()
-        if (mainFrame && origin.toString() == WebContentPolicy.ORIGIN && gate.accept(type, preferences.load(), active() && isShown && hasWindowFocus(), SystemClock.uptimeMillis())) {
+        if (mainFrame && origin.toString() == originRule && gate.accept(type, preferences.load(), active() && isShown && hasWindowFocus(), SystemClock.uptimeMillis())) {
             val effect = when (type) {
                 "confirm" -> if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY
                 "reject" -> if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.LONG_PRESS

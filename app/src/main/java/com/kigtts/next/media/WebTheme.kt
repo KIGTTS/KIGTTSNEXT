@@ -59,8 +59,10 @@ object WebThemeState {
 }
 object WebUiResources {
     fun response(url: String, open: (String) -> java.io.InputStream): WebResourceResponse? {
-        if (!url.startsWith(WebContentPolicy.ORIGIN + "/kigtts/")) return null
-        val path = url.substringAfter("/kigtts/").substringBefore('?')
+        if (!WebContentPolicy.internal(url)) return null
+        val resourcePath = java.net.URI(url).rawPath.orEmpty()
+        if (!resourcePath.startsWith("/kigtts/")) return null
+        val path = resourcePath.removePrefix("/kigtts/")
         return when (path) {
             "theme.css" -> WebResourceResponse("text/css", "UTF-8", ByteArrayInputStream(WebThemeState.current.css().toByteArray()))
             "m3e.css", "components.js" -> WebResourceResponse(if (path.endsWith("css")) "text/css" else "application/javascript", "UTF-8", open("kigtts/$path"))

@@ -1,4 +1,11 @@
 {
+  "web.clear_data": "清除网页数据",
+  "web.data_cleared": "网页数据清好了",
+  "web.data_hint": "清除网页的登录信息和本地数据",
+  "web.data_notice": "会清除网页的登录信息、本地数据和缓存，有些网页需要重新登录。",
+  "web.data_confirm": "清除网页数据？",
+  "web.data_clearing": "正在清除网页数据",
+  "web.data_failed": "有些网页数据没清掉，请再试一次",
   "appearance.ink_screen": "墨水屏模式",
   "appearance.ink_screen.hint": "界面只用黑白线框，主题色、背景图和动效会暂停",
   "resource.voice_engine_needed": "需要语音引擎",

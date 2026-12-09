@@ -21,12 +21,13 @@ import org.json.JSONObject
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val document = remember(session) { pluginBrowserDocument(model, session.panel.owner, session.panel.pageId, session.panel.block) }
+    val localOrigin = document.localOrigin ?: return
     var initialized by remember(session) { mutableStateOf(false) }
     val enabled by rememberUpdatedState(receiving)
-    val web = remember(session) { createBrowserView(context, document, ready = {}, error = {
+    val web = remember(session) { createBrowserView(context, document.copy(key = "transport:" + document.key), ready = {}, error = {
         session.event(JSONObject().put("type", "status").put("text", "暂时无法连接，请重试"))
     }) }
-    val transfer = remember(web) { WebSharingTransfer(model, session.panel.owner, web, scope, { true }, session::completed).also { it.install() } }
+    val transfer = remember(web) { WebSharingTransfer(model, session.panel.owner, web, scope, { true }, session::completed, localOrigin).also { it.install() } }
     DisposableEffect(web) {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
             session.event(JSONObject().put("type", "status").put("text", "请更新 Android System WebView 后重试"))
@@ -34,8 +35,8 @@ import org.json.JSONObject
         }
         var closed = false
         session.command = { if (!closed) web.evaluateJavascript("window.cloudCommand&&window.cloudCommand(${it});", null) }
-        WebViewCompat.addWebMessageListener(web, "KigttsCloudNative", setOf(WebContentPolicy.ORIGIN)) { _, message, origin, main, _ ->
-            if (closed || !main || origin.toString() != WebContentPolicy.ORIGIN || message.data.orEmpty().length > 128*1024) return@addWebMessageListener
+        WebViewCompat.addWebMessageListener(web, "KigttsCloudNative", setOf(localOrigin)) { _, message, origin, main, _ ->
+            if (closed || !main || origin.toString() != localOrigin || message.data.orEmpty().length > 128*1024) return@addWebMessageListener
             runCatching { JSONObject(message.data.orEmpty()) }.getOrNull()?.let { event ->
                 if (event.optString("type") == "ready" && !initialized) {
                     initialized = true

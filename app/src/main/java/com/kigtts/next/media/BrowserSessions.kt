@@ -46,6 +46,14 @@ internal object BrowserSessions {
             session.web.stopLoading(); session.web.destroy()
         } finally { session.surface.close() }
     }
+    suspend fun closeAll() = gate.withLock {
+        withContext(Dispatchers.Main.immediate) {
+            val current = sessions.values.toList()
+            sessions.clear()
+            current.forEach(::release)
+        }
+    }
+
     private suspend fun state(session: Session): JSONObject {
         val result = session.web.browserJson(BrowserDriverScripts.state)
         // innerWidth can include horizontal overflow and is not the visible CSS viewport.
