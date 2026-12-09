@@ -2,6 +2,7 @@ package com.kigtts.next.overlay
 
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -17,6 +18,7 @@ import com.kigtts.plugin.api.*
 import com.github.takahirom.roborazzi.captureRoboImage
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
 import org.junit.*
 import org.junit.Assert.*
 import org.junit.runner.RunWith
@@ -29,6 +31,32 @@ import org.robolectric.annotation.*
 @Config(sdk = [35], qualifiers = "zh-rCN-w393dp-h852dp-xxhdpi")
 class OverlayUiTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    @Test fun inkEntrancesRemainReadableOverAWallpaperThatMatchesTheirInk() {
+        var dark by mutableStateOf(false)
+        val entrance = OverlayShortcut("sample", "入口", "extension")
+        compose.setContent {
+            KigttsTheme(ThemeSettings(inkScreen = true, mode = if (dark) ThemeMode.DARK else ThemeMode.LIGHT)) {
+                Box(Modifier.size(296.dp, 356.dp).background(if (dark) Color.White else Color.Black)) {
+                    OverlayDial(OverlaySettings(shortcuts = listOf(entrance)),
+                        OverlayPlacement(0, 0, 888, 1068, 768f, 534f), true, false,
+                        {}, { _, _ -> }, {}, {}, {}, {})
+                }
+            }
+        }
+        for (night in listOf(false, true)) {
+            compose.runOnIdle { dark = night }
+            val file = java.io.File("build/previews/overlay-ink-${if (night) "dark" else "light"}.png")
+            compose.onNodeWithContentDescription(entrance.title).captureRoboImage(file.absolutePath)
+            val image = android.graphics.BitmapFactory.decodeFile(file.absolutePath)
+            try {
+                val core = (image.height / 4 until image.height * 3 / 4).flatMap { y ->
+                    (image.width / 4 until image.width * 3 / 4).map { x -> image.getPixel(x, y) }
+                }
+                assertTrue(core.count { it == android.graphics.Color.BLACK } > 10)
+                assertTrue(core.count { it == android.graphics.Color.WHITE } > 10)
+            } finally { image.recycle() }
+        }
+    }
     @Test fun fifthEntranceAtTheStartIsNotCoveredByTheInvisibleSixthLabel() {
         var opened: String? = null
         var right by mutableStateOf(true)

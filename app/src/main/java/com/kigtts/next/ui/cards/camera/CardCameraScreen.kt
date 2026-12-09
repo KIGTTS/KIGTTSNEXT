@@ -85,6 +85,8 @@ internal fun CardCameraScreen(visit: String, onCapture: (PolaroidCameraCapture) 
         scaleType = PreviewView.ScaleType.FILL_CENTER
     } }
     val (granted, request) = cameraPermission(pageActive && entered && !restricted)
+    val shutterFeedback = rememberCameraShutterFeedback(active && granted && options.shutterSound)
+    SideEffect { session.onExposure = shutterFeedback::expose }
     val rotation = rememberCameraDisplayRotation(view)
     val streamState by remember(view) { view.previewStreamState.asFlow() }.collectAsState(PreviewView.StreamState.IDLE)
     val streamTransition = rememberCameraStreamTransition(view, visit, bound?.rotation)
@@ -138,8 +140,9 @@ internal fun CardCameraScreen(visit: String, onCapture: (PolaroidCameraCapture) 
     // analysis stream across toggle changes and pause only the inference itself.
     val analyzeFaces = analysisSupported && mode != CameraMode.SCAN
     val desired = CameraBoundRequest(aspect, mode, front, rotation, retry, processing, motion, stabilizeVideo, analyzeFaces)
-    val locked = session.busy || session.countingDown || session.video.active || session.video.finishing
-    val configurationLocked = session.countingDown || session.video.active || session.video.finishing || !modern && session.busy
+    val recording = session.video.active || session.video.finishing
+    val locked = session.busy || session.countingDown || recording
+    val configurationLocked = session.countingDown || recording || !modern && session.busy
     var openGalleryWhenReady by remember { mutableStateOf(false) }
     var zoomDialVisible by remember { mutableStateOf(false) }
     var exposureOpen by remember(mode, front) { mutableStateOf(false) }
@@ -150,8 +153,9 @@ internal fun CardCameraScreen(visit: String, onCapture: (PolaroidCameraCapture) 
             onGallery(format)
         }
     }
-    val displayReady = session.ready && !session.loading && !morphing && bound == desired &&
-        viewport.matchesPhotoRatio && streamState == PreviewView.StreamState.STREAMING
+    // A recording owns the current CameraX session and its output orientation until finalized.
+    val displayReady = session.ready && !session.loading && streamState == PreviewView.StreamState.STREAMING &&
+        (recording || !morphing && bound == desired && viewport.matchesPhotoRatio)
     LaunchedEffect(options.flash, session.ready, locked, session.manual.automaticExposure) {
         if (!locked) session.setFlash(if (session.manual.automaticExposure) options.flash else CameraFlash.OFF)
     }
@@ -234,6 +238,7 @@ internal fun CardCameraScreen(visit: String, onCapture: (PolaroidCameraCapture) 
             filterStrength = options.filterStrength, lut = lut,
             verticalChrome = vertical, headerOverlay = true, streamTransition = streamTransition, aspectRatio = aspect,
             fullFrame = fullFrame, photoSideInset = CAMERA_PREVIEW_SIDE_INSET, professional = mode == CameraMode.PRO,
+            shutterFeedback = shutterFeedback,
             chrome = { layout ->
             CameraOverlayControls(format, formats, filter, interactive, vertical, filtersExpanded,
                 { if (modern) options.chooseAspect(CameraAspect.entries[(options.aspect.ordinal + 1) % CameraAspect.entries.size]) else format = nextCameraFormat(formats, format) },

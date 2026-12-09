@@ -47,7 +47,9 @@ fun PolaroidCameraRoute(model: AppViewModel, destination: Destination.CardCamera
     val copy = rememberCameraCopy()
     if (destination.cardId == null && !destination.systemCamera) {
         // A new camera visit starts with the gallery icon, independent of earlier queued saves.
-        val gallery = remember { CameraVisitGalleryPreview() }
+        val gallery = rememberSaveable(destination.requestId, saver = CameraVisitGalleryPreview.Saver) {
+            CameraVisitGalleryPreview()
+        }
         val saving by model.cameraSaves.count.collectAsStateWithLifecycle()
         val save: (List<PolaroidCameraCapture>) -> Unit = { shots ->
             model.cameraSaves.enqueue(shots, onSaved = gallery.capture())

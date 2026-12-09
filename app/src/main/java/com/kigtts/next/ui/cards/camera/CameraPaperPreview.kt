@@ -38,6 +38,7 @@ internal fun CameraPaperPreview(view: PreviewView, format: PolaroidFormat, filte
     streamTransition: CameraStreamTransition? = null,
     aspectRatio: Float = format.geometry.photoAspectRatio.toFloat(),
     fullFrame: Boolean = false, photoSideInset: Float = 0f, professional: Boolean = false,
+    shutterFeedback: CameraShutterFeedback? = null,
     overlay: @Composable BoxScope.() -> Unit = {}) {
     val feedback = rememberUpdatedState(LocalHapticFeedback.current)
     val enabled = rememberUpdatedState(displayReady && session.ready && !session.busy && !session.countingDown)
@@ -99,6 +100,7 @@ internal fun CameraPaperPreview(view: PreviewView, format: PolaroidFormat, filte
             AndroidView(factory = { view }, modifier = Modifier.fillMaxSize().onSizeChanged(sizeChanged).cameraPullViewfinder())
             CameraViewfinderPlaceholder(!displayReady && streamTransition?.frame == null)
             streamTransition?.let { CameraTransitionCover(it, rotation, Modifier.matchParentSize()) }
+            shutterFeedback?.let { CameraShutterShade(it, Modifier.matchParentSize()) }
             options?.takeIf { showGuides }?.let {
                 CameraCompositionGuides(it.grid, it.level, rotation, active && displayReady, Modifier.matchParentSize())
             }

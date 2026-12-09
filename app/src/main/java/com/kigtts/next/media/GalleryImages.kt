@@ -21,9 +21,23 @@ internal interface GalleryImagePublication {
     fun exists(uri: Uri): Boolean
 }
 
-/** Copies encoded bytes (including GIF animation and Motion Photo trailers) without re-encoding. */
+/** Copies encoded bytes, orienting the raster of camera JPEGs that rely on EXIF. */
 internal class GalleryImages(private val context: Context) : GalleryImagePublication {
     override fun publish(image: File, folder: String, takenAt: Long): Uri {
+        val oriented = if (folder == "相机") try {
+            orientJpegForTransfer(image, context.cacheDir)
+        } catch (failure: Exception) {
+            android.util.Log.w("KigGalleryImages", "Could not normalize camera JPEG", failure)
+            null
+        } catch (failure: OutOfMemoryError) {
+            android.util.Log.w("KigGalleryImages", "Insufficient memory to normalize camera JPEG", failure)
+            null
+        } else null
+        try { return publishEncoded(oriented ?: image, folder, takenAt) }
+        finally { oriented?.delete() }
+    }
+
+    private fun publishEncoded(image: File, folder: String, takenAt: Long): Uri {
         require(folder in setOf("拍立得", "图片", "相机"))
         require(image.isFile && image.length() > 0) { "图片不存在" }
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }

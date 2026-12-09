@@ -6,8 +6,10 @@ import com.kigtts.next.ui.components.TonalActionIconButton
 import com.kigtts.next.ui.components.TonalActionButton
 
 import com.kigtts.next.i18n.uiText
+import com.kigtts.next.theme.LocalInkScreen
 
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -39,6 +41,8 @@ internal fun OverlayDial(settings: OverlaySettings, placement: OverlayPlacement,
     edgeRetraction: (() -> Float)? = null, initialCenter: Offset? = null, collapsedCenter: Offset? = null,
     compactLayout: (() -> OverlayPlacement)? = null, centerChanged: (Offset) -> Unit = {}) {
     val density = LocalDensity.current
+    val ink = LocalInkScreen.current
+    val paper = MaterialTheme.colorScheme.surface
     val hostView = LocalView.current
     val hostLocation = remember { IntArray(2) }
     val motion = rememberOverlayDialMotion(placement, expanded, initialCenter, collapsedCenter, compactLayout, collapsed)
@@ -133,7 +137,8 @@ internal fun OverlayDial(settings: OverlaySettings, placement: OverlayPlacement,
                         translationX += followDelta.x
                         translationY = followDelta.y
                         transformOrigin = TransformOrigin(if (settings.rightEdge) 1f - 24.dp.toPx() / size.width else 24.dp.toPx() / size.width, .5f)
-                        alpha = effects.value * if (held) 1f else edgeAlpha * if (item.enabled) 1f else .45f; scaleX = .45f + .55f * motion.progress; scaleY = scaleX
+                        alpha = if (ink) 1f else effects.value * if (held) 1f else edgeAlpha * if (item.enabled) 1f else .45f
+                        scaleX = .45f + .55f * motion.progress; scaleY = scaleX
                     },
                     verticalAlignment = Alignment.CenterVertically) {
                     @Composable fun Label() {
@@ -147,7 +152,9 @@ internal fun OverlayDial(settings: OverlaySettings, placement: OverlayPlacement,
                     if (showLabel && settings.rightEdge) { Label(); Spacer(Modifier.width(8.dp)) }
                     IconActionHint(item.title, hasLongAction = true) {
                         TonalActionIconButton(onClick = feedbackClick { if (item.enabled) { interact(); open(item) } }, enabled = expanded && edgeAlpha > .01f && item.enabled,
-                            modifier = Modifier.size(48.dp).overlayEntranceReorder(item.id, expanded && (held || edgeAlpha > .01f),
+                            modifier = Modifier.size(48.dp)
+                                .then(if (ink) Modifier.background(paper, CircleShape) else Modifier)
+                                .overlayEntranceReorder(item.id, expanded && (held || edgeAlpha > .01f),
                                 { sorting = it; interact() }, reorder,
                                 { wheel = wheel.copy(first = (wheel.first - 1).coerceAtLeast(0)) }, { sortCenter = it })
                                 .semantics { contentDescription = item.title; if (edgeAlpha <= .01f && !held) hideFromAccessibility() },

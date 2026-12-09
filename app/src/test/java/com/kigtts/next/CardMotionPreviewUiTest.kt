@@ -53,11 +53,11 @@ class CardMotionPreviewUiTest {
         compose.onNodeWithTag("play-motion-photo").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) { assertTrue(it()) }
         frames(); compose.runOnIdle { fixture.firstFrame() }; frames()
         assertTrue(fixture.playing); assertEquals(0f, fixture.volume); assertEquals(1, fixture.videoEffects.size)
-        compose.runOnIdle { fixture.player.pause(); preview.playback.seek(1200f) }; frames()
+        compose.runOnIdle { fixture.player.pause(); preview.playback.state.seek(1200f) }; frames()
         assertEquals(1200L, fixture.position); assertFalse(fixture.playing)
-        compose.runOnIdle { preview.playback.finishScrub(); fixture.end() }; frames(30)
+        compose.runOnIdle { preview.playback.state.finishScrub(); fixture.end() }; frames(30)
         compose.onNodeWithTag("play-motion-photo").assertIsEnabled()
-        assertFalse(preview.opened); assertFalse(fixture.playing); assertEquals(1, fixture.released)
+        assertFalse(preview.playback.opened); assertFalse(fixture.playing); assertEquals(1, fixture.released)
         fun contrast(): Int {
             val output = File("build/previews/card-motion-controls-fade.png").apply { parentFile?.mkdirs() }
             val window = compose.onNodeWithTag("card-preview-window")

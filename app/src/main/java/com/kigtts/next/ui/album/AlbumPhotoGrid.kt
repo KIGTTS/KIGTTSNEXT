@@ -89,6 +89,7 @@ internal fun AlbumPhotoGrid(photos: List<AlbumMedia>, grid: LazyGridState, loadi
                             AlbumImage(media, Modifier.fillMaxSize())
                             if (media.video) Text("▶ ${media.duration / 60000}:${(media.duration / 1000 % 60).toString().padStart(2, '0')}",
                                 Modifier.align(Alignment.BottomEnd).padding(6.dp), color = Color.White)
+                            else AlbumMotionBadge(media, Modifier.align(Alignment.BottomEnd).padding(5.dp))
                             if (selecting) Icon(if (checked) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
                                 uiText(if (checked) "accessibility.selected" else "action.select"), Modifier.align(Alignment.TopEnd).padding(7.dp).size(24.dp),
                                 tint = if (checked) MaterialTheme.colorScheme.primary else Color.White)

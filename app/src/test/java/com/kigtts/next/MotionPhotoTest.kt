@@ -1,6 +1,9 @@
 package com.kigtts.next
 
 import com.kigtts.next.media.MotionPhoto
+import com.kigtts.next.media.MotionPhotoWriter
+import android.content.res.AssetFileDescriptor
+import android.os.ParcelFileDescriptor
 import org.junit.*
 import org.junit.Assert.*
 import org.junit.runner.RunWith
@@ -38,5 +41,17 @@ class MotionPhotoTest {
         val malicious = File(directory, "unsafe.jpg").apply { writeText("<x:xmpmeta xmlns:x=\"adobe:ns:meta/\"><!DOCTYPE a [<!ENTITY ext SYSTEM 'file:///etc/passwd'>]><a>&ext;</a></x:xmpmeta>") }
         assertNull(MotionPhoto.locate(malicious))
         assertNull(MotionPhoto.locate(fixture("GCamera:MicroVideoOffset=bad")))
+    }
+    @Test fun galleryCanProbeAndReadAClipFromAFileDescriptorWithoutCopyingThePhoto() {
+        val still = File(directory, "still.jpg").apply { writeBytes(byteArrayOf(-1, -40, -1, -39)) }
+        val clip = File(directory, "valid.mp4").apply { writeBytes(video) }
+        val combined = MotionPhotoWriter.write(still, clip, File(directory, "with.MP.jpg"))
+        val slice = File(directory, "asset").apply { writeBytes(ByteArray(25) + combined.readBytes() + ByteArray(9)) }
+        fun descriptor() = AssetFileDescriptor(ParcelFileDescriptor.open(slice, ParcelFileDescriptor.MODE_READ_ONLY), 25, combined.length())
+        val info = descriptor().use { MotionPhoto.locate(it) }
+        assertEquals(MotionPhoto.Clip(combined.length() - video.size, video.size.toLong()), info)
+        val output = File(directory, "playback.mp4")
+        assertTrue(descriptor().use { MotionPhoto.extract(it, requireNotNull(info), output) })
+        assertArrayEquals(video, output.readBytes())
     }
 }

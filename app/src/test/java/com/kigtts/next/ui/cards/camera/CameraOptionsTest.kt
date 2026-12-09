@@ -43,6 +43,14 @@ class CameraOptionsTest {
         options.setExposureWarning(true)
         assertTrue(CameraOptions(prefs).exposureWarning)
     }
+    @Test fun shutterSoundDefaultsOnAndRemembersWhenTurnedOff() {
+        val options = CameraOptions(prefs)
+        assertTrue(options.shutterSound)
+        options.setShutterSound(false)
+        assertFalse(CameraOptions(prefs).shutterSound)
+        options.setShutterSound(true)
+        assertTrue(CameraOptions(prefs).shutterSound)
+    }
     @Test fun faceFocusDefaultsOffAndRemainsIndependentOfStickers() {
         val options = CameraOptions(prefs)
         assertFalse(options.faceFocus)

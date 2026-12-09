@@ -65,6 +65,7 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_quick_entry_info" />
         </receiver>
         <activity android:name=".quickactions.KeyguardMainActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
             android:showWhenLocked="true" android:excludeFromRecents="true" android:launchMode="singleTop"
             android:taskAffinity="${applicationId}.keyguard" android:windowSoftInputMode="adjustResize" />
         <receiver android:name=".quickactions.LockScreenShortcutBootReceiver" android:exported="false">
@@ -114,6 +115,7 @@
             </intent-filter>
         </activity>
         <activity android:name=".MainActivity" android:resizeableActivity="true" android:exported="true" android:launchMode="singleTop" android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
             android:theme="@style/Theme.KigttsNext.Starting">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

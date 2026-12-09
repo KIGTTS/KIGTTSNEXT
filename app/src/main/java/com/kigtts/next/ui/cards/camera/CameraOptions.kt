@@ -41,6 +41,8 @@ internal class CameraOptions(private val preferences: SharedPreferences) {
     private var selectedProcessing by mutableStateOf(enumPreference("processing", CameraProcessing.STANDARD))
     private var motionEnabled by mutableStateOf(preferences.getBoolean("motion", false))
     private var stabilizeVideo by mutableStateOf(preferences.getBoolean("video-stabilization", true))
+    private var playShutterSound by mutableStateOf(preferences.getBoolean(SHUTTER_SOUND_KEY, true))
+    val shutterSound get() = playShutterSound
     var encoding by mutableStateOf(CameraPhotoEncoding.read(preferences.getString(ENCODING_KEY, null))); private set
     private var selectedStrength by mutableFloatStateOf(preferences.getFloat("filter-strength", 1f).takeIf(Float::isFinite)?.coerceIn(0f, 1f) ?: 1f)
     var aspect by mutableStateOf(enumPreference("aspect", CameraAspect.STANDARD)); private set
@@ -131,6 +133,11 @@ internal class CameraOptions(private val preferences: SharedPreferences) {
         stabilizeVideo = value
         preferences.edit().putBoolean("video-stabilization", value).apply()
     }
+    fun setShutterSound(value: Boolean) {
+        playShutterSound = value
+        preferences.edit().putBoolean(SHUTTER_SOUND_KEY, value).apply()
+    }
+    fun refreshShutterSound() { playShutterSound = preferences.getBoolean(SHUTTER_SOUND_KEY, true) }
     fun setFilterStrength(value: Float) {
         if (!value.isFinite()) return
         selectedStrength = value.coerceIn(0f, 1f); preferences.edit().putFloat("filter-strength", selectedStrength).apply()
@@ -146,6 +153,7 @@ internal class CameraOptions(private val preferences: SharedPreferences) {
     companion object {
         val TIMERS = listOf(0, 3, 10)
         const val ENCODING_KEY = "photo-encoding"
+        const val SHUTTER_SOUND_KEY = "shutter-sound"
     }
 }
 
@@ -160,9 +168,11 @@ internal fun rememberCameraOptions(loadWatermarks: Boolean = true): CameraOption
     DisposableEffect(options, preferences) {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (key == "expression-effect") options.refreshExpressionSelection()
+            if (key == CameraOptions.SHUTTER_SOUND_KEY) options.refreshShutterSound()
         }
         preferences.registerOnSharedPreferenceChangeListener(listener)
         options.refreshExpressionSelection()
+        options.refreshShutterSound()
         onDispose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
     }
     val open = options.settingsVisible

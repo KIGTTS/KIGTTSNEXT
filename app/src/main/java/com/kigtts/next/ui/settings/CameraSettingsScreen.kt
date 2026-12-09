@@ -6,6 +6,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.*
@@ -21,10 +22,13 @@ import kotlinx.coroutines.launch
     val facts = remember(context) { PhotoServiceSettings(context) }
     val scope = rememberCoroutineScope()
     var record by remember { mutableStateOf(facts.recordCapture) }
+    val options = com.kigtts.next.ui.cards.camera.rememberCameraOptions(loadWatermarks = false)
     SettingsLayout { SettingsGroup(uiText("quick.camera")) {
         ToggleSetting(uiText("camera.system_default"), uiText("camera.system_default_hint"), Icons.Default.PhotoCamera, system, {
             system = it; preferences.edit().putBoolean("use-system-camera", it).apply()
-        })
+        }, position = SettingPosition.FIRST)
+        ToggleSetting(uiText("camera.shutter_sound"), "", Icons.Default.VolumeUp,
+            options.shutterSound, options::setShutterSound, position = SettingPosition.LAST)
     }
         SettingsGroup(uiText("camera.capture_details")) {
             ToggleSetting(uiText("camera.record_facts"), "", Icons.Default.LocationOn, record, {

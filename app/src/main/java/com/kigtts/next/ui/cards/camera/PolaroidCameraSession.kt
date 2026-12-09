@@ -77,6 +77,7 @@ internal class PolaroidCameraSession(private val context: Context, private val o
     private var boundFront = false
     private var delivering = false
     private var preferredFlash = CameraFlash.OFF
+    var onExposure: () -> Unit = {}
     val video = CameraVideoSession(context, message)
     val scan = CameraScanState(context)
     fun startVideo(audio: Boolean, timeLapse: Boolean, saved: (File, Boolean) -> Unit) = video.start(binding?.motionCapture?.output, audio, timeLapse, saved)
@@ -315,6 +316,7 @@ internal class PolaroidCameraSession(private val context: Context, private val o
             manual.awaitConfigured()
             var art: CameraExpressionPhoto? = null
             capturePolaroidPhoto(context, capture, front, format, PhotoFilter.ORIGINAL, message) {
+                onExposure()
                 art = expressionPhoto()
             }.withExpression(art)
         }, process = { processBurstPhoto(it, filter, strength, PhotoFilters.lut(filter, lut), effects, message) },
@@ -371,6 +373,7 @@ internal class PolaroidCameraSession(private val context: Context, private val o
                 }
                 var art: CameraExpressionPhoto? = null
                 photo = capturePolaroidPhoto(context, camera, front, format, filter, message, strength, lut, effects) {
+                    onExposure()
                     art = expressionPhoto()
                     motionTicket?.let { motion?.exposureStarted(it) }
                 }.withExpression(art)

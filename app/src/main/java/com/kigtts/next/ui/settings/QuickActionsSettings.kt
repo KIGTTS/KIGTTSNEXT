@@ -20,12 +20,9 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.kigtts.next.R
 import com.kigtts.next.i18n.uiText
 import com.kigtts.next.quickactions.LockScreenShortcut
 import com.kigtts.next.quickactions.SubtitleGesture
@@ -46,7 +43,6 @@ internal fun QuickActionsSettings(model: AppViewModel) {
     val available = LocalPageActive.current
     var lock by remember { mutableStateOf(prefs.lockScreenShortcut) }
     var bluetooth by remember { mutableStateOf(prefs.bluetoothSubtitles) }
-    val notificationLogo = ImageVector.vectorResource(R.drawable.overlay_logo)
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         LockScreenShortcut.sync(context)
     }
@@ -59,7 +55,7 @@ internal fun QuickActionsSettings(model: AppViewModel) {
 
     SettingsLayout {
         SettingsGroup(uiText("quick_actions.shortcuts")) {
-            ToggleSetting(uiText("quick_actions.lock_screen"), uiText("quick_actions.lock_body"), notificationLogo,
+            ToggleSetting(uiText("quick_actions.lock_screen"), uiText("quick_actions.lock_body"), Icons.Default.ScreenLockPortrait,
                 lock, { enabled ->
                     lock = enabled
                     prefs.lockScreenShortcut = enabled

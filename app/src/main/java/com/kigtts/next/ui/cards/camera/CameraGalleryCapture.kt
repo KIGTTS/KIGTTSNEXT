@@ -7,6 +7,7 @@ import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import com.kigtts.next.media.MotionPhoto
+import com.kigtts.next.media.motionPresentationTimestampUs
 import com.kigtts.next.cards.openPhotoSource
 import com.kigtts.plugin.api.PolaroidFormat
 import kotlinx.coroutines.Dispatchers
@@ -81,8 +82,5 @@ internal suspend fun cameraGalleryCapture(context: Context, uri: Uri, format: Po
 /** Android permits absent/-1 timestamps; choose the clip midpoint in that case, never its first frame. */
 internal fun cameraGalleryShutterPosition(header: String, durationMs: Long): Long {
     require(durationMs > 0)
-    val name = "(?:MotionPhotoPresentationTimestampUs|MicroVideoPresentationTimestampUs)"
-    val attribute = Regex("$name\\s*=\\s*[\"'](-?\\d+)[\"']").find(header)?.groupValues?.get(1)
-    val element = Regex("<(?:[A-Za-z_][\\w.-]*:)?$name(?:\\s[^>]*)?>\\s*(-?\\d+)\\s*</").find(header)?.groupValues?.get(1)
-    return (attribute ?: element)?.toLongOrNull()?.takeIf { it >= 0 }?.div(1000)?.coerceIn(0, durationMs) ?: durationMs / 2
+    return motionPresentationTimestampUs(header)?.div(1000)?.coerceIn(0, durationMs) ?: durationMs / 2
 }

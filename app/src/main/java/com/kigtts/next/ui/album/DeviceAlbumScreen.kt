@@ -47,6 +47,7 @@ import kotlinx.coroutines.delay
     initialUri: Uri? = null, imagesOnly: Boolean = false, videosOnly: Boolean = false,
     requestedUri: Uri? = null, requestConsumed: () -> Unit = {}) {
     val context = LocalContext.current
+    val share = rememberAlbumMediaShare(message)
     val repository = remember(context) { DeviceAlbum(context.applicationContext) }
     var albumId by rememberSaveable { mutableStateOf("all") }
     var choosingAlbum by rememberSaveable { mutableStateOf(false) }
@@ -125,7 +126,7 @@ import kotlinx.coroutines.delay
                 val ids = photos.map { it.uri.toString() }.toSet()
                 selected = (if (allChecked) checked - ids else checked + ids).toList()
             }, enabled = photos.isNotEmpty()) { Text(if (allChecked) uiText("album.deselect_all") else uiText("album.select_all")) }
-            ActionButton(feedbackClick { shareAlbumMedia(context, all.filter { it.uri.toString() in checked }) },
+            ActionButton(feedbackClick { share(all.filter { it.uri.toString() in checked }) },
                 enabled = selected.isNotEmpty()) {
                 Icon(Icons.Default.Share, null)
                 Text(uiText("action.share_count", "count" to selected.size.toString()))
@@ -177,18 +178,6 @@ import kotlinx.coroutines.delay
         val available = if (photos.any { it.uri == uri }) photos else all
         AlbumPreview(available, uri, { preview = null }, onEdit, message, removed = { revision++; preview = null })
     }
-}
-
-internal fun shareAlbumMedia(context: android.content.Context, photos: List<AlbumMedia>) {
-    if (photos.isEmpty()) return
-    val multiple = photos.size > 1
-    val intent = Intent(if (multiple) Intent.ACTION_SEND_MULTIPLE else Intent.ACTION_SEND).apply {
-        type = if (photos.all { !it.video }) "image/*" else if (photos.all { it.video }) "video/*" else "*/*"
-        if (multiple) putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(photos.map { it.uri })) else putExtra(Intent.EXTRA_STREAM, photos.first().uri)
-        clipData = android.content.ClipData.newUri(context.contentResolver, "照片", photos.first().uri).apply { photos.drop(1).forEach { addItem(android.content.ClipData.Item(it.uri)) } }
-        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    }
-    context.startActivity(Intent.createChooser(intent, "分享"))
 }
 
 private fun openSystemAlbum(context: android.content.Context, message: (String) -> Unit) {

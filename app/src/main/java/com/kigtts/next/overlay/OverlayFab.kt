@@ -2,7 +2,9 @@
 package com.kigtts.next.overlay
 
 import com.kigtts.next.i18n.uiText
+import com.kigtts.next.theme.LocalInkScreen
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -44,6 +46,8 @@ internal fun OverlayFab(motion: OverlayDialMotion, expanded: Boolean, rightEdge:
     val morphBounds = remember(morph) { morph.calculateMaxBounds() }
     val circle = remember(morph) { DialShape(morph, morphBounds, 0f) }
     val flower = remember(morph) { DialShape(morph, morphBounds, 1f) }
+    val ink = LocalInkScreen.current
+    val colors = MaterialTheme.colorScheme
     val fabSize = 56.dp
     // The native touch window becomes half-width at the edge. Keep a full-size square
     // child and clip it at that window; measuring against the narrow host makes an oval.
@@ -56,7 +60,7 @@ internal fun OverlayFab(motion: OverlayDialMotion, expanded: Boolean, rightEdge:
         .graphicsLayer {
             val inset = retraction()
             translationX = if (!nativeRetraction) (if (rightEdge) 1 else -1) * inset * 40.dp.toPx() else 0f
-            alpha = 1f - inset * .48f
+            alpha = if (ink) 1f else 1f - inset * .48f
             scaleX = 1f + motion.progress * (8f / 56f)
             scaleY = scaleX
         }
@@ -76,8 +80,10 @@ internal fun OverlayFab(motion: OverlayDialMotion, expanded: Boolean, rightEdge:
                     }
                     clip = true
                 },
-                color = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary) {
+                shape = if (ink && expanded) flower else if (ink) circle else RectangleShape,
+                color = if (ink) colors.surface else colors.primary,
+                contentColor = if (ink) colors.onSurface else colors.onPrimary,
+                border = if (ink) BorderStroke(1.dp, colors.onSurface) else null) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     fun iconLayer(opacity: () -> Float) = Modifier.size(28.dp).graphicsLayer {
                         val progress = motion.progress

@@ -51,8 +51,21 @@ import kotlinx.coroutines.withContext
     val dateLabel = rememberAlbumDateFormat()
     val media = remember(photos, initial) { if (photos.any { it.uri == initial }) photos else
         listOf(AlbumMedia(initial, "照片", context.contentResolver.getType(initial) ?: "image/jpeg", System.currentTimeMillis(), 0, 0)) + photos }
-    val pager = rememberPagerState(initialPage = media.indexOfFirst { it.uri == initial }.coerceAtLeast(0)) { media.size }
+    val pager = key(initial) {
+        rememberPagerState(initialPage = media.indexOfFirst { it.uri == initial }.coerceAtLeast(0)) { media.size }
+    }
+    var awaitingInitial by remember(initial) { mutableStateOf(photos.none { it.uri == initial }) }
+    LaunchedEffect(initial, photos) {
+        if (awaitingInitial) {
+            val index = photos.indexOfFirst { it.uri == initial }
+            if (index >= 0) {
+                pager.requestScrollToPage(index)
+                awaitingInitial = false
+            }
+        }
+    }
     val scope = rememberCoroutineScope()
+    val share = rememberAlbumMediaShare(message)
     var deleting by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf(false) }
     var retryDelete by remember { mutableStateOf<Uri?>(null) }
@@ -96,13 +109,17 @@ import kotlinx.coroutines.withContext
                 Text("${pager.currentPage + 1} / ${media.size}", color = Color.White, modifier = Modifier.weight(1f))
                 Text(dateLabel(photo.day), Modifier.padding(end = 16.dp), color = Color.LightGray)
             }
-            HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), pageSpacing = 12.dp) { index ->
+            HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), pageSpacing = 12.dp,
+                key = { media[it].uri.toString() }) { index ->
                 val item = media[index]
                 if (item.video && pager.currentPage == index) AlbumVideo(item)
-                else AlbumZoomImage(item)
+                else Box(Modifier.fillMaxSize().clipToBounds()) {
+                    AlbumZoomImage(item)
+                    if (!item.video && pager.currentPage == index) AlbumMotionOverlay(item, message)
+                }
             }
             Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-                IconButton(feedbackClick { shareAlbumMedia(context, listOf(photo)) }) { Icon(Icons.Default.Share, uiText("profile.share_face"), tint = Color.White) }
+                IconButton(feedbackClick { share(listOf(photo)) }) { Icon(Icons.Default.Share, uiText("profile.share_face"), tint = Color.White) }
                 if (!photo.video) IconButton(feedbackClick { dismiss(); edit(photo.uri) }) { Icon(Icons.Default.Edit, uiText("photo.edit_image"), tint = Color.White) }
                 IconButton(feedbackClick { confirm = true }, enabled = !deleting) { Icon(Icons.Default.DeleteOutline, uiText("action.delete"), tint = Color.White) }
             }

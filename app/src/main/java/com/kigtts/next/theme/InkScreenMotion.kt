@@ -36,21 +36,24 @@ internal fun installInkScreenMotion(app: Application) {
     WindowRecomposerPolicy.setFactory { view -> view.createLifecycleAwareWindowRecomposer(motion) }
 }
 
-internal class AppMotionScale(app: Application) : MotionDurationScale {
+internal class AppMotionScale(app: Application) : MotionDurationScale, SharedPreferences.OnSharedPreferenceChangeListener {
     private val preferences = app.getSharedPreferences(APPEARANCE_PREFERENCES, Context.MODE_PRIVATE)
     private val resolver = app.contentResolver
     private var inkScreen by mutableStateOf(preferences.getBoolean(INK_SCREEN_KEY, false))
     private var systemScale by mutableFloatStateOf(readSystemScale())
-    private val appearanceListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key == null || key == INK_SCREEN_KEY) inkScreen = preferences.getBoolean(INK_SCREEN_KEY, false)
-    }
     private val systemListener = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) { systemScale = readSystemScale() }
     }
 
     init {
-        preferences.registerOnSharedPreferenceChangeListener(appearanceListener)
+        // SharedPreferences holds listeners weakly. The recomposer keeps this instance alive
+        // even after Release optimization, so the preference and animation scale stay in sync.
+        preferences.registerOnSharedPreferenceChangeListener(this)
         resolver.registerContentObserver(Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE), false, systemListener)
+    }
+
+    override fun onSharedPreferenceChanged(preferences: SharedPreferences, key: String?) {
+        if (key == null || key == INK_SCREEN_KEY) inkScreen = preferences.getBoolean(INK_SCREEN_KEY, false)
     }
 
     override val scaleFactor: Float get() = if (inkScreen) 0f else systemScale

@@ -103,6 +103,8 @@ import kotlinx.coroutines.withContext
             options.setProcessing(processing[(processing.indexOf(options.processing).coerceAtLeast(0) + 1) % processing.size])
         })
         if (options.mode.takesPhotos) {
+            add(CameraSettingTile(copy.text("camera.shutter_sound"), copy.toggle(options.shutterSound),
+                Icons.Default.VolumeUp, enabled) { options.setShutterSound(!options.shutterSound) })
             add(CameraSettingTile(copy.text("camera.encoding"), options.encoding.label, Icons.Default.Image,
                 enabled && (heifAvailable == true || options.encoding == CameraPhotoEncoding.HEIF)) {
                 options.chooseEncoding(if (options.encoding == CameraPhotoEncoding.JPEG) CameraPhotoEncoding.HEIF else CameraPhotoEncoding.JPEG)
