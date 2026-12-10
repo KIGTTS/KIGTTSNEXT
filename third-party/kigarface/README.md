@@ -11,3 +11,6 @@ packaged under `app/src/main/assets/licenses/kigarface`.
 
 The KIGTTS camera uses the tracking API on ARM64. Android's other packaged ABIs use the
 existing camera. The optional analysis stream falls back on cameras that cannot bind it.
+
+The Android integration source and reproducible build instructions are available in
+[KIGARFACE Android](https://github.com/KIGTTS/KIGARFACE-Android).
