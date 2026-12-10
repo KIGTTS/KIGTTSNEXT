@@ -22,7 +22,7 @@
 
 在实验性功能里打开插件编辑器，可以从 Lua 或原生的「插件模板」开始。模板包含字幕、语音、网页、触感和设置控件的完整示例。
 
-- [插件模板](https://github.com/LHT02/KIGTTS-PLUGIN-TEMPLATES)
+- [插件模板](https://github.com/KIGTTS/KIGTTS-PLUGIN-TEMPLATES)
 - [插件 SDK 与接口](docs/plugin-api.md)
 - [插件界面规范](app/src/main/assets/editor-presets/guides/plugin-ui.md)
 - [插件、资源包与安装](docs/plugin-packages.md)

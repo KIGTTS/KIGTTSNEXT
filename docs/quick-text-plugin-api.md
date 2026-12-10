@@ -121,7 +121,7 @@ Agent 可查询、准备和提交快捷库变更，使用 create_page 一次创�
 
 `uiChanges` 与快捷库 changes 都是可合并的失效信号，重连后重新查询，不作为完整事件日志。插件界面采用 SettingsEntry 分类入口及宿主 Group/Input/Choice/Toggle/Chat/Files/SourceEditor，按钮和过渡继承设置样式；NONE 可省略图标。
 
-可直接导入的 HTML 计算器、Lua 多文件与原生模板，以及包源 Schema/签名脚本，位于独立私有仓库 [KIGTTS-PLUGIN-TEMPLATES](https://github.com/LHT02/KIGTTS-PLUGIN-TEMPLATES)。模板的本地协议/编译验证与手机验收范围分开记录。
+可直接导入的 HTML 计算器、Lua 多文件与原生模板，以及包源 Schema/签名脚本，位于独立公开仓库 [KIGTTS-PLUGIN-TEMPLATES](https://github.com/KIGTTS/KIGTTS-PLUGIN-TEMPLATES)。模板的本地协议/编译验证与手机验收范围分开记录。
 
 ## 快捷文本选择器
 

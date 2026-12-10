@@ -18,7 +18,7 @@ Java/Kotlin 和 Lua 的签名 `.kigplugin` 都在目录使用 `NATIVE`。商店�
 
 ## 源格式
 
-[发布源指南](https://github.com/LHT02/KIGTTS-PLUGIN-TEMPLATES/blob/main/catalog/README.md)、[完整示例](https://github.com/LHT02/KIGTTS-PLUGIN-TEMPLATES/blob/main/catalog/package-source.json) 与 [JSON Schema](https://github.com/LHT02/KIGTTS-PLUGIN-TEMPLATES/blob/main/catalog/package-source.schema.json) 可供人和 AI 直接使用。目录最多 4 MiB、32 个源、每源 500 个包、每包 64 个版本，每版本 1–8 个镜像。
+[发布源指南](https://github.com/KIGTTS/KIGTTS-PLUGIN-TEMPLATES/blob/main/catalog/README.md)、[完整示例](https://github.com/KIGTTS/KIGTTS-PLUGIN-TEMPLATES/blob/main/catalog/package-source.json) 与 [JSON Schema](https://github.com/KIGTTS/KIGTTS-PLUGIN-TEMPLATES/blob/main/catalog/package-source.schema.json) 可供人和 AI 直接使用。目录最多 4 MiB、32 个源、每源 500 个包、每包 64 个版本，每版本 1–8 个镜像。
 
 | 字段 | 含义 |
 | --- | --- |
