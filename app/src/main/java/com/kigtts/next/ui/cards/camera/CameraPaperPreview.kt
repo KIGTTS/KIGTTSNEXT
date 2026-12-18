@@ -54,7 +54,7 @@ internal fun CameraPaperPreview(view: PreviewView, format: PolaroidFormat, filte
         val scale = ScaleGestureDetector(view.context, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
             override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
                 if (!enabled.value) return false
-                pinched = true; session.clearFocus()
+                pinched = true; session.dismissFocus()
                 feedback.value.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate); return true
             }
             override fun onScale(detector: ScaleGestureDetector): Boolean { session.zoomBy(detector.scaleFactor); return true }
@@ -111,6 +111,11 @@ internal fun CameraPaperPreview(view: PreviewView, format: PolaroidFormat, filte
                 enabled.value && displayReady, session::setExposure)
             CameraCountdownOverlay(session.countdownSeconds)
             overlay()
+            if (showGuides && active && displayReady && session.manual.automaticExposure && session.focusTarget == null) {
+                val top = if (headerOverlay && !verticalChrome) (CAMERA_HEADER_CLEARANCE - layout.photo.top).coerceAtLeast(0f) else 0f
+                CameraExposureHint(session.exposure, enabled.value, session::resetExposureHint,
+                    Modifier.align(Alignment.TopCenter).padding(top = top.dp))
+            }
         }
         // The same native preview remains in its photo box; only chrome is positioned in the surrounding space.
         chrome(layout)

@@ -18,7 +18,8 @@ import com.kigtts.next.ui.components.connectedShape
 import com.kigtts.next.ui.components.compactTonalIconColors
 
 internal enum class CameraFilterTab { FILTERS, EFFECTS }
-@Composable internal fun CameraFilterTabs(current: CameraFilterTab, enabled: Boolean, vertical: Boolean, select: (CameraFilterTab) -> Unit) {
+@Composable internal fun CameraFilterTabs(current: CameraFilterTab, enabled: Boolean, vertical: Boolean,
+    effectCount: Int, select: (CameraFilterTab) -> Unit) {
     val copy = rememberCameraCopy()
     val buttons: @Composable () -> Unit = {
         CameraFilterTab.entries.forEachIndexed { index, tab ->
@@ -26,11 +27,19 @@ internal enum class CameraFilterTab { FILTERS, EFFECTS }
             val shape = connectedShape(if (vertical) CornerNeighbors(above = !first, below = first)
                 else CornerNeighbors(start = !first, end = first), outer = 16.dp)
             val palette = compactTonalIconColors()
-            ToolButton(if (tab == CameraFilterTab.FILTERS) copy.text("camera.filters") else copy.text("camera.effects"), if (tab == CameraFilterTab.FILTERS) Icons.Default.PhotoFilter else Icons.Default.AutoAwesome,
-                { select(tab) }, Modifier.size(32.dp).semantics { role = Role.Tab; selected = current == tab }, enabled = enabled,
-                shapes = IconButtonDefaults.shapes(shape, RoundedCornerShape(8.dp)),
-                colors = if (current == tab) palette.copy(containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary) else palette)
+            Box {
+                ToolButton(if (first) copy.text("camera.filters") else copy.text("camera.effects"),
+                    if (first) Icons.Default.PhotoFilter else Icons.Default.AutoAwesome,
+                    { select(tab) }, Modifier.size(32.dp).semantics {
+                        role = Role.Tab
+                        selected = current == tab
+                        if (!first && effectCount > 0) stateDescription = effectCount.toString()
+                    }, enabled = enabled,
+                    shapes = IconButtonDefaults.shapes(shape, RoundedCornerShape(8.dp)),
+                    colors = if (current == tab) palette.copy(containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary) else palette)
+                if (!first) CameraLookCount(effectCount, "camera-effects-badge")
+            }
         }
     }
     if (vertical) Column(horizontalAlignment = Alignment.CenterHorizontally,

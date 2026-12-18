@@ -63,10 +63,15 @@ internal fun BoxScope.CameraOverlayControls(format: PolaroidFormat, formats: Lis
     }
     val filterButton: @Composable () -> Unit = {
         val shape = IconButtonDefaults.shapes(LocalCameraControlShape.current ?: RoundedCornerShape(22.dp), RoundedCornerShape(10.dp))
-        ToolButton(copy.text("camera.filters"), Icons.Default.PhotoFilter, toggleFilters,
-            Modifier.testTag("camera-filter-toggle")
-                .semantics { stateDescription = if (filtersExpanded) copy.text("camera.expanded") else copy.text("camera.collapsed") },
-            size = 44.dp, shapes = shape, colors = colors, enabled = enabled && showFilters)
+        val count = effects.activeCount + if (filter.activeAt(strength)) 1 else 0
+        Box {
+            ToolButton(copy.text("camera.filters"), Icons.Default.PhotoFilter, toggleFilters,
+                Modifier.testTag("camera-filter-toggle").semantics {
+                    val panel = if (filtersExpanded) copy.text("camera.expanded") else copy.text("camera.collapsed")
+                    stateDescription = if (count > 0) "$panel · $count" else panel
+                }, size = 44.dp, shapes = shape, colors = colors, enabled = enabled && showFilters)
+            CameraLookCount(count, "camera-look-count", inset = true)
+        }
     }
     CameraControlGroup(vertical, listOf(flashAvailable, showFilters, showMotion, showFormat, showSettings), reserveBack) { index ->
         when (index) {

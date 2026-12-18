@@ -51,6 +51,9 @@ import com.kigtts.next.media.color.*
                     target.setPixels(pixels, 0, edge, 0, 0, edge, edge)
                 }
                 if (preview != null) Image(preview, null, Modifier.fillMaxSize())
+                if (selected && filter.activeAt(strength)) {
+                    CameraStrengthBadge(strength, true, "camera-filter-percent/" + option.id)
+                }
                 Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(36.dp)
                     .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .78f)))))
                 Text(option.label, Modifier.align(Alignment.BottomStart).padding(7.dp), color = Color.White, style = MaterialTheme.typography.labelSmall, maxLines = 2)
@@ -81,7 +84,7 @@ import com.kigtts.next.media.color.*
     if (vertical) Row(Modifier.fillMaxHeight().padding(8.dp).testTag("camera-filters"), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.width(48.dp).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
             close(); slider(Modifier.width(48.dp).weight(1f).padding(vertical = 12.dp))
-            CameraFilterTabs(tab, enabled, true) { tab = it }
+            CameraFilterTabs(tab, enabled, true, effects.activeCount) { tab = it }
         }
         if (tab == CameraFilterTab.EFFECTS) CameraEffectPicker(effect, effects, enabled, true, chooseEffect)
         else {
@@ -91,7 +94,7 @@ import com.kigtts.next.media.color.*
         }
     } else Column(Modifier.fillMaxWidth().padding(8.dp).testTag("camera-filters")) {
         Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
-            CameraFilterTabs(tab, enabled, false) { tab = it }
+            CameraFilterTabs(tab, enabled, false, effects.activeCount) { tab = it }
             Spacer(Modifier.width(12.dp)); slider(Modifier.weight(1f).height(48.dp)); Spacer(Modifier.width(12.dp)); close()
         }
         if (tab == CameraFilterTab.EFFECTS) CameraEffectPicker(effect, effects, enabled, false, chooseEffect)

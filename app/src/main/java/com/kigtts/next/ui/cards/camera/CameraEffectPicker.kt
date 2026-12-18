@@ -20,17 +20,23 @@ import com.kigtts.next.ui.components.feedbackClick
     choose: (PhotoEffect) -> Unit) {
     val copy = rememberCameraCopy()
     val tile: @Composable (PhotoEffect) -> Unit = { effect ->
-        val active = if (effect == PhotoEffect.NONE) !effects.active else effects.amount(effect) > 0f
+        val amount = effects.amount(effect)
+        val active = amount > 0f
         Surface(onClick = feedbackClick { choose(effect) }, enabled = enabled, modifier = Modifier.size(80.dp).testTag("camera-effect/"+effect.name)
             .semantics { this.selected = selected == effect }, shape = RoundedCornerShape(12.dp),
-            border = if (selected == effect) BorderStroke(3.dp, MaterialTheme.colorScheme.primary) else null) {
+            border = when {
+                selected == effect -> BorderStroke(3.dp, MaterialTheme.colorScheme.primary)
+                active -> BorderStroke(2.dp, MaterialTheme.colorScheme.primaryContainer)
+                else -> null
+            }) {
             Box(Modifier.fillMaxSize()) {
                 val preview = rememberCameraLookThumbnail("effect/${effect.name}") {
                     applyPhotoEffects(it, PhotoEffects.NONE.with(effect, .8f))
                 }
                 if (preview != null) Image(preview, null, Modifier.fillMaxSize())
+                CameraStrengthBadge(amount, selected == effect, "camera-effect-percent/" + effect.name)
                 Surface(Modifier.align(Alignment.BottomStart), color = Color.Black.copy(alpha = .68f)) {
-                    Text((if (active && effect != PhotoEffect.NONE) "• " else "") + copy.label(effect),
+                    Text((if (active) "• " else "") + copy.label(effect),
                         Modifier.padding(6.dp), color = Color.White, style = MaterialTheme.typography.labelSmall)
                 }
             }

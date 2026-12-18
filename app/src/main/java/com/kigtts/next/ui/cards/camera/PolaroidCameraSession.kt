@@ -273,27 +273,36 @@ internal class PolaroidCameraSession(private val context: Context, private val o
         val zoom = camera.cameraInfo.zoomState.value ?: return
         val requested = ratio.coerceIn(zoom.minZoomRatio, zoom.maxZoomRatio)
         if (busy) { deferredZoom = requested; zoomState.ratio = requested; return }
-        if (focusTarget != null) clearFocus()
+        if (focusTarget != null) dismissFocus()
         runCatching { camera.cameraControl.setZoomRatio(requested); zoomState.ratio = requested }
             .onFailure { Log.w(CAMERA_LOG_TAG, "Zoom adjustment failed", it) }
     }
-    fun clearFocus() {
+    fun resetExposureHint() {
+        val camera = binding?.camera ?: return
+        if (!ready || busy || countingDown || !manual.automaticExposure || focusTarget != null) return
+        exposure.resetIndicatedExposure()
+        applyExposure(camera)
+    }
+    private fun clearFocus() {
+        dismissFocus()
+        if (exposure.focusOffset == 0) return
+        exposure.clearFocus()
+        if (manual.automaticExposure) binding?.camera?.let(::applyExposure)
+    }
+    // Hiding the ring ends point metering without discarding the user's compensation.
+    fun dismissFocus() {
         val hadFocus = focusTarget != null
-        val changedExposure = exposure.focusOffset != 0
         focusVersion++; focusJob?.cancel(); focusJob = null
-        focusTarget = null; exposure.clearFocus()
-        binding?.camera?.let { camera ->
-            if (hadFocus) runCatching { camera.cameraControl.cancelFocusAndMetering() }
-            if (changedExposure && manual.automaticExposure) applyExposure(camera)
-        }
+        focusTarget = null
+        if (hadFocus) runCatching { binding?.camera?.cameraControl?.cancelFocusAndMetering() }
     }
     private fun refreshFocusTimeout() {
         focusJob?.cancel()
-        focusJob = scope.launch { delay(5_000); clearFocus() }
+        focusJob = scope.launch { delay(5_000); dismissFocus() }
     }
     private fun resetFailedFocus() {
         // Capturing/countdown owns the selected exposure until cancellation, failure or navigation cleans up.
-        if (!busy && !countingDown) clearFocus()
+        if (!busy && !countingDown) dismissFocus()
     }
     fun setFlash(mode: CameraFlash) {
         if (busy || countingDown) return
@@ -325,7 +334,7 @@ internal class PolaroidCameraSession(private val context: Context, private val o
                 complete(shots); if (epoch == generation) delivering = false
             }, finished = { if (epoch == generation) {
                 busy = delivering
-                if (!delivering) { clearFocus(); applyDeferredZoom() }
+                if (!delivering) { dismissFocus(); applyDeferredZoom() }
             } })
         if (!started) busy = false
     }
@@ -346,9 +355,9 @@ internal class PolaroidCameraSession(private val context: Context, private val o
         focusJob?.cancel(); focusJob = null
         val started = countdown.start(delaySeconds, {
             if (epoch == generation && binding === current && ready) performCapture(format, filter, complete, strength, PhotoFilters.lut(filter, lut), effects)
-            else if (epoch == generation) clearFocus()
-        }, { if (epoch == generation) clearFocus() })
-        if (!started) clearFocus()
+            else if (epoch == generation) dismissFocus()
+        }, { if (epoch == generation) dismissFocus() })
+        if (!started) dismissFocus()
     }
     private fun performCapture(format: PolaroidFormat, filter: PhotoFilter, complete: (PolaroidCameraCapture) -> Unit, strength: Float,
         lut: com.kigtts.next.media.color.CubeLut?, effects: com.kigtts.next.media.color.PhotoEffects) {
@@ -398,7 +407,7 @@ internal class PolaroidCameraSession(private val context: Context, private val o
                         motion?.start()
                         applyDeferredZoom()
                         if (queued != null && ready) queued()
-                        else clearFocus()
+                        else dismissFocus()
                     }
                 }
             }

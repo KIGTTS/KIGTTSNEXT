@@ -6,7 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlin.math.roundToInt
 
-/** Both controls drive the same AE target. A focus timeout only discards the local offset. */
+/** The focus slider adds a temporary bias to the independent global EV setting. */
 internal class CameraExposureCompensation {
     var range by mutableStateOf(0..0); private set
     var step by mutableStateOf(0f); private set
@@ -28,6 +28,9 @@ internal class CameraExposureCompensation {
         preferredEv = baseline * step
     }
     fun chooseFocusOffset(value: Int) { focusOffset = value.coerceIn(focusRange) }
+    fun resetIndicatedExposure() {
+        if (focusOffset != 0) clearFocus() else chooseBaseline(0)
+    }
     fun clearFocus() { focusOffset = 0 }
     fun detach(keepBaseline: Boolean) {
         if (!keepBaseline) preferredEv = 0f
