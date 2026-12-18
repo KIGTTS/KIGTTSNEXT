@@ -22,18 +22,27 @@ fun PageNavigationHost(navigation: PageNavigation, state: AppState, model: AppVi
     val context = LocalContext.current
     val instant by rememberUpdatedState(navigation.instant)
     val cameraPreferences = remember(context) { context.getSharedPreferences("polaroid_camera", 0) }
-    val pull = remember(model, cameraPreferences) { CameraPullState(scope, {
+    val openCamera = remember(model, cameraPreferences) { {
         val fromHome = model.state.value.let { it.destination == Destination.Home && it.sidePage == null }
         model.cardCapture.open(systemCamera = false,
             fullSystemCamera = fromHome && cameraPreferences.getBoolean("use-system-camera", false))
         (model.state.value.destination as? Destination.CardCamera)?.requestId
-    }, model::navigateBack, { (model.state.value.destination as? Destination.CardCamera)?.requestId }, { instant }) }
+    } }
+    val pull = remember(model, openCamera) { CameraPullState(scope, openCamera,
+        model::navigateBack, { (model.state.value.destination as? Destination.CardCamera)?.requestId }, { instant }) }
     val latestNavigation = rememberUpdatedState(navigation)
     val latestDrawer = rememberUpdatedState(drawerActive)
     val latestState = rememberUpdatedState(state)
     val sideDrawer = remember(model) { HomeSideDrawer(scope, model::openSidePage, model::closeSidePage) { instant } }
     val quickSwipe by model.subtitleRenderer.quickSwipe.collectAsState()
     val swipeExclusions = remember(model) { HomeSwipeExclusions() }
+    val inkSwipe = if (navigation.instant && current.scene == PageScene.Home && !state.fullscreen &&
+        !drawerActive && !state.editing && !state.quickTextEditing && !state.voiceInputActive) {
+        remember(model, pull) {
+            InkHomeSwipe({ model.openSidePage(SidePage.SKETCH) }, { openCamera() },
+                { start -> !pull.blocked && !pull.excludedStart(start) })
+        }
+    } else null
     val camera = navigation.pages.lastOrNull { it.cameraRequestId != null &&
         (it == current || it.depth == current.depth + 1 && it !in navigation.wanted) }
     val parent = camera?.let { navigation.wanted.lastOrNull { page -> page.depth == it.depth - 1 } }
@@ -43,7 +52,7 @@ fun PageNavigationHost(navigation: PageNavigation, state: AppState, model: AppVi
             quickSwipe && state.fullscreen -> ({ model.exitSubtitleFullscreen(); model.openPanel(HomePanel.QUICK_TEXT) })
             else -> null
         },
-        pagesEnabled = !state.fullscreen, leftPageEnabled = false) {
+        pagesEnabled = !state.fullscreen, leftPageEnabled = false, inkSwipe = inkSwipe) {
         val value = latestState.value
         value.destination == Destination.Home && value.sidePage == null && !value.editing && !value.quickTextEditing &&
             !value.voiceInputActive && (!value.fullscreen || quickSwipe) &&
@@ -51,7 +60,7 @@ fun PageNavigationHost(navigation: PageNavigation, state: AppState, model: AppVi
     }.cameraPullNavigation(pull) {
         val value = latestNavigation.value; val foreground = value.current
         if (latestDrawer.value || value.outgoingAbove || back.value.progress > 0f) null
-        else if (foreground.scene == PageScene.Home && latestState.value.let {
+        else if (!value.instant && foreground.scene == PageScene.Home && latestState.value.let {
                 it.sidePage == null && !it.editing && !it.quickTextEditing && !it.voiceInputActive && !it.fullscreen
             }) CameraPullOrigin(CameraPullMode.ENTER, foreground.identity, horizontal = true)
         else if (foreground.isCardsBrowser) CameraPullOrigin(CameraPullMode.ENTER, foreground.identity)
@@ -95,6 +104,7 @@ fun PageNavigationHost(navigation: PageNavigation, state: AppState, model: AppVi
                 }
             }
         } }
+        if (inkSwipe != null) InkHomeSwipeHint(inkSwipe)
     }
     }
 }

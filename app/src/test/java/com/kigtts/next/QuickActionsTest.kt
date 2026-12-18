@@ -6,7 +6,9 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.media.MediaMetadata
 import android.media.session.MediaSession
+import android.media.session.PlaybackState
 import android.os.Looper
 import android.net.Uri
 import android.provider.Settings
@@ -37,6 +39,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.shadow.api.Shadow
 import org.robolectric.shadows.AudioDeviceInfoBuilder
 import org.robolectric.util.ReflectionHelpers
 import java.util.concurrent.TimeUnit
@@ -129,9 +134,66 @@ class QuickActionsTest {
             assertEquals("正在输入", ReflectionHelpers.getField<String>(output, "published"))
             output.update("")
             assertNull(session())
+            assertTrue(app.getSystemService(NotificationManager::class.java).activeNotifications.isEmpty())
         } finally {
             output.setEnabled(false)
         }
+    }
+
+    // The Robolectric system service does not relay session updates to MediaController.
+    // Observe the values sent to the framework at the publishing boundary.
+    @Implements(MediaSession::class)
+    class RecordingSession {
+        var state: PlaybackState? = null
+        var track: MediaMetadata? = null
+        var items: List<MediaSession.QueueItem>? = null
+        @Implementation fun setPlaybackState(value: PlaybackState?) { state = value }
+        @Implementation fun setMetadata(value: MediaMetadata?) { track = value }
+        @Implementation fun setQueue(value: List<MediaSession.QueueItem>?) { items = value }
+    }
+
+    @Test @Config(shadows = [RecordingSession::class], sdk = [33, 35])
+    fun mediaOnlyDisplaysReceiveChangingTitlesWithNoBluetoothAudioOutput() {
+        shadowOf(app.getSystemService(AudioManager::class.java)).setOutputDevices(emptyList())
+        val output = BluetoothSubtitleOutput(app)
+        val notifications = app.getSystemService(NotificationManager::class.java)
+        val looper = shadowOf(Looper.getMainLooper())
+        fun posted() = notifications.activeNotifications.single().notification
+        try {
+            output.update("第一句")
+            assertTrue(notifications.activeNotifications.isEmpty())
+            output.setEnabled(true)
+            val session = ReflectionHelpers.getField<MediaSession>(output, "session")
+            val firstId = notifications.activeNotifications.single().id
+            assertEquals(Notification.CATEGORY_TRANSPORT, posted().category)
+            assertEquals(Notification.VISIBILITY_PRIVATE, posted().visibility)
+            assertEquals("第一句", posted().extras.getCharSequence(Notification.EXTRA_TITLE))
+            assertEquals(session.sessionToken, posted().extras.getParcelable(Notification.EXTRA_MEDIA_SESSION, MediaSession.Token::class.java))
+            assertTrue(session.isActive)
+            val recorded = Shadow.extract<RecordingSession>(session)
+            val first = requireNotNull(recorded.state)
+            val firstMediaId = requireNotNull(recorded.track?.description?.mediaId)
+            assertEquals(PlaybackState.STATE_PLAYING, first.state)
+            assertEquals(1f, first.playbackSpeed, 0f)
+            output.update("第二句")
+            looper.idleFor(300L, TimeUnit.MILLISECONDS)
+            assertEquals(firstId, notifications.activeNotifications.single().id)
+            assertEquals("第二句", posted().extras.getCharSequence(Notification.EXTRA_TITLE))
+            val current = requireNotNull(recorded.state)
+            assertEquals(PlaybackState.STATE_PLAYING, current.state)
+            assertNotEquals(first.activeQueueItemId, current.activeQueueItemId)
+            assertEquals(current.activeQueueItemId, recorded.items!!.single().queueId)
+            assertNotEquals(firstMediaId, recorded.track?.description?.mediaId)
+            assertEquals("第二句", recorded.track?.description?.title)
+            output.update("不应发送")
+            output.setEnabled(false)
+            looper.idleFor(300L, TimeUnit.MILLISECONDS)
+            assertTrue(notifications.activeNotifications.isEmpty())
+            assertEquals(PlaybackState.STATE_STOPPED, recorded.state?.state)
+            assertNull(recorded.track)
+            assertNull(recorded.items)
+            assertNull(ReflectionHelpers.getField<MediaSession?>(output, "session"))
+        } finally { output.setEnabled(false) }
     }
 
     @Test fun lockScreenRouteWaitsUntilTheDeviceIsUnlocked() = runTest {

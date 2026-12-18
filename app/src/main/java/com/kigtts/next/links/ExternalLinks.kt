@@ -26,6 +26,8 @@ class ExternalLinks(private val model: AppViewModel) {
     fun dismiss() { if (queue.isNotEmpty()) queue.removeFirst(); mutable.value = queue.firstOrNull() }
     fun perform(link: ExternalLink) {
         if (link != mutable.value) return
+        // Browser-only links also work before the first quick-text group is created.
+        if (link.mode == WebOpenMode.CUSTOM_TAB && !link.add) return
         val title = link.title.ifBlank { link.url?.let { java.net.URI(it).host } ?: link.text.take(32) }
         val category = model.state.value.selectedCategory.takeIf { it in model.categories.value } ?: model.categories.value.first()
         if (link.url == null) {

@@ -69,19 +69,22 @@ class SideDrawerPose internal constructor(private val state: HomeSideDrawer, pri
 /** Let text selection, media gestures and scrolling children claim first. */
 @Composable
 internal fun Modifier.homeSideDrawer(state: HomeSideDrawer, leftAction: (() -> Unit)? = null,
-    pagesEnabled: Boolean = true, leftPageEnabled: Boolean = true, available: () -> Boolean): Modifier {
+    pagesEnabled: Boolean = true, leftPageEnabled: Boolean = true, inkSwipe: InkHomeSwipe? = null,
+    available: () -> Boolean): Modifier {
     val exclusions = LocalHomeSwipeExclusions.current
     val origin = remember { arrayOf(Offset.Zero) }
     val latest by rememberUpdatedState(available)
     val latestLeft by rememberUpdatedState(leftAction)
     val latestPagesEnabled by rememberUpdatedState(pagesEnabled)
     val latestLeftPageEnabled by rememberUpdatedState(leftPageEnabled)
-    return onGloballyPositioned { origin[0] = it.positionInRoot() }.pointerInput(state, exclusions) {
+    return onGloballyPositioned { origin[0] = it.positionInRoot() }.pointerInput(state, exclusions, inkSwipe) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
             if (!latest() || state.active || exclusions?.contains(origin[0] + down.position) == true ||
                 down.position.x < 24 * density || down.position.x > size.width - 24 * density) return@awaitEachGesture
-            val velocity = VelocityTracker().apply { addPosition(down.uptimeMillis, down.position) }
+            val velocity = if (inkSwipe == null) VelocityTracker().apply { addPosition(down.uptimeMillis, down.position) } else null
+            val claimDistance = if (inkSwipe == null) viewConfiguration.touchSlop
+                else maxOf(viewConfiguration.touchSlop, INK_SWIPE_START_DP * density)
             var dx = 0f; var dy = 0f; var claimed = false; var released = false; var shortcut = false
             try {
                 do {
@@ -91,24 +94,30 @@ internal fun Modifier.homeSideDrawer(state: HomeSideDrawer, leftAction: (() -> U
                     if (!change.pressed && change.isConsumed) break
                     if (event.changes.count { it.pressed } > 1) break
                     val delta = change.positionChange()
-                    velocity.addPosition(change.uptimeMillis, change.position)
+                    velocity?.addPosition(change.uptimeMillis, change.position)
+                    if (inkSwipe != null && !latest()) break
                     if (!claimed) {
                         if (change.isConsumed) break
                         dx += delta.x; dy += delta.y
                         if (abs(dy) > viewConfiguration.touchSlop && abs(dy) >= abs(dx)) break
-                        if (abs(dx) > viewConfiguration.touchSlop && abs(dx) > abs(dy) * 1.2f) {
+                        if (abs(dx) >= claimDistance && abs(dx) > abs(dy) * 1.2f) {
                             if (!latest()) break
                             shortcut = dx < 0f && latestLeft != null
-                            claimed = shortcut || latestPagesEnabled && (dx > 0f || latestLeftPageEnabled) && state.begin(dx, size.width.toFloat())
+                            claimed = shortcut || latestPagesEnabled && (inkSwipe != null ||
+                                (dx > 0f || latestLeftPageEnabled) && state.begin(dx, size.width.toFloat()))
                             if (!claimed) break
                         }
-                    } else if (shortcut) dx += delta.x else state.drag(delta.x)
+                    } else if (shortcut || inkSwipe != null) dx += delta.x else state.drag(delta.x)
+                    if (claimed && !shortcut) inkSwipe?.update(dx / density, down.position)
                     if (claimed) event.changes.forEach { it.consume() }
                     released = !change.pressed
                 } while (!released)
             } finally {
                 if (shortcut && released && dx < -48 * density) latestLeft?.invoke()
-                else if (claimed && !shortcut) state.finish(!released, if (released) velocity.calculateVelocity().x else 0f)
+                else if (claimed && !shortcut) {
+                    if (inkSwipe != null) inkSwipe.finish(released && latest())
+                    else state.finish(!released, if (released) velocity?.calculateVelocity()?.x ?: 0f else 0f)
+                }
             }
         }
     }

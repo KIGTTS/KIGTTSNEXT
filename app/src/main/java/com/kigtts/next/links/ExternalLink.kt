@@ -24,11 +24,13 @@ object TrustedWebsite {
     }
 }
 object ExternalLinkParser {
+    internal fun isAppLink(uri: Uri): Boolean = TrustedWebsite.contains(uri.toString()) &&
+        uri.path in setOf("/kigtts/open", "/kigtts/quick-text")
+
     fun parse(uri: Uri?): ExternalLink? {
         uri ?: return null
         val own = uri.scheme == "kigtts"
-        val website = TrustedWebsite.contains(uri.toString()) && uri.path in setOf("/kigtts/open", "/kigtts/quick-text")
-        if (!own && !website) return null
+        if (!own && !isAppLink(uri)) return null
         val action = if (own) uri.host else uri.lastPathSegment
         if (action !in setOf("open", "quick-text")) return null
         require(uri.queryParameterNames.all { uri.getQueryParameters(it).size == 1 }) { "链接中有重复参数" }
