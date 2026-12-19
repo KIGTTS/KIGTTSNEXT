@@ -72,13 +72,13 @@
   "engine.streaming-asr": {
     "en": {
       "name": "Streaming speech recognition",
-      "summary": "Offline live captions with built-in Chinese recognition",
-      "description": "Includes a lightweight Chinese model. Install the plugin and use it offline without downloading model files. Your existing model selection is kept when updating."
+      "summary": "Offline captions in five languages",
+      "description": "Choose Auto-detect, Mandarin, Cantonese, English, Japanese or Korean under Recognition language. Both models work offline and are included in the plugin. Updates keep your selected custom pack."
     },
     "ko": {
       "name": "스트리밍 음성 인식",
-      "summary": "중국어 모델로 오프라인 실시간 자막을 만드세요",
-      "description": "경량 중국어 모델이 포함되어 있습니다. 플러그인을 설치하면 모델을 별도로 다운로드하지 않고 오프라인에서 사용할 수 있습니다. 업데이트해도 기존에 선택한 모델은 유지됩니다."
+      "summary": "오프라인 자막, 다섯 가지 언어 지원",
+      "description": "인식 언어에서 자동 감지, 표준 중국어, 광둥어, 영어, 일본어, 한국어 중 하나를 선택하세요. 모델이 내장되어 오프라인에서도 사용할 수 있습니다. 업데이트해도 직접 선택한 인식 팩은 유지됩니다."
     }
   },
   "input.quick-gestures": {

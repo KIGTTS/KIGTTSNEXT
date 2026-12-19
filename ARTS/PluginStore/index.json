@@ -403,8 +403,8 @@
           "alt": "流式语音识别",
           "width": 900,
           "height": 1600,
-          "bytes": 132389,
-          "sha256": "a2f81d6ab6d03f2a175588174ae7bacf1c172585b3804f04893e48c13d6cfb01"
+          "bytes": 139734,
+          "sha256": "bc01aea29675925d6812f0453049c0d7bd002e60f7e99bc52e807b597ed99bfe"
         },
         {
           "file": "engine.streaming-asr/preview-light.png",
@@ -426,28 +426,28 @@
       "localizations": {
         "en": {
           "name": "Streaming speech recognition",
-          "summary": "Offline live captions with built-in Chinese recognition",
-          "description": "Includes a lightweight Chinese model. Install the plugin and use it offline without downloading model files. Your existing model selection is kept when updating.",
+          "summary": "Offline captions in five languages",
+          "description": "Choose Auto-detect, Mandarin, Cantonese, English, Japanese or Korean under Recognition language. Both models work offline and are included in the plugin. Updates keep your selected custom pack.",
           "cover": {
             "file": "engine.streaming-asr/cover-en.svg",
             "alt": "Streaming speech recognition",
             "width": 900,
             "height": 1600,
-            "bytes": 128513,
-            "sha256": "86716ea6ffb16835ecba1f80b48eb684c2e1062acbc85e3bea9c5f2c53f878d1"
+            "bytes": 118824,
+            "sha256": "530e28562f1511ba9bafe65371a40916e5450ac49bd12c4cff12ce71f1d9a16c"
           }
         },
         "ko": {
           "name": "스트리밍 음성 인식",
-          "summary": "중국어 모델로 오프라인 실시간 자막을 만드세요",
-          "description": "경량 중국어 모델이 포함되어 있습니다. 플러그인을 설치하면 모델을 별도로 다운로드하지 않고 오프라인에서 사용할 수 있습니다. 업데이트해도 기존에 선택한 모델은 유지됩니다.",
+          "summary": "오프라인 자막, 다섯 가지 언어 지원",
+          "description": "인식 언어에서 자동 감지, 표준 중국어, 광둥어, 영어, 일본어, 한국어 중 하나를 선택하세요. 모델이 내장되어 오프라인에서도 사용할 수 있습니다. 업데이트해도 직접 선택한 인식 팩은 유지됩니다.",
           "cover": {
             "file": "engine.streaming-asr/cover-ko.svg",
             "alt": "스트리밍 음성 인식",
             "width": 900,
             "height": 1600,
-            "bytes": 102960,
-            "sha256": "2ea96492341866eb8e256bd55c0bd520ecf29158be410490f72280d7d25d276a"
+            "bytes": 104918,
+            "sha256": "5a2657b6a662e6173249efaf199601f4b0e4d7e0244b17b531cfefe8d4aefc0f"
           }
         }
       }

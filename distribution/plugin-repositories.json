@@ -56,7 +56,7 @@
     "id": "engine.streaming-asr",
     "license": "MIT",
     "directory": "streaming-asr",
-    "sourceCommit": "1b1deb16ed966071c9af711babbdfe3d1956a680"
+    "sourceCommit": "067f1fbd56b495fc78d26ab6b3f0ff5a1dd21039"
   },
   {
     "module": "ui-debug",

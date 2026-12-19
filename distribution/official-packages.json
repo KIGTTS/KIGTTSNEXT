@@ -82,16 +82,16 @@
     "dependencies": {
       "service.speech-recognition": "^1.0.0"
     },
-    "file": "engine.streaming-asr-1.0.0.kigplugin",
+    "file": "engine.streaming-asr-1.0.1.kigplugin",
     "category": "语音识别",
-    "summary": "内置中文轻量模型，安装后即可离线流式识别",
+    "summary": "离线识别普通话、粤语、英语、日语和韩语",
     "symbol": "graphic_eq",
-    "description": "## 流式语音识别\n\n内置中文轻量 INT8 模型，无需额外下载。更新时保留原先选中的识别包，可按需添加其它模型。",
+    "description": "## 流式语音识别\n\n边说边显示字幕。打开「识别语言」，可选自动识别、普通话、粤语、英语、日语或韩语。模型随插件安装，离线也能用。升级会保留已选的自定义识别包。",
     "tags": [
       "语音识别"
     ],
-    "notes": "KIGTTS 1.0.0 与正式插件 API 1。",
-    "githubTag": "v1.0.0"
+    "notes": "新增自动识别和语言切换，支持普通话、粤语、英语、日语和韩语。模型已内置，无需另行下载。",
+    "githubTag": "v1.0.1"
   },
   {
     "module": "zipvoice-clone",

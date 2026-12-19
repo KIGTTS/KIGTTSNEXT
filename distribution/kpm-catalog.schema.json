@@ -512,6 +512,16 @@
             "maxLength": 600
           },
           "description": "Signed purposes keyed only by declared permissions."
+        },
+        "permissionPurposeLocalizations": {
+          "type": "object",
+          "maxProperties": 16,
+          "propertyNames": {
+            "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8}){0,5}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/release/properties/permissionPurposes"
+          }
         }
       }
     },

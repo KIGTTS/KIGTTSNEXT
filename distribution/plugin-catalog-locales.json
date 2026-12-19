@@ -462,8 +462,8 @@
     },
     "engine.streaming-asr": {
       "en": {
-        "summary": "Get offline streaming recognition with a bundled lightweight Chinese model",
-        "description": "See captions while you speak. The lightweight Chinese model is included and runs offline. Updates keep your selected model, and you can add English or bilingual Chinese–English models.",
+        "summary": "Offline captions in five languages",
+        "description": "Choose Auto-detect, Mandarin, Cantonese, English, Japanese or Korean under Recognition language. Both models work offline and are included in the plugin. Updates keep your selected custom pack.",
         "tags": [
           "Speech recognition"
         ],
@@ -477,13 +477,14 @@
           "0.8.2": "Keep the model loaded and unload it after recognition according to your idle settings.",
           "0.8.1": "Clarified the recognition pack and language settings.",
           "0.8.0": "No release notes are available.",
-          "1.0.0": "Added Traditional Chinese screens and localized permission explanations."
+          "1.0.0": "Added Traditional Chinese screens and localized permission explanations.",
+          "1.0.1": "Added automatic language detection and a choice of Mandarin, Cantonese, English, Japanese or Korean. No extra downloads required."
         },
         "name": "Streaming speech recognition"
       },
       "ko": {
-        "summary": "내장 경량 중국어 모델로 오프라인에서 음성을 실시간 인식하세요",
-        "description": "말하는 동안 자막을 볼 수 있습니다. 경량 중국어 모델이 기본으로 포함되어 오프라인에서 작동합니다. 업데이트 후에도 선택한 모델이 유지되며 영어 또는 중국어·영어 이중 언어 모델을 추가할 수 있습니다.",
+        "summary": "오프라인 자막, 다섯 가지 언어 지원",
+        "description": "인식 언어에서 자동 감지, 표준 중국어, 광둥어, 영어, 일본어, 한국어 중 하나를 선택하세요. 모델이 내장되어 오프라인에서도 사용할 수 있습니다. 업데이트해도 직접 선택한 인식 팩은 유지됩니다.",
         "tags": [
           "음성 인식"
         ],
@@ -497,14 +498,15 @@
           "0.8.2": "모델을 불러온 상태로 유지하고 인식 종료 후 설정한 대기 시간에 따라 해제할 수 있습니다.",
           "0.8.1": "인식 팩과 언어 설정 안내를 개선했습니다.",
           "0.8.0": "업데이트 안내가 없습니다.",
-          "1.0.0": "번체 중국어 화면과 다국어 권한 설명을 추가했습니다."
+          "1.0.0": "번체 중국어 화면과 다국어 권한 설명을 추가했습니다.",
+          "1.0.1": "언어 자동 감지와 표준 중국어, 광둥어, 영어, 일본어, 한국어 선택 기능을 추가했습니다. 모델을 따로 다운로드할 필요가 없습니다."
         },
         "name": "실시간 음성 인식"
       },
       "ja": {
         "name": "ストリーミング音声認識",
-        "summary": "軽量中国語モデルを内蔵し、オフラインで逐次認識",
-        "description": "話している最中から字幕を表示できます。軽量の中国語モデルを同梱しているので、オフラインで使用できます。更新しても選択済みのモデルは維持され、英語や中英バイリンガルモデルも追加できます。",
+        "summary": "5言語のオフライン字幕に対応",
+        "description": "「認識言語」で自動判別、中国語（標準語）、広東語、英語、日本語、韓国語から選べます。モデルは内蔵されているのでオフラインでも使えます。更新後も選択中のカスタム認識パックは維持されます。",
         "tags": [
           "音声認識"
         ],
@@ -518,18 +520,20 @@
           "0.8.2": "モデルを読み込んだままにし、認識終了後は設定した待機時間に従って解放できます。",
           "0.8.1": "認識パックと言語設定の説明を改善しました。",
           "0.8.0": "更新情報はありません。",
-          "1.0.0": "繁体字中国語の画面表示と、権限の用途の多言語表示に対応しました。"
+          "1.0.0": "繁体字中国語の画面表示と、権限の用途の多言語表示に対応しました。",
+          "1.0.1": "自動判別と5言語の切り替えに対応しました。モデルの追加ダウンロードは不要です。"
         }
       },
       "zh-TW": {
         "name": "串流語音辨識",
-        "summary": "內建輕量中文模型，裝好就能離線辨識語音。",
-        "description": "## 串流語音辨識\n\n邊說邊顯示字幕。內建輕量中文模型，無須另外下載，可離線使用。更新時會保留原本選用的模型。英文和中英雙語模型也能視需要新增。",
+        "summary": "離線辨識國語、粵語、英語、日語和韓語",
+        "description": "## 串流語音辨識\n\n一邊說話一邊顯示字幕。在「辨識語言」中可選自動辨識、國語、粵語、英語、日語或韓語。模型隨外掛安裝，離線也能使用。更新會保留已選的自訂辨識套件。",
         "tags": [
           "語音辨識"
         ],
         "releaseNotes": {
-          "1.0.0": "新增繁體中文介面與多語系權限說明。"
+          "1.0.0": "新增繁體中文介面與多語系權限說明。",
+          "1.0.1": "新增自動辨識與語言切換，支援國語、粵語、英語、日語及韓語。模型已內建，無須另外下載。"
         }
       }
     },

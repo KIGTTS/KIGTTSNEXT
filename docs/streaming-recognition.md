@@ -1,18 +1,19 @@
 # 增量流式识别插件
 
-`engine.streaming-asr` 是独立的 Android DEX/JNI 插件，源码 MIT。0.8.6 起内置中文轻量 Zipformer 14M INT8 模型，装好插件即可离线流式识别。引擎、模型和识别包管理不进入主程序。现有 SenseVoice 继续提供完整录音与分段离线识别；本插件声明 `StreamingKind.INCREMENTAL`，使用固定 sherpa-onnx 1.12.38 的在线识别器。
+`engine.streaming-asr` 是独立的 Android DEX/JNI 插件，源码采用 MIT 许可。1.0.1 内置 Zipformer 14M INT8 和 SenseVoiceSmall INT8，安装后即可离线使用。两个模型都随插件分发，主程序无需更新。
 
 ## 使用
 
-安装、启用 [语音识别服务](recognition-service.md) 与流式识别引擎；在服务中选用该独立引擎，并进入其“流式识别包”页面管理模型。主界面通过服务调用引擎。
+在拓展市场安装或更新「流式语音识别」。进入设置中的「语音识别」，选择该引擎。需要切换时，先停止聆听，再打开「流式识别包 → 识别语言」。
 
-- 内置中文识别包默认可用，随插件更新，不占用可编辑的下载目录。升级保留原先选中的自定义模型。
+- 可选自动识别、普通话、粤语、英语、日语或韩语。默认使用轻量普通话模型。自动识别和其他四种语言使用内置多语言模型。
+- 识别语言单独保存，不随界面语言改变。升级会保留原先选中的自定义识别包。选择内置语言会切回对应的内置模型，已导入的识别包仍可再次选用。
 - 下载识别包：可选目录另提供英文轻量、中英双语，下载按预先核验的 SHA-256 校验。可从自定义 HTTPS 地址下载其它在线包，需提供可信 SHA-256。
 - 导入识别包：支持 `.kigasr`、ZIP、官方 tar.bz2 和 tar.gz。可同时保留多个语言包，选用当前识别包，按语言筛选、置顶与拖动排序。
 - 条目详情支持名称、备注和语言说明修改、更新、导出与二次确认删除。修改或切换模型前需停止识别；文件更新先验证新包，再交换目录，保留包 ID、选择、名称、备注、置顶与顺序。
 - 单语言包识别对应语言；双语模型可在同一选用包中识别中文和英文。语言标签仅用于管理与筛选，不能为模型增加不支持的语言。`RecognitionConfig.language` 不会强行修改选用模型的词表。
 
-可选下载、自行导入模型、暂存、配置及导出都在 `appdata/Kigtts/plugin/plugindata/engine.streaming-asr/`。内置模型从签名插件的只读资产目录直接加载，并随包提供来源与 Apache-2.0 许可证；不进入主 APK。
+可选下载、自行导入模型、暂存、配置及导出都在 `appdata/Kigtts/plugin/plugindata/engine.streaming-asr/`。内置模型从签名插件的只读资产目录直接加载。包内提供 Zipformer 的 Apache-2.0 许可和 SenseVoiceSmall 的 FunASR 模型许可，详见[插件说明](https://github.com/KIGTTS/plugin-streaming-asr/blob/main/NOTICE.md)。
 
 ## 支持的模型与包格式
 
@@ -48,6 +49,10 @@
 
 ## 流式行为与验证
 
+多语言模式使用 sherpa-onnx 1.12.38 的 SenseVoice 离线解码器，按所选语言或自动模式解码。说话期间定期重算当前短句，并根据推理耗时降低刷新频率。停顿约 600 毫秒、语音窗口达到 12 秒或输入结束时确认结果。完整录音只解码一次。下次开始聆听时，常驻引擎会根据模型、语言和线程配置决定是否重建。
+
+### 普通话轻量模型和导入的在线模型
+
 每次录音持续使用同一个在线模型/解码器，以不超过 100 ms 的 PCM 切片转换样本并解码已就绪块，不保存无限录音历史。模型当前假设形成变化的 Partial（允许空值清除旧假设）；端点输出非空 Final，reset 当前句后继续。显式端点为 2.4 秒空白、1.4 秒句尾静默、20 秒长句；后端不报告端点时，累计 30 秒也固化/reset。规则依据固定 [官方 EndpointConfig](https://github.com/k2-fsa/sherpa-onnx/blob/v1.12.38/sherpa-onnx/kotlin-api/OnlineRecognizer.kt)，按停顿与长度分句，不保证语义标点。正常 EOF 补右上下文并 inputFinished，只冲刷尚有输入的尾句，刚 reset 不重复灌静默。Paraformer 补 0.8 秒，其它补 0.3 秒。取消/错误释放会话，不把临时假设强制固化。完整录音也使用同一后端但不启用端点，返回一次完整结果；它不等于在线 UI。
 
 本地专项覆盖中间事件早于 EOF、端点重置、不重复尾句、2,000 端点复用同一解码器、无端点长音频兜底、大块输入有界转换、取消后再次识别、空输入/静音、格式错误、模型并存/选择/排序/置顶、更新回滚、导出回导、路径拒绝及下载校验/范围。主 APK 扫描确认没有引擎实现、模型或 `.kigplugin` 资产。
@@ -56,6 +61,6 @@ Windows CPU 使用同版本 sherpa-onnx 实际解码官方固定录音：中文�
 
 可复现实解码：先将三个官方目录包下载到对应 Windows 插件 Appdata/downloads，再用安装 `sherpa-onnx==1.12.38` / NumPy 的 Python 3.12 运行 `tools/Verify-StreamingModels.py --data-dir <对应插件 Appdata>`。解析、测试音频、规范包与 JSON 报告仍在该插件目录。
 
-`StreamingRecognitionDeviceTest` 使用主机 → 识别服务 → broker → 独立在线引擎链路，验证实际 Android DEX/JNI、中/英文包共存、EOF 前实时结果、取消后重用与完整录音。执行前同签名更新主程序及既有插件为 API9。zhPack/zhWav/enPack/enWav 都必须位于手机 engine.streaming-asr 数据目录；测试保留流式插件与导入包。
+`StreamingRecognitionDeviceTest` 通过主程序和内置识别服务调用独立引擎，验证 Android DEX/JNI、中英文包共存、EOF 前实时结果、取消后重用与完整录音。zhPack/zhWav/enPack/enWav 都必须位于手机 engine.streaming-asr 数据目录，测试保留流式插件与导入包。
 
 引擎输出 Partial/Final，服务统一转换为有界 `Transcript(committed, partial, sequence, finalized)`，临时修订不覆盖已固化前文，重复句保留独立序号。界面、浮窗及连续输入归识别服务，详见 [服务说明](recognition-service.md)。手机安装、跨进程、实际麦克风和长时间连续字幕的当次结果集中记录在 [Release 验证记录](release-testing.md)，此前 Windows 后端结果不能代替 Android 延迟/精度验收。
