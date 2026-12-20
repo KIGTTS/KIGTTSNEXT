@@ -14,9 +14,7 @@ internal suspend fun importResource(model: AppViewModel, archive: ResourceArchiv
                 .install(archive.file(requireNotNull(archive.content.payload)), archive.manifest.id)
         }
         ResourceType.FONT -> withContext(Dispatchers.IO) {
-            val context = model.getApplication<android.app.Application>()
-            val key = com.kigtts.next.theme.AppearanceAssets(context).importFont(Uri.fromFile(archive.file(requireNotNull(archive.content.payload))))
-            com.kigtts.next.theme.InstalledFonts(context).remember(key, archive.manifest.name)
+            archive.installFontFamily(model.getApplication<android.app.Application>())
         }
         ResourceType.QUICK_TEXT -> {
             val file = archive.file(requireNotNull(archive.content.payload))

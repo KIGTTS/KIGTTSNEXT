@@ -463,6 +463,158 @@
       "publisher": "ACh-K"
     },
     {
+      "id": "ibm-plex-sans-sc",
+      "name": "IBM Plex Sans SC",
+      "upstream": "https://raw.githubusercontent.com/IBM/plex/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-sans-sc/fonts/complete/ttf/hinted/IBMPlexSansSC-Regular.ttf",
+      "sha256": "012e587c5a78d25f456057614b880fc7450b748c352573d8052245df2a71158a",
+      "licenseUpstream": "https://raw.githubusercontent.com/IBM/plex/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-sans-sc/LICENSE.txt",
+      "licenseSha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "previewText": "欢迎使用 KIGTTS",
+      "iconText": "简",
+      "homepage": "https://github.com/IBM/plex/tree/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-sans-sc",
+      "publisher": "IBM Plex",
+      "tags": ["IBMPlexSansSC", "简中"],
+      "descriptions": {
+        "zh-CN": "中英文可以混排。繁体中文可选 IBM Plex Sans TC。\n\n100 · 200 · 300 · 400 · 450 · 500 · 600 · 700\n\n旧版可下载 [全部字重](https://modelscope.cn/datasets/LHTSTUDIO/KIGTTS-Fonts/resolve/master/families/IBMPlexSansSC.zip?view=false)，解压后在字体设置中一次选中 8 个 TTF 文件导入。",
+        "zh-TW": "支援簡體中文與英文混排。繁體中文請選 IBM Plex Sans TC。\n\n100 · 200 · 300 · 400 · 450 · 500 · 600 · 700\n\n舊版可下載 [全部字重](https://modelscope.cn/datasets/LHTSTUDIO/KIGTTS-Fonts/resolve/master/families/IBMPlexSansSC.zip?view=false)，解壓縮後在字型設定中一次匯入 8 個 TTF 檔案。",
+        "en": "Use Simplified Chinese and English together. For Traditional Chinese, choose IBM Plex Sans TC.\n\n100 · 200 · 300 · 400 · 450 · 500 · 600 · 700\n\nOn older versions, download [all weights](https://modelscope.cn/datasets/LHTSTUDIO/KIGTTS-Fonts/resolve/master/families/IBMPlexSansSC.zip?view=false), unzip and import all 8 TTF files together in Font settings.",
+        "ja": "簡体字と英字を混ぜて使えます。繁体字には IBM Plex Sans TC をお選びください。\n\n100 · 200 · 300 · 400 · 450 · 500 · 600 · 700\n\n旧版では[全ウェイト](https://modelscope.cn/datasets/LHTSTUDIO/KIGTTS-Fonts/resolve/master/families/IBMPlexSansSC.zip?view=false)を展開して、フォント設定から 8 個の TTF をまとめて読み込んでください。",
+        "ko": "중국어 간체와 영어를 함께 쓸 수 있습니다. 번체는 IBM Plex Sans TC를 선택하세요.\n\n100 · 200 · 300 · 400 · 450 · 500 · 600 · 700\n\n이전 버전에서는 [전체 굵기](https://modelscope.cn/datasets/LHTSTUDIO/KIGTTS-Fonts/resolve/master/families/IBMPlexSansSC.zip?view=false)를 내려받아 압축을 풀고 글꼴 설정에서 TTF 파일 8개를 한 번에 가져오세요."
+      },
+      "summaries": {
+        "zh-CN": "简体中文 · 8 档字重 (100–700)",
+        "zh-TW": "簡體中文 · 8 種字重 (100–700)",
+        "en": "Simplified Chinese · 8 weights (100–700)",
+        "ja": "簡体字中国語 · 8 ウェイト (100–700)",
+        "ko": "중국어 간체 · 굵기 8단계 (100–700)"
+      },
+      "family": {
+        "version": "1.0.1",
+        "versionCode": 10001,
+        "zip": "IBMPlexSansSC.zip",
+        "faces": [
+          {
+            "filename": "IBMPlexSansSC-Thin.ttf",
+            "upstream": "https://raw.githubusercontent.com/IBM/plex/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-sans-sc/fonts/complete/ttf/hinted/IBMPlexSansSC-Thin.ttf",
+            "weight": 100,
+            "sha256": "16d1cfd884aa107d2d768ca6b710079644ff98dc1c0ecca4a1bce27e853d57f2"
+          },
+          {
+            "filename": "IBMPlexSansSC-ExtraLight.ttf",
+            "upstream": "https://raw.githubusercontent.com/IBM/plex/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-sans-sc/fonts/complete/ttf/hinted/IBMPlexSansSC-ExtraLight.ttf",
+            "weight": 200,
+            "sha256": "471d965dceac8a658f448d8e121346b1700e5c0cab99fc4a3279d6534894f06b"
+          },
+          {
+            "filename": "IBMPlexSansSC-Light.ttf",
+            "upstream": "https://raw.githubusercontent.com/IBM/plex/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-sans-sc/fonts/complete/ttf/hinted/IBMPlexSansSC-Light.ttf",
+            "weight": 300,
+            "sha256": "d626327fe664ee2b360055d007c98954a73fa1f642b477e041d9158c4fec5b52"
+          },
+          {
+            "filename": "IBMPlexSansSC-Text.ttf",
+            "upstream": "https://raw.githubusercontent.com/IBM/plex/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-sans-sc/fonts/complete/ttf/hinted/IBMPlexSansSC-Text.ttf",
+            "weight": 450,
+            "sha256": "6121432188f2271e2057c44f1c00f5f93ae16256dabf8f39b0314e02f7b406e2"
+          },
+          {
+            "filename": "IBMPlexSansSC-Medium.ttf",
+            "upstream": "https://raw.githubusercontent.com/IBM/plex/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-sans-sc/fonts/complete/ttf/hinted/IBMPlexSansSC-Medium.ttf",
+            "weight": 500,
+            "sha256": "6e6a084fd3f43c2c6f6d662cbc4c7b09987bafd928c43e91c8e8f68c6ae01e31"
+          },
+          {
+            "filename": "IBMPlexSansSC-SemiBold.ttf",
+            "upstream": "https://raw.githubusercontent.com/IBM/plex/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-sans-sc/fonts/complete/ttf/hinted/IBMPlexSansSC-SemiBold.ttf",
+            "weight": 600,
+            "sha256": "76706e94340ac068ec2d398dc2f387946c815a3610f35c41cc93a8f8097d6c6b"
+          },
+          {
+            "filename": "IBMPlexSansSC-Bold.ttf",
+            "upstream": "https://raw.githubusercontent.com/IBM/plex/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-sans-sc/fonts/complete/ttf/hinted/IBMPlexSansSC-Bold.ttf",
+            "weight": 700,
+            "sha256": "3e94ef1df394eae336cc1bc98f2160b58e2cab186f47d820e4c808aef1f4e28f"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ibm-plex-sans-tc",
+      "name": "IBM Plex Sans TC",
+      "upstream": "https://raw.githubusercontent.com/IBM/plex/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-sans-tc/fonts/complete/ttf/hinted/IBMPlexSansTC-Regular.ttf",
+      "sha256": "654677156ffc9ba35503ff569a4d55bc7044501f055bd7752a404445ed31cee7",
+      "licenseUpstream": "https://raw.githubusercontent.com/IBM/plex/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-sans-tc/LICENSE.txt",
+      "licenseSha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "previewText": "歡迎使用 KIGTTS",
+      "iconText": "繁",
+      "homepage": "https://github.com/IBM/plex/tree/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-sans-tc",
+      "publisher": "IBM Plex",
+      "tags": ["IBMPlexSansTC", "繁中"],
+      "descriptions": {
+        "zh-CN": "中英文可以混排。简体中文请选择 IBM Plex Sans SC。\n\n100 · 200 · 300 · 400 · 450 · 500 · 600 · 700\n\n旧版可下载 [全部字重](https://modelscope.cn/datasets/LHTSTUDIO/KIGTTS-Fonts/resolve/master/families/IBMPlexSansTC.zip?view=false)，解压后在字体设置中一次选中 8 个 TTF 文件导入。",
+        "zh-TW": "支援繁體中文與英文混排。簡體中文請選 IBM Plex Sans SC。\n\n100 · 200 · 300 · 400 · 450 · 500 · 600 · 700\n\n舊版可下載 [全部字重](https://modelscope.cn/datasets/LHTSTUDIO/KIGTTS-Fonts/resolve/master/families/IBMPlexSansTC.zip?view=false)，解壓縮後在字型設定中一次匯入 8 個 TTF 檔案。",
+        "en": "Use Traditional Chinese and English together. For Simplified Chinese, choose IBM Plex Sans SC.\n\n100 · 200 · 300 · 400 · 450 · 500 · 600 · 700\n\nOn older versions, download [all weights](https://modelscope.cn/datasets/LHTSTUDIO/KIGTTS-Fonts/resolve/master/families/IBMPlexSansTC.zip?view=false), unzip and import all 8 TTF files together in Font settings.",
+        "ja": "繁体字と英字を混ぜて使えます。簡体字には IBM Plex Sans SC をお選びください。\n\n100 · 200 · 300 · 400 · 450 · 500 · 600 · 700\n\n旧版では[全ウェイト](https://modelscope.cn/datasets/LHTSTUDIO/KIGTTS-Fonts/resolve/master/families/IBMPlexSansTC.zip?view=false)を展開して、フォント設定から 8 個の TTF をまとめて読み込んでください。",
+        "ko": "중국어 번체와 영어를 함께 쓸 수 있습니다. 간체는 IBM Plex Sans SC를 선택하세요.\n\n100 · 200 · 300 · 400 · 450 · 500 · 600 · 700\n\n이전 버전에서는 [전체 굵기](https://modelscope.cn/datasets/LHTSTUDIO/KIGTTS-Fonts/resolve/master/families/IBMPlexSansTC.zip?view=false)를 내려받아 압축을 풀고 글꼴 설정에서 TTF 파일 8개를 한 번에 가져오세요."
+      },
+      "summaries": {
+        "zh-CN": "繁体中文 · 8 档字重 (100–700)",
+        "zh-TW": "繁體中文 · 8 種字重 (100–700)",
+        "en": "Traditional Chinese · 8 weights (100–700)",
+        "ja": "繁体字中国語 · 8 ウェイト (100–700)",
+        "ko": "중국어 번체 · 굵기 8단계 (100–700)"
+      },
+      "family": {
+        "version": "1.0.1",
+        "versionCode": 10001,
+        "zip": "IBMPlexSansTC.zip",
+        "faces": [
+          {
+            "filename": "IBMPlexSansTC-Thin.ttf",
+            "upstream": "https://raw.githubusercontent.com/IBM/plex/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-sans-tc/fonts/complete/ttf/hinted/IBMPlexSansTC-Thin.ttf",
+            "weight": 100,
+            "sha256": "f8ae8a50b908fb974435fc94625f7216b01502cac74ac41f5858f9c44c2b0407"
+          },
+          {
+            "filename": "IBMPlexSansTC-ExtraLight.ttf",
+            "upstream": "https://raw.githubusercontent.com/IBM/plex/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-sans-tc/fonts/complete/ttf/hinted/IBMPlexSansTC-ExtraLight.ttf",
+            "weight": 200,
+            "sha256": "bac103ae5dd98ca821ea1b599d69b189cc2ccca98585c0096942a5c8f368e09c"
+          },
+          {
+            "filename": "IBMPlexSansTC-Light.ttf",
+            "upstream": "https://raw.githubusercontent.com/IBM/plex/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-sans-tc/fonts/complete/ttf/hinted/IBMPlexSansTC-Light.ttf",
+            "weight": 300,
+            "sha256": "a0bc5f2e6414c907aaef973daee92aa753c8db11d50b01772211199aace94a39"
+          },
+          {
+            "filename": "IBMPlexSansTC-Text.ttf",
+            "upstream": "https://raw.githubusercontent.com/IBM/plex/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-sans-tc/fonts/complete/ttf/hinted/IBMPlexSansTC-Text.ttf",
+            "weight": 450,
+            "sha256": "12ef5e78ce32c2f73ffc592fa59749f2b28f6c356ff617715fdc42f5277d57a4"
+          },
+          {
+            "filename": "IBMPlexSansTC-Medium.ttf",
+            "upstream": "https://raw.githubusercontent.com/IBM/plex/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-sans-tc/fonts/complete/ttf/hinted/IBMPlexSansTC-Medium.ttf",
+            "weight": 500,
+            "sha256": "bfb2d247cb1ee5e4e6418c6fc019c178e0b800005d5565dd1f89777fab72b01e"
+          },
+          {
+            "filename": "IBMPlexSansTC-SemiBold.ttf",
+            "upstream": "https://raw.githubusercontent.com/IBM/plex/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-sans-tc/fonts/complete/ttf/hinted/IBMPlexSansTC-SemiBold.ttf",
+            "weight": 600,
+            "sha256": "64b5e46147b71b61b9030518cf1591ac308131b1ab7af3e8441979b622afa062"
+          },
+          {
+            "filename": "IBMPlexSansTC-Bold.ttf",
+            "upstream": "https://raw.githubusercontent.com/IBM/plex/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-sans-tc/fonts/complete/ttf/hinted/IBMPlexSansTC-Bold.ttf",
+            "weight": 700,
+            "sha256": "3462a66b8be1f52a0408ebc16c099e0b9caae0bfa8172ecb9e7f34267c35f98e"
+          }
+        ]
+      }
+    },
+    {
       "id": "ibm-plex-sans",
       "name": "IBM Plex Sans",
       "upstream": "https://raw.githubusercontent.com/google/fonts/3be84ecb1cb6f259e6766badc72d86fcb28f5232/ofl/ibmplexsans/IBMPlexSans[wdth,wght].ttf",
@@ -471,7 +623,22 @@
       "previewText": "KIGTTS · Aa 0123",
       "iconText": "Aa",
       "homepage": "https://github.com/IBM/plex",
-      "publisher": "IBM Plex"
+      "publisher": "IBM Plex",
+      "tags": ["IBMPlexSans"],
+      "summaries": {
+        "zh-CN": "西文 · 可变字重 100–700",
+        "zh-TW": "西文 · 可變字重 100–700",
+        "en": "Latin · Variable weight 100–700",
+        "ja": "欧文 · 可変ウェイト 100–700",
+        "ko": "라틴 문자 · 가변 굵기 100–700"
+      },
+      "descriptions": {
+        "zh-CN": "此版不含汉字。简体中文请选择 IBM Plex Sans SC，繁体中文请选择 IBM Plex Sans TC。",
+        "zh-TW": "此版本不含漢字。繁體中文請選 IBM Plex Sans TC，簡體中文請選 IBM Plex Sans SC。",
+        "en": "This version has no Chinese characters. Choose IBM Plex Sans SC for Simplified Chinese or IBM Plex Sans TC for Traditional Chinese.",
+        "ja": "このフォントには漢字が含まれていません。簡体字には IBM Plex Sans SC、繁体字には IBM Plex Sans TC をお選びください。",
+        "ko": "이 글꼴에는 한자가 없습니다. 중국어 간체는 IBM Plex Sans SC, 번체는 IBM Plex Sans TC를 선택하세요."
+      }
     },
     {
       "id": "source-han-sans-tw",

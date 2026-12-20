@@ -120,6 +120,26 @@ class ResourceImportTest {
         } finally { image.recycle() }
     }
 
+    @Test fun signedFontFamilyImportsAllWeightsAndRejectsDuplicateFaces() = runBlocking {
+        val regular = requireNotNull(javaClass.getResourceAsStream("/fixtures/appearance-font/fixture.ttf")).use { it.readBytes() }
+        val bold = regular.clone()
+        val table = java.nio.ByteBuffer.wrap(bold)
+        val os2 = (0 until table.getShort(4).toInt()).map { 12 + it * 16 }.single { table.getInt(it) == 0x4f532f32 }
+        table.putShort(table.getInt(os2 + 8) + 4, 700)
+        fun archive(extra: ByteArray, name: String): ResourceArchive {
+            val (file, owner) = signed(mapOf("font.ttf" to regular, "weights/bold.ttf" to extra),
+                ResourcePackageContent(payload = "font.ttf"), ResourceType.FONT, api = 32)
+            return ResourceArchive.read(file, File(app.cacheDir, name), owner)
+        }
+        assertTrue(runCatching { archive(regular, "duplicate-font") }.isFailure)
+        val model = AppViewModel(app, emptyList())
+        val before = model.state.value.theme
+        repeat(2) { importResource(model, archive(bold, "family-$it")) }
+        val family = com.kigtts.next.theme.InstalledFonts(app).list(before).single { it.name == "KIGTTS Font Test Fixture" }
+        assertEquals(2, family.members.size)
+        assertEquals(listOf(400, 700), com.kigtts.next.theme.fontWeightChoices(app, family.key)?.faces)
+        assertEquals(before, model.state.value.theme)
+    }
     @Test fun signedFontAddsToAppearanceWithoutChangingSelectionOrCreatingPlugin() = runBlocking {
         val bytes = requireNotNull(javaClass.getResourceAsStream("/fixtures/appearance-font/fixture.ttf")).use { it.readBytes() }
         val model = AppViewModel(app, emptyList())

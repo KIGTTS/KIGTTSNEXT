@@ -1,5 +1,13 @@
 # 字体资源
 
+## 2026-12-20 IBM Plex Sans
+
+在拓展市场搜索 `IBMPlexSans` 可找到三款。简体中文选 [IBM Plex Sans SC](https://github.com/IBM/plex/tree/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-sans-sc)，繁体中文选 [IBM Plex Sans TC](https://github.com/IBM/plex/tree/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-sans-tc)。两个中文包 1.0.1 均提供 100、200、300、400、450、500、600、700 八个静态字重，使用 IBM 官方 TTF 原件并附带同一提交中的 OFL 1.1。预览与图标直接取自各自的字库。
+
+原 IBM Plex Sans 西文可变字重包不含汉字，保留原签名和 100–700 字重。中文包单独安装，可与西文版共存，不会自动切换当前字体。
+
+支持多字重资源包的主程序会将八个字重合并为一个条目。已公开的主程序 1.0.3 只读取资源包的 Regular 文件，可下载[简体 ZIP](https://modelscope.cn/datasets/LHTSTUDIO/KIGTTS-Fonts/resolve/master/families/IBMPlexSansSC.zip?view=false)或[繁体 ZIP](https://modelscope.cn/datasets/LHTSTUDIO/KIGTTS-Fonts/resolve/master/families/IBMPlexSansTC.zip?view=false)，解压后在「外观 → 字体 → 导入字体」中一次选中全部八个 TTF。
+
 ## 2026-12-02 特色中文字体
 
 字体库从 40 款增加到 48 款，四个单独列出的官网导入入口已移除。新条目均保留上游 TTF 原件、OFL 1.1 和来源链接，资源包仍用 1.0.0、构建号 10000、API 1。

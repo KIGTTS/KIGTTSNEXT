@@ -136,8 +136,7 @@ private fun ResourceArchive.validate() {
         ResourceType.FONT -> {
             require(resourceApiIncludes(manifest.apiVersion, 32) && content.payload != null && content.snapshot == null &&
                 content.frames.isEmpty() && content.filters.isEmpty() && content.imageFiles.isEmpty())
-            val font = file(requireNotNull(content.payload))
-            require(font.extension.lowercase() in setOf("ttf", "otf") && font.length() in 12..com.kigtts.next.theme.AppearanceAssets.MAX_FONT.toLong()) { "请选择小于 40 MB 的 TTF 或 OTF 字体" }
+            fontFiles()
         }
         ResourceType.CARD_FRAME -> require(cardFrames.items.isNotEmpty() && content.payload == null && content.snapshot == null && content.frames.isEmpty() && content.filters.isEmpty())
         ResourceType.QUICK_TEXT, ResourceType.VOICE -> require(content.payload != null && content.snapshot == null && content.frames.isEmpty() && content.filters.isEmpty())

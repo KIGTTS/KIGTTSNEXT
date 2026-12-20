@@ -11,6 +11,7 @@ import jsonschema
 import xml.etree.ElementTree as ET
 from font_icon import font_icon
 from font_source_copy import COPY, font_description
+from font_family import prepare_family
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://modelscope.cn/datasets/LHTSTUDIO/KIGTTS-Fonts/resolve/master/"
@@ -69,19 +70,22 @@ def build(folder, private_key):
 
     def add_source_metadata(package, font, definition):
         package["homepage"] = definition["homepage"]
-        package["description"] = font_description(font, definition, "zh-CN")
+        if "tags" in definition:
+            package["tags"] = definition["tags"]
         localizations = package.setdefault("localizations", {})
         for locale in COPY:
-            if locale == "zh-CN":
-                continue
-            localizations.setdefault(locale, {})["description"] = font_description(font, definition, locale)
+            variant = package if locale == "zh-CN" else localizations.setdefault(locale, {})
+            if "summaries" in definition:
+                variant["summary"] = definition["summaries"][locale]
+            variant["description"] = font_description(font, definition, locale)
         packages.append(package)
 
     for font in legacy["fonts"]:
         key = font["id"]
         package_id = "fonts." + key
         lock = locked[key]
-        if package_id in retained:
+        family = lock.get("family")
+        if package_id in retained and not family:
             add_source_metadata(retained[package_id], font, lock)
             continue
         def verified(field, digest_field=None):
@@ -106,11 +110,27 @@ def build(folder, private_key):
             notices.append(notice.name)
         definition = dict(id=package_id, name=font["name"], version="1.0.0", versionCode=10000,
                           resourceType="FONT", licenses=notices)
+        if family:
+            definition.update(version=family["version"], versionCode=family["versionCode"],
+                              fontWeights=prepare_family(lock, project, original, notices, folder))
         (project / "package.json").write_text(json.dumps(definition, ensure_ascii=False), encoding="utf-8")
         (project / "content.json").write_text(json.dumps(dict(payload=original.name)), encoding="utf-8")
-        relative = "kpm/" + definition["id"] + "-1.0.0.kigresource"
+        relative = f"kpm/{package_id}-{definition['version']}.kigresource"
         release = builder.build(project, folder / relative, private_key)
         release.update(mirrors=[dict(name="魔搭", url=BASE + quote(relative))], permissions=[], permissionPurposes={}, notes="添加后可在外观的字体列表中选择。")
+        if family:
+            release["notes"] = f"包含 {1 + len(family['faces'])} 档字重。"
+        if package_id in retained:
+            package = retained[package_id]
+            latest = package["releases"][0]
+            if release.get("expectedPublisher") != latest.get("expectedPublisher"):
+                raise ValueError("Font publisher changed")
+            if release["versionCode"] > latest["versionCode"]:
+                package["releases"].insert(0, release)
+            elif (release["versionCode"], release["sha256"]) != (latest["versionCode"], latest["sha256"]):
+                raise ValueError("Published font release differs from source lock")
+            add_source_metadata(package, font, lock)
+            continue
         # Use an opaque pale plate so the outlined glyphs remain legible in either theme.
         svg = preview.read_text(encoding="utf-8")
         bounds = ET.fromstring(svg).attrib["viewBox"].split()

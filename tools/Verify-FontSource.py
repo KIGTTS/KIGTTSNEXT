@@ -52,10 +52,17 @@ def verify(folder, output):
         assert digest(notice) == locked["licenseSha256"]
         validate_license(locked, notice)
         with TTFont(io.BytesIO(original)) as face:
+            cmap = face.getBestCmap()
+            for char in locked["previewText"] + locked["iconText"]:
+                assert ord(char) in cmap, f"{key} is missing {char!r} from its advertised sample"
             axes = [dict(tag=a.axisTag, min=a.minValue, default=a.defaultValue, max=a.maxValue)
                     for a in face["fvar"].axes] if "fvar" in face else []
             assert font["axes"] == axes
         package = next(p for p in catalog["packages"] if p["id"] == "fonts." + key)
+        for locale, summary in locked.get("summaries", {}).items():
+            variant = package if locale == "zh-CN" else package["localizations"][locale]
+            assert variant["summary"] == summary
+        assert set(locked.get("tags", [])).issubset(package.get("tags", []))
         assert package["homepage"] == font["homepage"] == locked["homepage"]
         assert f"]({package['homepage']})" in package["description"]
         for locale in COPY.keys() - {"zh-CN"}:
@@ -87,6 +94,19 @@ def verify(folder, output):
                 assert z.read("NOTICE.txt") == attribution
             content = json.loads(z.read("content.json"))
             assert z.read(content["payload"]) == original
+            if family := locked.get("family"):
+                assert release["version"] == manifest["version"] == family["version"]
+                members = {f"weights/{face['filename']}": face for face in family["faces"]}
+                assert set(members) == {path for path in manifest["files"] if path.startswith("weights/")}
+                with zipfile.ZipFile(folder / "families" / family["zip"]) as standalone:
+                    assert standalone.read(content["payload"]) == original
+                    assert standalone.read(license_filename(locked)) == notice
+                    for path, spec in members.items():
+                        data = z.read(path)
+                        assert digest(data) == spec["sha256"] and data == standalone.read(spec["filename"])
+                        with TTFont(io.BytesIO(data)) as face:
+                            assert face["OS/2"].usWeightClass == spec["weight"]
+                            assert all(ord(c) in face.getBestCmap() for c in locked["previewText"] + locked["iconText"])
         checked.append(dict(id=package["id"], name=font["name"], sha256=release["sha256"], axes=axes))
     sheet.save(output / "font-icons.png")
     (output / "verification.json").write_text(json.dumps(dict(packages=checked, assets=len(assets)), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

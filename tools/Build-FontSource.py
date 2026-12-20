@@ -87,7 +87,9 @@ def main():
             entry["axes"] = [dict(tag=a.axisTag, min=a.minValue, default=a.defaultValue, max=a.maxValue) for a in font["fvar"].axes] if "fvar" in font else []
     (out / "index.json").write_text(json.dumps(dict(schemaVersion=1, name="KIGTTS 字体库", fonts=entries), ensure_ascii=False, indent=2)+"\n", encoding="utf-8", newline="\n")
     (out / "README.md").write_text("---\nlicense: other\n---\n# KIGTTS 字体库\n\n为 KIGTTS 提供字体、字形预览与上游许可证。带转换说明的字体随包保留 NOTICE。\n\n"
-        +"\n".join(f"- [{e['name']}]({e['homepage']}) · [{e['license']}]({e['licenseUrl']})" for e in entries)
+        +"\n".join(f"- [{e['name']}]({e['homepage']}) · [{e['license']}]({e['licenseUrl']})"
+                   + (f" · [完整字重 ZIP]({BASE}families/{family['zip']}?view=false)"
+                      if (family := locks[e['id']].get('family')) else "") for e in entries)
         +"\n", encoding="utf-8", newline="\n")
     print(json.dumps(dict(fonts=len(entries), sourceLock=str(LOCK), output=str(out)), ensure_ascii=False))
 

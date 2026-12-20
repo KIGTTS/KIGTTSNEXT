@@ -68,14 +68,25 @@ def build(project, output, private_key=None):
             raise ValueError("Unsupported face effect descriptor")
     if definition["resourceType"] == "FONT":
         assert content.get("payload") and not any(content.get(k) for k in ("filters", "frames", "snapshot", "imageFiles"))
-        font_path = (project / content["payload"]).resolve()
-        if not font_path.is_relative_to(project) or font_path.suffix.lower() not in (".ttf", ".otf"):
-            raise ValueError("Font payload must be a local TTF or OTF")
-        if not 12 <= font_path.stat().st_size <= 40 * 1024 * 1024:
-            raise ValueError("Font must be smaller than 40 MB")
-        with font_path.open("rb") as font_file:
-            if font_file.read(4) not in (b"\x00\x01\x00\x00", b"OTTO"):
-                raise ValueError("Invalid font signature")
+        extras = definition.get("fontWeights", [])
+        if not isinstance(extras, list) or len(extras) > 15 or len(set(extras)) != len(extras) or any(
+                not safe(path) or Path(path).parent != Path("weights") for path in extras):
+            raise ValueError("Expected up to 15 distinct additional font files under weights/")
+        if content["payload"] in extras:
+            raise ValueError("Do not repeat the primary font")
+        paths.extend(extras)
+        total = 0
+        for path in [content["payload"], *extras]:
+            font_path = (project / path).resolve()
+            if not font_path.is_relative_to(project) or font_path.suffix.lower() not in (".ttf", ".otf"):
+                raise ValueError("Font payload must be a local TTF or OTF")
+            size = font_path.stat().st_size
+            total += size
+            if not 12 <= size <= 40 * 1024 * 1024 or total > 160 * 1024 * 1024:
+                raise ValueError("Font size exceeds 40 MiB per file or 160 MiB per family")
+            with font_path.open("rb") as font_file:
+                if font_file.read(4) not in (b"\x00\x01\x00\x00", b"OTTO"):
+                    raise ValueError("Invalid font signature")
     for name in paths:
         if not safe(name) or name in ("package.json", "resource.json") or name.startswith("signature/"): raise ValueError("Invalid payload path")
         file = (project / name).resolve()
