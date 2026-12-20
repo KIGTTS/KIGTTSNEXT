@@ -66,32 +66,32 @@
     "dependencies": {
       "service.speech-recognition": "^1.0.0"
     },
-    "file": "engine.sensevoice-1.0.0.kigplugin",
+    "file": "engine.sensevoice-1.0.1.kigplugin",
     "category": "语音识别",
     "summary": "识别语音并转换成文字，适合日常交流与听读。",
     "symbol": "mic",
-    "description": "## SenseVoice 语音识别\n\n为语音识别服务提供另一种识别方式，将语音转换为文字，方便交流与阅读。",
+    "description": "## SenseVoice 语音识别\n\n说完一句，显示一句字幕。首次使用请在引擎设置中点「下载识别模型」。下载完成后可离线识别普通话、粤语、英语、日语和韩语。",
     "tags": [
       "语音识别"
     ],
-    "notes": "KIGTTS 1.0.0 与正式插件 API 1。",
-    "githubTag": "v1.0.0"
+    "notes": "在设置里点「下载识别模型」，即可从魔搭下载并使用官方最新的 SenseVoiceSmall 模型。仍可导入本地模型。",
+    "githubTag": "v1.0.1"
   },
   {
     "module": "streaming-asr",
     "dependencies": {
       "service.speech-recognition": "^1.0.0"
     },
-    "file": "engine.streaming-asr-1.0.1.kigplugin",
+    "file": "engine.streaming-asr-1.0.2.kigplugin",
     "category": "语音识别",
     "summary": "离线识别普通话、粤语、英语、日语和韩语",
     "symbol": "graphic_eq",
-    "description": "## 流式语音识别\n\n边说边显示字幕。打开「识别语言」，可选自动识别、普通话、粤语、英语、日语或韩语。模型随插件安装，离线也能用。升级会保留已选的自定义识别包。",
+    "description": "## 流式语音识别\n\n边说边显示字幕，停顿后确认整句。内置 SenseVoiceSmall，离线可用。在「流式识别设置 → 识别语言」选择自动识别、普通话、粤语、英语、日语或韩语。\n\n原来使用自定义识别包的会切换到自动识别，旧文件会保留。",
     "tags": [
       "语音识别"
     ],
-    "notes": "新增自动识别和语言切换，支持普通话、粤语、英语、日语和韩语。模型已内置，无需另行下载。",
-    "githubTag": "v1.0.1"
+    "notes": "普通话也改用内置多语言模型。移除轻量中文模型和识别包管理，保留语言选择和推理线程设置。",
+    "githubTag": "v1.0.2"
   },
   {
     "module": "zipvoice-clone",

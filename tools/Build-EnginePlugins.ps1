@@ -18,6 +18,7 @@ foreach($module in $Modules){
     $source=Join-Path $PluginSourceRoot $module
     $packager=Join-Path $source '.sdk/tools/Package-Plugin.ps1'
     if(-not (Test-Path -LiteralPath $packager -PathType Leaf)){throw "Clone $($entry.repository) to $source and initialize its SDK submodule"}
+    if($module -eq 'streaming-asr'){ & (Join-Path $source 'Prepare-MultilingualModel.ps1') }
     & $packager -ProjectRoot $source -SigningKey $SigningKey -AndroidSdk $AndroidSdk -SkipBuild:$SkipBuild -WorkDirectory $WorkDirectory
     if($LASTEXITCODE -ne 0){throw "Independent build failed: $module"}
     $spec=Get-Content -LiteralPath (Join-Path $source 'plugin-spec.json') -Raw | ConvertFrom-Json

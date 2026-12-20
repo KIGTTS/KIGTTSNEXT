@@ -48,7 +48,7 @@
     "id": "engine.sensevoice",
     "license": "GPL-3.0-only",
     "directory": "sensevoice-asr",
-    "sourceCommit": "4909755590226745a929bec4943763275b3721c0"
+    "sourceCommit": "95198b594601b0c80e39b0bc8542acc978038586"
   },
   {
     "module": "streaming-asr",
@@ -56,7 +56,7 @@
     "id": "engine.streaming-asr",
     "license": "MIT",
     "directory": "streaming-asr",
-    "sourceCommit": "067f1fbd56b495fc78d26ab6b3f0ff5a1dd21039"
+    "sourceCommit": "49764dc142a08496e94a934f3afddd222aa0aa5e"
   },
   {
     "module": "ui-debug",

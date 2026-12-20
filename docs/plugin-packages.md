@@ -2,21 +2,15 @@
 
 ## 当前构建与分发
 
-主程序 APK 不携带语音引擎、模型或工具实现。当前外置包统一为 0.8.0/API9：
+主程序内置识别与朗读服务、系统引擎接口、拓展市场、AI 助手和插件编辑器。下列独立引擎使用插件 API 1，各自更新版本。
 
 | 插件 ID | 用途 |
 | --- | --- |
-| service.speech-synthesis | 合成服务、跨引擎语音包管理、内置系统 TTS 保底 |
-| service.speech-recognition | 聆听字幕、语音输入、连续识别与引擎路由 |
 | engine.piper | Piper 独立合成引擎 |
-| engine.sensevoice | 完整录音与分段离线识别 |
-| engine.streaming-asr | 在线增量识别与多语言识别包 |
-| tools.cloud-agent | 云端助手与多会话聊天 |
-| runtime.lua | 独立 Lua 插件编辑器与运行时 |
-| tools.package-store | 包源、版本、镜像与前置依赖管理 |
-| tools.native-builder | Java/Kotlin 源码项目构建、签名与导出 |
+| engine.sensevoice | 1.0.1，支持从魔搭下载官方模型，离线逐句识别 |
+| engine.streaming-asr | 1.0.2，内置多语言模型，边说边显示字幕 |
 
-`tools.quick-text-example` 为可选接口示例。系统 TTS 只作为语音合成服务自带保底，**不再构建或分发独立 engine.system-tts 包**；共享系统实现只进入服务包，不进入主 APK。
+完整清单见 [官方包目录](../distribution/official-packages.json)。系统 TTS 随主程序提供，无需另装插件。
 
 使用 PowerShell 7、JDK 17 和 Android SDK 36：
 
@@ -26,9 +20,9 @@ pwsh -File tools/Build-EnginePlugins.ps1 -Modules streaming-asr
 pwsh -File tools/Build-EnginePlugins.ps1 -Modules quick-text-tools
 ```
 
-输出位于 `build/plugin-packages/<插件ID>-0.8.0.kigplugin`。脚本默认使用仓库 `.tools/gradle-8.13` 与 `.tools/android-sdk`，可先构建 Android library 后使用 -SkipBuild 打包。临时目录默认在当前用户 LocalAppData/Temp/KIGTTSNEXT，可用 -WorkDirectory 指定。D8 只接收插件 classes.jar、实际运行依赖和本地库；API/Kotlin/协程由工作进程父加载器提供。
+输出位于 `build/plugin-packages/<插件ID>-<版本>.kigplugin`。先构建 Android library 后可用 `-SkipBuild` 打包。临时目录默认在当前用户 LocalAppData/Temp/KIGTTSNEXT，可用 `-WorkDirectory` 指定。
 
-首次打包在 `.tools/plugin-signing/private.der` 生成本地 RSA 私钥，不入 Git。后续更新保留同一发布者；正式发布可用 -SigningKey 指定 PKCS#8 DER 私钥。更新递增 plugin-spec.json.versionCode，descriptor.version 与清单一致；签名身份不能随意替换。
+打包需要已有的发布者密钥，默认路径为 `.tools/plugin-signing/private.der`，也可用 `-SigningKey` 指定 PKCS#8 DER 私钥。密钥不入 Git。更新时沿用原发布者，递增 plugin-spec.json.versionCode，保持 descriptor.version 与清单一致。
 
 ## 插件管理与关于
 
@@ -125,7 +119,7 @@ Piper 移植旧 ONNX/eSpeak/拼音/日文读音与近似适配。支持 `.kigvpk
 
 [语音识别服务](recognition-service.md)统一拥有聆听字幕和语音输入，调用独立识别引擎。SenseVoice 沿用 16 kHz 单声道离线模型，完整录音最多 30 秒；分段模式依据音量、500 ms 静默及最长 12 秒切段逐句推理，提供 Final，不伪造在线 Partial。
 
-SenseVoice 可导入 ONNX+tokens.txt 或二者 ZIP，包括嵌套资源包。7z、Kokoro、降噪、声纹、AEC 和说话人分离未在此版迁移。在线增量、多语言包及 `.kigasr` 见 [流式识别](streaming-recognition.md)。模型、下载、导入和推理库都在引擎包/目录，服务与主程序不解析模型。
+SenseVoice 可在「识别资源」中点「下载识别模型」，从[官方源](https://modelscope.cn/models/iic/SenseVoiceSmall-onnx)获取最新量化模型。插件校验文件并试加载后才替换旧模型。也可导入 ONNX 和 tokens.txt 或两者的 ZIP。需要边说边显示字幕时可安装[流式语音识别](streaming-recognition.md)。
 
 移植合成/识别和系统共享实现保留原工程 GPLv3；主程序/API/通用运行时、识别服务及新增在线插件使用各自 MIT。sherpa、ONNX Runtime、eSpeak、发音器与词典许可证随插件保留，模型许可证随下载资源保留。
 

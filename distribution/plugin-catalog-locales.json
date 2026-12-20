@@ -399,7 +399,7 @@
     "engine.sensevoice": {
       "en": {
         "summary": "Turn speech into text for everyday conversations",
-        "description": "Use the SenseVoice engine to transcribe speech for captions and text entry.",
+        "description": "Get captions after each sentence. Download the model in engine settings to recognize Mandarin, Cantonese, English, Japanese and Korean offline.",
         "tags": [
           "Speech recognition"
         ],
@@ -410,13 +410,14 @@
           "0.8.2": "Keep the model loaded to reduce waiting between uses.",
           "0.8.1": "Simplified recognition and resource settings and clarified how recording and continuous listening work.",
           "0.8.0": "No release notes are available.",
-          "1.0.0": "Added Traditional Chinese screens and localized permission explanations."
+          "1.0.0": "Added Traditional Chinese screens and localized permission explanations.",
+          "1.0.1": "Download the latest official SenseVoiceSmall model directly from ModelScope in settings. You can still import your own model."
         },
         "name": "SenseVoice speech recognition"
       },
       "ko": {
         "summary": "일상 대화의 음성을 텍스트로 변환하세요",
-        "description": "SenseVoice 엔진으로 음성을 인식하여 자막으로 표시하거나 텍스트를 입력할 수 있습니다.",
+        "description": "한 문장을 말할 때마다 자막을 표시합니다. 엔진 설정에서 모델을 다운로드하면 표준 중국어, 광둥어, 영어, 일본어, 한국어를 오프라인에서 인식할 수 있습니다.",
         "tags": [
           "음성 인식"
         ],
@@ -427,14 +428,15 @@
           "0.8.2": "모델을 계속 불러온 상태로 유지해 다시 사용할 때 대기 시간을 줄일 수 있습니다.",
           "0.8.1": "인식 및 리소스 설정을 단순화하고 녹음과 연속 듣기 안내를 개선했습니다.",
           "0.8.0": "업데이트 안내가 없습니다.",
-          "1.0.0": "번체 중국어 화면과 다국어 권한 설명을 추가했습니다."
+          "1.0.0": "번체 중국어 화면과 다국어 권한 설명을 추가했습니다.",
+          "1.0.1": "설정에서 ModelScope의 최신 공식 SenseVoiceSmall 모델을 바로 다운로드할 수 있습니다. 기존처럼 로컬 모델도 가져올 수 있습니다."
         },
         "name": "SenseVoice 음성 인식"
       },
       "ja": {
         "name": "SenseVoice 音声認識",
         "summary": "日常会話の音声をテキストに変換",
-        "description": "SenseVoice エンジンで音声を認識し、字幕表示やテキスト入力に使えます。",
+        "description": "一文話すごとに字幕を表示します。エンジン設定でモデルをダウンロードすると、中国語（標準語）、広東語、英語、日本語、韓国語をオフラインで認識できます。",
         "tags": [
           "音声認識"
         ],
@@ -445,25 +447,27 @@
           "0.8.2": "モデルを読み込んだままにして、続けて使うときの待ち時間を短縮できます。",
           "0.8.1": "認識設定とリソースの案内を簡潔にし、録音と連続認識の使い方を明確にしました。",
           "0.8.0": "更新情報はありません。",
-          "1.0.0": "繁体字中国語の画面表示と、権限の用途の多言語表示に対応しました。"
+          "1.0.0": "繁体字中国語の画面表示と、権限の用途の多言語表示に対応しました。",
+          "1.0.1": "設定から ModelScope の最新の公式 SenseVoiceSmall モデルをダウンロードできるようになりました。手元のモデルも引き続き使えます。"
         }
       },
       "zh-TW": {
         "name": "SenseVoice 語音辨識",
         "summary": "把聲音轉成文字，方便日常交流和閱讀。",
-        "description": "## SenseVoice 語音辨識\n\n為語音辨識服務提供另一種辨識方式，把錄音轉成文字。",
+        "description": "每說完一句就顯示字幕。首次使用請到引擎設定下載模型，即可離線辨識國語、粵語、英語、日語和韓語。",
         "tags": [
           "語音辨識"
         ],
         "releaseNotes": {
-          "1.0.0": "新增繁體中文介面與多語系權限說明。"
+          "1.0.0": "新增繁體中文介面與多語系權限說明。",
+          "1.0.1": "可在設定中從魔搭下載最新的官方 SenseVoiceSmall 模型，也可繼續匯入本機模型。"
         }
       }
     },
     "engine.streaming-asr": {
       "en": {
         "summary": "Offline captions in five languages",
-        "description": "Choose Auto-detect, Mandarin, Cantonese, English, Japanese or Korean under Recognition language. Both models work offline and are included in the plugin. Updates keep your selected custom pack.",
+        "description": "Get live captions offline with the built-in SenseVoiceSmall model. Choose Auto-detect, Mandarin, Cantonese, English, Japanese or Korean in recognition settings. Previous custom packs are no longer used. Their files stay on your device and recognition switches to Auto-detect.",
         "tags": [
           "Speech recognition"
         ],
@@ -478,13 +482,14 @@
           "0.8.1": "Clarified the recognition pack and language settings.",
           "0.8.0": "No release notes are available.",
           "1.0.0": "Added Traditional Chinese screens and localized permission explanations.",
-          "1.0.1": "Added automatic language detection and a choice of Mandarin, Cantonese, English, Japanese or Korean. No extra downloads required."
+          "1.0.1": "Added automatic language detection and a choice of Mandarin, Cantonese, English, Japanese or Korean. No extra downloads required.",
+          "1.0.2": "Mandarin now uses the same multilingual model. Removed the lightweight Chinese model and pack manager. Language and thread settings remain available."
         },
         "name": "Streaming speech recognition"
       },
       "ko": {
         "summary": "오프라인 자막, 다섯 가지 언어 지원",
-        "description": "인식 언어에서 자동 감지, 표준 중국어, 광둥어, 영어, 일본어, 한국어 중 하나를 선택하세요. 모델이 내장되어 오프라인에서도 사용할 수 있습니다. 업데이트해도 직접 선택한 인식 팩은 유지됩니다.",
+        "description": "내장 SenseVoiceSmall로 오프라인에서 실시간 자막을 표시합니다. 인식 언어에서 자동 감지, 표준 중국어, 광둥어, 영어, 일본어, 한국어를 선택할 수 있습니다. 사용자 지정 팩을 사용했다면 자동 감지로 전환되며 기존 파일은 그대로 남습니다.",
         "tags": [
           "음성 인식"
         ],
@@ -499,14 +504,15 @@
           "0.8.1": "인식 팩과 언어 설정 안내를 개선했습니다.",
           "0.8.0": "업데이트 안내가 없습니다.",
           "1.0.0": "번체 중국어 화면과 다국어 권한 설명을 추가했습니다.",
-          "1.0.1": "언어 자동 감지와 표준 중국어, 광둥어, 영어, 일본어, 한국어 선택 기능을 추가했습니다. 모델을 따로 다운로드할 필요가 없습니다."
+          "1.0.1": "언어 자동 감지와 표준 중국어, 광둥어, 영어, 일본어, 한국어 선택 기능을 추가했습니다. 모델을 따로 다운로드할 필요가 없습니다.",
+          "1.0.2": "표준 중국어도 내장 다국어 모델을 사용합니다. 경량 중국어 모델과 팩 관리를 제거했으며 언어와 추론 스레드 수는 계속 설정할 수 있습니다."
         },
         "name": "실시간 음성 인식"
       },
       "ja": {
         "name": "ストリーミング音声認識",
         "summary": "5言語のオフライン字幕に対応",
-        "description": "「認識言語」で自動判別、中国語（標準語）、広東語、英語、日本語、韓国語から選べます。モデルは内蔵されているのでオフラインでも使えます。更新後も選択中のカスタム認識パックは維持されます。",
+        "description": "内蔵の SenseVoiceSmall でオフラインでも字幕を表示できます。認識言語は自動判別、中国語（標準語）、広東語、英語、日本語、韓国語から選べます。カスタムパックを使用していた場合は自動判別に切り替わり、ファイルは残ります。",
         "tags": [
           "音声認識"
         ],
@@ -521,19 +527,21 @@
           "0.8.1": "認識パックと言語設定の説明を改善しました。",
           "0.8.0": "更新情報はありません。",
           "1.0.0": "繁体字中国語の画面表示と、権限の用途の多言語表示に対応しました。",
-          "1.0.1": "自動判別と5言語の切り替えに対応しました。モデルの追加ダウンロードは不要です。"
+          "1.0.1": "自動判別と5言語の切り替えに対応しました。モデルの追加ダウンロードは不要です。",
+          "1.0.2": "標準中国語も多言語モデルに統一しました。軽量中国語モデルとパック管理を削除し、言語と推論スレッド数の設定は残しました。"
         }
       },
       "zh-TW": {
         "name": "串流語音辨識",
         "summary": "離線辨識國語、粵語、英語、日語和韓語",
-        "description": "## 串流語音辨識\n\n一邊說話一邊顯示字幕。在「辨識語言」中可選自動辨識、國語、粵語、英語、日語或韓語。模型隨外掛安裝，離線也能使用。更新會保留已選的自訂辨識套件。",
+        "description": "內建 SenseVoiceSmall，離線也能用。邊說邊顯示字幕，停頓後確認整句。在「串流辨識設定 → 辨識語言」選擇自動辨識、國語、粵語、英語、日語或韓語。原先使用自訂辨識套件的會切換為自動辨識，舊檔案會保留。",
         "tags": [
           "語音辨識"
         ],
         "releaseNotes": {
           "1.0.0": "新增繁體中文介面與多語系權限說明。",
-          "1.0.1": "新增自動辨識與語言切換，支援國語、粵語、英語、日語及韓語。模型已內建，無須另外下載。"
+          "1.0.1": "新增自動辨識與語言切換，支援國語、粵語、英語、日語及韓語。模型已內建，無須另外下載。",
+          "1.0.2": "國語也改用內建多語言模型。移除輕量中文模型與辨識套件管理，保留語言選擇和推理執行緒設定。"
         }
       }
     },
