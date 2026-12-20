@@ -38,9 +38,11 @@ fun HomePanels(state: AppState, phrases: List<QuickPhrase>, categories: List<Str
                     .drawSheet(shape) { background.value })
             }
         }
-        Column(if (hasContent) Modifier.drawSheet(shape) else Modifier) {
-            SheetChrome(state, model, motion, model::editQuickTexts)
-            if (hasContent) QuickTextPanel(state, phrases, categories, model, motion, Modifier.weight(1f))
+        QuickPagingHost(model, state.selectedCategory, categories) {
+            Column(if (hasContent) Modifier.drawSheet(shape) else Modifier) {
+                SheetChrome(state, model, motion, model::editQuickTexts)
+                if (hasContent) QuickTextPanel(state, phrases, categories, model, motion, Modifier.weight(1f))
+            }
         }
     }
 }

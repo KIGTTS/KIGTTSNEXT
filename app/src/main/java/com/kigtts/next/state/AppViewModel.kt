@@ -102,6 +102,7 @@ class AppViewModel @JvmOverloads constructor(application: Application, engineFix
     private val subtitleAppearanceStore = SubtitleAppearanceStore(application)
     private val feedbackStore = FeedbackSettingsStore(application)
     val quickSort = QuickSortPreference(application)
+    val quickPageKeys = QuickPageKeysPreference(application)
     val homeExit = HomeExitPreference(application)
     internal val subtitleRenderer = SubtitleRendererState()
     internal val listeningPanel = ListeningPanelState()
@@ -433,6 +434,7 @@ class AppViewModel @JvmOverloads constructor(application: Application, engineFix
         LockScreenShortcut.sync(getApplication<Application>())
         refreshUiLanguage()
         quickSort.reload()
+        quickPageKeys.reload()
         homeExit.reload()
         val application = getApplication<Application>()
         com.kigtts.next.overlay.OverlayStore.get(application).reload()
@@ -625,8 +627,10 @@ class AppViewModel @JvmOverloads constructor(application: Application, engineFix
         update { it.copy(streaming = enabled, listening = false) }
     }
     fun theme(settings: ThemeSettings) {
+        val inkChanged = settings.inkScreen != state.value.theme.inkScreen
         themeStore.save(settings)
         update { it.copy(theme = settings) }
+        if (inkChanged) quickPageKeys.inkModeChanged(settings.inkScreen)
     }
     internal fun answerSavedAppearance(request: SavedAppearanceRequest, accept: Boolean) {
         if (!savedAppearance.compareAndSet(request, null) || !accept) return

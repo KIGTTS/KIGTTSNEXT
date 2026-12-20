@@ -29,7 +29,7 @@ internal class AppConfigPreferences(private val context: Context) {
             bool = "deeperDark wallpaper backgroundColor askBackgroundColor secondaryPageBackground fontBold inkScreen",
             int = "fontWeight", long = "seed backgroundSeed", float = "contrast radius backgroundDim subtitleWidthPercent"),
         UI_LANGUAGE_PREFERENCES to fields(text = "locale"),
-        "interaction" to fields(bool = "haptics quick-sort double-back-exit"),
+        "interaction" to fields(bool = "haptics quick-sort double-back-exit quick-page-keys skip-quick-page-keys"),
         "quick-actions" to (fields(bool = "lock-screen-shortcut bluetooth-subtitles gestures-enabled") +
             com.kigtts.next.quickactions.SubtitleGesture.entries.flatMap { gesture ->
                 listOf("gesture-${gesture.id}" to Kind.TEXT, "gesture-enabled-${gesture.id}" to Kind.BOOL)

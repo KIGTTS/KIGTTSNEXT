@@ -56,7 +56,8 @@ class ButtonFeedbackTest {
         tick { compose.onNodeWithText("显示对话框").performClick() }
         tick { compose.onNodeWithText("知道了").performClick() }
         tick { compose.onNodeWithContentDescription("打开设置").performClick() }
-        tick { compose.onNodeWithText("插件管理").performScrollTo().performClick() }
+        compose.onNodeWithTag("settings-list").performScrollToNode(hasTestTag("settings-entry/plugins"))
+        tick { compose.onNodeWithTag("settings-entry/plugins").performClick() }
         tick { compose.onNodeWithContentDescription("返回上一页").performClick() }
     }
 
@@ -67,7 +68,8 @@ class ButtonFeedbackTest {
             compose.onNodeWithTag("dock-main").performTouchInput { click() }
             compose.runOnIdle { assertEquals("Physical tap must open the quick sheet", HomePanel.QUICK_TEXT, model.state.value.panel) }
         }
-        tick { compose.onNodeWithTag("category-生活").performClick() }
+        val next = model.categories.value.first { it != model.state.value.selectedCategory }
+        tick { compose.onNodeWithTag("category-$next").performClick() }
         tick { compose.onNodeWithContentDescription("收起快捷文本").performClick() }
         tick { compose.onNodeWithContentDescription("画板").performClick() }
         tick(HapticFeedbackType.ToggleOn) { compose.onNodeWithContentDescription("橡皮擦").performClick() }
@@ -85,11 +87,14 @@ class ButtonFeedbackTest {
         compose.runOnIdle { model.openPanel(HomePanel.QUICK_TEXT); model.panelHeight(340f) }
         compose.onNodeWithTag("phrases-vertical").performTouchInput { swipeUp() }
         compose.runOnIdle { assertTrue(feedback.isEmpty()) }
-        compose.runOnIdle { model.navigate(Destination.Settings); model.navigate(Destination.SettingsDetail(SettingsCategory.APPEARANCE)) }
-        tick(HapticFeedbackType.ToggleOn) { compose.onNodeWithContentDescription("壁纸取色").performClick() }
+        compose.runOnIdle {
+            model.category(model.categories.value.first())
+            model.quickPageKeys.choose(true)
+        }
         val before = feedback.size
-        compose.onNodeWithContentDescription("选择主题色").assertIsNotEnabled().performTouchInput { click() }
+        compose.onNodeWithContentDescription("上一组").assertIsNotEnabled().performTouchInput { click() }
         compose.runOnIdle { assertEquals(before, feedback.size) }
+        tick { compose.onNodeWithContentDescription("下一组").performTouchInput { click() } }
     }
 
     @Test fun globalPreferenceGatesNativeLongPressAndPluginActionsAndCanBeRestored() {

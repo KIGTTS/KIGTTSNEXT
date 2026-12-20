@@ -60,7 +60,7 @@ fun CategoryTabs(state: AppState, categories: List<String>, model: AppViewModel,
         if(index<0)return@LaunchedEffect
         val visible=list.layoutInfo.visibleItemsInfo.firstOrNull { it.key=="category/"+state.selectedCategory }
         if(visible==null || visible.offset<0 || visible.offset+visible.size>list.layoutInfo.viewportSize.width) {
-            list.animateScrollToItem(index)
+            if (state.theme.inkScreen) list.requestScrollToItem(index) else list.animateScrollToItem(index)
         }
     }
     Row(modifier.fillMaxWidth().height(48.dp).homePreviewRegion("category-bar").snackbarAnchor(!state.subtitleExpanded || editing).testTag("category-tab-bar"), verticalAlignment = Alignment.CenterVertically,

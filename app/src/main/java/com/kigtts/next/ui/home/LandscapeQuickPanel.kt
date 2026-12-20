@@ -55,14 +55,16 @@ fun LandscapeQuickPanel(state: AppState, phrases: List<QuickPhrase>, categories:
                 com.kigtts.next.theme.DrawerBackdrop(state.theme, Modifier.matchParentSize())
             }
         }
-        Row(Modifier.fillMaxSize()) {
-            LandscapeSheetChrome(state, model, motion)
-            InstantVisibility(showContent, Modifier.weight(1f).fillMaxHeight(),
-                enter = fadeIn() + expandHorizontally(), exit = fadeOut() + shrinkHorizontally()) {
-                QuickTextContent(state, phrases, categories, model, false, motion.columns,
-                    Modifier.fillMaxSize().padding(vertical = 8.dp), categoryOpacity = {
-                        ((motion.width - 136f) / (motion.geometry.widthFor(1) - 136f).coerceAtLeast(1f)).coerceIn(0f, 1f)
-                    })
+        QuickPagingHost(model, state.selectedCategory, categories) {
+            Row(Modifier.fillMaxSize()) {
+                LandscapeSheetChrome(state, model, motion)
+                InstantVisibility(showContent, Modifier.weight(1f).fillMaxHeight(),
+                    enter = fadeIn() + expandHorizontally(), exit = fadeOut() + shrinkHorizontally()) {
+                    QuickTextContent(state, phrases, categories, model, false, motion.columns,
+                        Modifier.fillMaxSize().padding(vertical = 8.dp), categoryOpacity = {
+                            ((motion.width - 136f) / (motion.geometry.widthFor(1) - 136f).coerceAtLeast(1f)).coerceIn(0f, 1f)
+                        })
+                }
             }
         }
     }
@@ -85,47 +87,65 @@ private fun LandscapeSheetChrome(state: AppState, model: AppViewModel, motion: L
     val dockLabel = if (state.continuousRecognition) uiText("quick.dock_stop") else if (longPress == null) uiText("quick.dock") else uiText("quick.dock_voice")
     val sideSize=(48f-16f*progress).dp
     val shape = IconButtonDefaults.shapes(RoundedCornerShape(sideSize/2), RoundedCornerShape(8.dp))
-    Column(Modifier.fillMaxHeight().widthFrom { LandscapePanelGeometry.CHROME + 24f * (1f - progress) }.padding(vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally) {
-        ToolButton(if (open) uiText("quick.edit") else uiText("quick.camera"), if (open) Icons.Default.Edit else Icons.Default.PhotoCamera,
-            { if (open) model.editQuickTexts() else openCamera(false) },
-            Modifier.size(sideSize).testTag("dock-start").homePreviewRegion("dock-start").homeTipAnchor(HomeTip.QUICK_EDIT, enabled = !motion.active), shapes = shape, size = sideSize,
-            onLongClick = if (open) null else ({ openCamera(true) }),
-            iconBlend = ToolIconBlend(Icons.Default.PhotoCamera, Icons.Default.Edit, progress))
-        Box(Modifier.width(32.dp).heightFrom { 32f * progress }) {
-            SlotActions(UiSlot.QUICK_PANEL_START, model.registry, model::invoke, Modifier.width(32.dp), context = context,
-                revision = state.pluginRevision, visible = open && progress > .001f)
-        }
-        // This owner never changes when the pill morphs or plugin buttons are inserted.
-        Box(Modifier.weight(1f).fillMaxWidth().then(motion.dragModifier).testTag("sheet-handle"), contentAlignment = Alignment.Center) {
-            val thickness by animateFloatAsState(if (pressed && !open) 44f else 48f - 44f * progress + (if (pulling) 3f * progress else 0f),
-                MaterialTheme.motionScheme.fastSpatialSpec(), label = "vertical-dock-thickness")
-            val length by animateFloatAsState(if (pulling) 88f else 76f, MaterialTheme.motionScheme.fastSpatialSpec(), label = "vertical-dock-length")
-            val radius by animateFloatAsState(if (pressed && !open) 8f else 24f - 22f * progress,
-                MaterialTheme.motionScheme.fastSpatialSpec(), label = "vertical-dock-radius")
-            Box(Modifier.width(thickness.coerceAtLeast(2f).dp).heightFrom { 160f * (1f - progress) + length * progress }
-                .testTag("dock-main").homePreviewRegion("dock-handle").homeTipAnchor(HomeTip.PANEL, enabled = !open && !motion.active)
-                .clip(RoundedCornerShape(radius.coerceAtLeast(0f).dp)).background(MaterialTheme.colorScheme.primary)
-                .clearAndSetSemantics {
-                    contentDescription = dockLabel
-                    role = Role.Button
-                    onClick { click(); true }
-                    if (longPress != null) onLongClick(longPress.action.label) { hold(); true }
-                }.combinedClickable(interactionSource = source, indication = null, onClick = action,
-                    onLongClick = if (longPress != null) hold else null, hapticFeedbackEnabled = longPress != null),
-                contentAlignment = Alignment.Center) {
-                Column(Modifier.graphicsLayer { alpha = 1f - progress }, horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.AutoMirrored.Filled.TextSnippet, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onPrimary)
-                    Text(if (state.continuousRecognition) uiText("quick.dock_vertical_stop") else uiText("quick.dock_vertical"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary)
+    val paging = LocalQuickPaging.current
+    val reserveStart = paging == null || remember(context, state.pluginRevision) {
+        model.registry.actions(UiSlot.QUICK_PANEL_START, context).isNotEmpty()
+    }
+    val reserveEnd = paging == null || remember(context, state.pluginRevision) {
+        model.registry.actions(UiSlot.QUICK_PANEL_END, context).isNotEmpty()
+    }
+    BoxWithConstraints(Modifier.fillMaxHeight().widthFrom { LandscapePanelGeometry.CHROME + 24f * (1f - progress) }.padding(vertical = 8.dp)) {
+        val slots = (if (reserveStart) 32f else 0f) + (if (reserveEnd) 32f else 0f)
+        val pillHeight = ((maxHeight.value - 2 * sideSize.value - slots * progress - 60f) / 2f).coerceIn(0f, 72f) * progress
+        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+            ToolButton(if (open) uiText("quick.edit") else uiText("quick.camera"), if (open) Icons.Default.Edit else Icons.Default.PhotoCamera,
+                { if (open) model.editQuickTexts() else openCamera(false) },
+                Modifier.size(sideSize).testTag("dock-start").homePreviewRegion("dock-start").homeTipAnchor(HomeTip.QUICK_EDIT, enabled = !motion.active), shapes = shape, size = sideSize,
+                onLongClick = if (open) null else ({ openCamera(true) }),
+                iconBlend = ToolIconBlend(Icons.Default.PhotoCamera, Icons.Default.Edit, progress))
+            if (paging != null && pillHeight > 0f) {
+                Spacer(Modifier.height((6f * progress).dp))
+                QuickPageCapsule(paging, false, true, Modifier.width(32.dp).height(pillHeight.dp))
+            }
+            if (reserveStart) Box(Modifier.width(32.dp).heightFrom { 32f * progress }) {
+                SlotActions(UiSlot.QUICK_PANEL_START, model.registry, model::invoke, Modifier.width(32.dp), context = context,
+                    revision = state.pluginRevision, visible = open && progress > .001f)
+            }
+            // This owner never changes when the pill morphs or plugin buttons are inserted.
+            Box(Modifier.weight(1f).fillMaxWidth().then(motion.dragModifier).testTag("sheet-handle"), contentAlignment = Alignment.Center) {
+                val thickness by animateFloatAsState(if (pressed && !open) 44f else 48f - 44f * progress + (if (pulling) 3f * progress else 0f),
+                    MaterialTheme.motionScheme.fastSpatialSpec(), label = "vertical-dock-thickness")
+                val length by animateFloatAsState(if (pulling) 88f else 76f, MaterialTheme.motionScheme.fastSpatialSpec(), label = "vertical-dock-length")
+                val radius by animateFloatAsState(if (pressed && !open) 8f else 24f - 22f * progress,
+                    MaterialTheme.motionScheme.fastSpatialSpec(), label = "vertical-dock-radius")
+                Box(Modifier.width(thickness.coerceAtLeast(2f).dp).heightFrom { 160f * (1f - progress) + length * progress }
+                    .testTag("dock-main").homePreviewRegion("dock-handle").homeTipAnchor(HomeTip.PANEL, enabled = !open && !motion.active)
+                    .clip(RoundedCornerShape(radius.coerceAtLeast(0f).dp)).background(MaterialTheme.colorScheme.primary)
+                    .clearAndSetSemantics {
+                        contentDescription = dockLabel
+                        role = Role.Button
+                        onClick { click(); true }
+                        if (longPress != null) onLongClick(longPress.action.label) { hold(); true }
+                    }.combinedClickable(interactionSource = source, indication = null, onClick = action,
+                        onLongClick = if (longPress != null) hold else null, hapticFeedbackEnabled = longPress != null),
+                    contentAlignment = Alignment.Center) {
+                    Column(Modifier.graphicsLayer { alpha = 1f - progress }, horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(Icons.AutoMirrored.Filled.TextSnippet, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onPrimary)
+                        Text(if (state.continuousRecognition) uiText("quick.dock_vertical_stop") else uiText("quick.dock_vertical"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary)
+                    }
                 }
             }
+            if (reserveEnd) Box(Modifier.width(32.dp).heightFrom { 32f * progress }) {
+                SlotActions(UiSlot.QUICK_PANEL_END, model.registry, model::invoke, Modifier.width(32.dp), context = context,
+                    revision = state.pluginRevision, visible = open && progress > .001f)
+            }
+            if (paging != null && pillHeight > 0f) {
+                QuickPageCapsule(paging, true, true, Modifier.width(32.dp).height(pillHeight.dp))
+                Spacer(Modifier.height((6f * progress).dp))
+            }
+            ToolButton(if (open) uiText("quick.collapse") else uiText("quick.sketch"), if (open) Icons.Default.ChevronRight else Icons.Default.Draw,
+                { if (open) model.closePanel() else model.openSidePage(SidePage.SKETCH) },
+                Modifier.size(sideSize).testTag("dock-end").homePreviewRegion("dock-end"), shapes = shape, size = sideSize)
         }
-        Box(Modifier.width(32.dp).heightFrom { 32f * progress }) {
-            SlotActions(UiSlot.QUICK_PANEL_END, model.registry, model::invoke, Modifier.width(32.dp), context = context,
-                revision = state.pluginRevision, visible = open && progress > .001f)
-        }
-        ToolButton(if (open) uiText("quick.collapse") else uiText("quick.sketch"), if (open) Icons.Default.ChevronRight else Icons.Default.Draw,
-            { if (open) model.closePanel() else model.openSidePage(SidePage.SKETCH) },
-            Modifier.size(sideSize).testTag("dock-end").homePreviewRegion("dock-end"), shapes = shape, size = sideSize)
     }
 }

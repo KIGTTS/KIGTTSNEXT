@@ -136,15 +136,18 @@ fun SecondaryDestination(destination: Destination, state: AppState, model: AppVi
                     fromStore = if (model.registry.plugins.any { it.descriptor.id == com.kigtts.next.plugins.control.STORE_ID && model.registry.available(it) })
                         ({ model.invoke(com.kigtts.next.plugins.control.STORE_ID, "font-library") }) else null)
                 is Destination.SettingsDetail -> when (destination.category) {
-                    SettingsCategory.APPEARANCE -> AppearanceSettingsScreen(state.theme, model::theme, state.subtitlePlaceholder, model::setSubtitlePlaceholder,
-                        state.subtitleAppearance, model::setSubtitleAppearance, onFonts = { model.navigate(Destination.Fonts) },
-                        languageName = uiLanguageLabel(language),
-                        onLanguage = { model.navigate(Destination.SettingsDetail(SettingsCategory.LANGUAGE)) })
+                    SettingsCategory.APPEARANCE -> {
+                        AppearanceSettingsScreen(state.theme, model::theme, state.subtitlePlaceholder, model::setSubtitlePlaceholder,
+                            state.subtitleAppearance, model::setSubtitleAppearance, onFonts = { model.navigate(Destination.Fonts) },
+                            languageName = uiLanguageLabel(language),
+                            onLanguage = { model.navigate(Destination.SettingsDetail(SettingsCategory.LANGUAGE)) })
+                        QuickPageKeysPrompt(model.quickPageKeys)
+                    }
                     SettingsCategory.LANGUAGE -> UiLanguageScreen(language, model::setUiLanguage)
                     SettingsCategory.QUICK_ACTIONS -> QuickActionsSettings(model)
                     SettingsCategory.LOCK_NOTIFICATION_HELP -> LockScreenNotificationHelp()
                     SettingsCategory.FEEDBACK -> FeedbackSettingsScreen(state.hapticsEnabled, model::haptics, model.quickSort, model.homeExit,
-                        state.mediaQuickTextCollapse, model::mediaQuickTextCollapse)
+                        state.mediaQuickTextCollapse, model::mediaQuickTextCollapse, model.quickPageKeys)
                     SettingsCategory.OVERLAY -> OverlaySettingsScreen()
                     SettingsCategory.EXPERIMENTAL -> ExperimentalSettingsScreen(state, model)
                     SettingsCategory.WEB -> WebSettingsScreen()

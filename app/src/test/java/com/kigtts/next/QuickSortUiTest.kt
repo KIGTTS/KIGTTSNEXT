@@ -156,7 +156,8 @@ class QuickSortUiTest {
             ((child.top + child.bottom) / 2 - parent.top).value * density)
     }
     @Test fun firstHoldAsksOnceAndDoesNotSendOrSortWhenDeclined() {
-        val model = show(); val before = model.phrases.value; val item = before.first()
+        val model = show(); val before = model.phrases.value
+        val item = before.first { it.category == model.state.value.selectedCategory }
         compose.onNodeWithTag("quick-phrase-${item.id}").performTouchInput { longClick() }
         compose.onNodeWithText("开启快速排序？").assertIsDisplayed()
         compose.onNodeWithText("暂不开启").performClick()

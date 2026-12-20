@@ -60,9 +60,14 @@ fun SheetChrome(state: AppState, model: AppViewModel, motion: HomeSheetMotion, e
     BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 8.dp).height(chromeHeight)
         .snackbarAnchor(!state.subtitleExpanded && motion.height <= 80f).testTag("portrait-bottom-bar")) {
         val a = startAmount.coerceIn(0f, 1f); val b = endAmount.coerceIn(0f, 1f)
-        val gaps = (2f + a + b) * 6f
-        val slotWidth = ((maxWidth.value - 2 * sideSize.value - gaps - 88f) / (a + b).coerceAtLeast(1f)).coerceIn(0f, 64f)
-        val centerWidth = (maxWidth.value - 2 * sideSize.value - (a + b) * slotWidth - gaps).coerceAtLeast(0f)
+        val paging = LocalQuickPaging.current
+        val keyAmount = if (paging == null) 0f else progress
+        val gaps = (2f + a + b + 2f * keyAmount) * 6f
+        val free = (maxWidth.value - 2 * sideSize.value - gaps).coerceAtLeast(0f)
+        val handleMin = 88f - 40f * keyAmount
+        val pillWidth = ((free - handleMin - 32f * (a + b)) / 2f).coerceIn(0f, 72f) * keyAmount
+        val slotWidth = ((free - 2 * pillWidth - handleMin) / (a + b).coerceAtLeast(1f)).coerceIn(0f, 64f)
+        val centerWidth = (free - (a + b) * slotWidth - 2 * pillWidth).coerceAtLeast(0f)
         val base = listOf(sideSize.value, slotWidth * a, centerWidth, slotWidth * b, sideSize.value)
         val widths = rememberBalancedWidths(base, sources)
         Row(Modifier.fillMaxSize(),
@@ -70,6 +75,10 @@ fun SheetChrome(state: AppState, model: AppViewModel, motion: HomeSheetMotion, e
             // Five stable identities: inserting extension slots must never dispose the live drag node.
             (0..4).forEach { index -> key(index) {
                 val width = widths[index].dp
+                if (index == 4 && paging != null && pillWidth > 0f) {
+                    QuickPageCapsule(paging, true, false, Modifier.width(pillWidth.dp).height(32.dp))
+                    Spacer(Modifier.width((6f * keyAmount).dp))
+                }
                 when (index) {
                     0 -> ToolButton(if (open) uiText("quick.edit") else uiText("quick.sketch"), if (open) Icons.Default.Edit else Icons.Default.Draw,
                         { if (open) editPhrases() else model.openSidePage(SidePage.SKETCH) },
@@ -82,6 +91,10 @@ fun SheetChrome(state: AppState, model: AppViewModel, motion: HomeSheetMotion, e
                         Modifier.width(width).testTag("dock-end").homePreviewRegion("dock-end"), sources[4], shapes, size = sideSize,
                         onLongClick = if (open) null else ({ openCamera(true) }),
                         iconBlend = ToolIconBlend(Icons.Default.PhotoCamera, Icons.Default.ExpandMore, progress))
+                }
+                if (index == 0 && paging != null && pillWidth > 0f) {
+                    Spacer(Modifier.width((6f * keyAmount).dp))
+                    QuickPageCapsule(paging, false, false, Modifier.width(pillWidth.dp).height(32.dp))
                 }
                 if (index < 4) Spacer(Modifier.width((when (index) { 0 -> a; 3 -> b; else -> 1f } * 6f).dp))
             } }

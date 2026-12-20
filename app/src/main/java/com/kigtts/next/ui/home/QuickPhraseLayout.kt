@@ -38,6 +38,18 @@ internal fun QuickPhraseLayout(filtered: List<QuickPhrase>, singleRow: Boolean, 
     val currentPressed by rememberUpdatedState(pressed)
     val grid = rememberLazyGridState()
     val row = rememberLazyListState()
+    val paging = LocalQuickPaging.current
+    if (active && paging != null) DisposableEffect(paging, grid, row, singleRow) {
+        val target = if (singleRow) QuickPaging.Target(row) {
+            val info = row.layoutInfo
+            quickPageDistance(info.viewportSize.width, info.visibleItemsInfo.firstOrNull()?.size ?: 0, info.mainAxisItemSpacing)
+        } else QuickPaging.Target(grid) {
+            val info = grid.layoutInfo
+            quickPageDistance(info.viewportSize.height, info.visibleItemsInfo.firstOrNull()?.size?.height ?: 0, info.mainAxisItemSpacing)
+        }
+        paging.target = target
+        onDispose { if (paging.target === target) paging.target = null }
+    }
     val feedback = rememberDragFeedback()
     var root by remember { mutableStateOf(Offset.Zero) }
     val ids by rememberUpdatedState(filtered.map { it.id }.toSet())
