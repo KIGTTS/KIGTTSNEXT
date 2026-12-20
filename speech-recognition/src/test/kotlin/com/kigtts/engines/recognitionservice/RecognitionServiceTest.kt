@@ -64,17 +64,15 @@ class RecognitionServiceTest {
             assertEquals("Captions", plugin.contributions(english).actions.first { it.id == "listen" }.label)
             assertEquals("음성 인식", plugin.page("manager", PluginContext("", "", locale = "ko-KR"))?.title)
             val japanese = PluginContext("", "", locale = "ja", recognitionServiceId = plugin.descriptor.id)
-            val group = plugin.page("manager", japanese)!!.blocks.filterIsInstance<PageBlock.Group>().last()
-            val entry = group.children.filterIsInstance<PageBlock.Input>().single { it.actionId.startsWith("settings/") }
-            assertEquals("settings/test.online/packs", entry.actionId)
-            assertEquals("ストリーミング認識パック", entry.title)
             val provider = plugin.page("engines", japanese)!!.management!!.items.first { it.id == "test.online" }
-            assertEquals(entry.title, provider.title)
+            assertEquals("在线", provider.title)
+            assertEquals("settings/test.online/packs", provider.actions.single().id)
+            assertEquals("ストリーミング認識パック", provider.actions.single().label)
         } finally {
             plugin.close()
         }
     }
-    @Test fun enginePickerIsSelectionOnlyAndConfigurationLivesInService() = runBlocking {
+    @Test fun enginePickerKeepsSettingsAndOpensThemOnSecondTap() = runBlocking {
         val broker = Broker(); val plugin = plugin(broker)
         val picker = plugin.page("engines", PluginContext("", ""))!!
         val market = (picker.blocks.single() as PageBlock.Group).children.single() as PageBlock.Input
@@ -82,17 +80,40 @@ class RecognitionServiceTest {
         assertEquals(PluginOutcome.OpenPluginPage("tools.package-store", "speech/recognition"),
             plugin.execute(market.actionId, PluginContext("", "")))
         assertNull(picker.management!!.reorderAction)
-        assertTrue(picker.management!!.items.all { it.selection != null && it.toggle == null && it.actions.isEmpty() })
+        assertTrue(picker.management!!.items.all { it.selection != null && it.toggle == null })
+        val context = PluginContext("", "", recognitionServiceId = plugin.descriptor.id)
+        val first = picker.management!!.items.first { it.id == "test.online" }
+        assertEquals("select/test.online", first.primaryAction)
+        plugin.execute(first.primaryAction!!, context)
+        val active = plugin.page("engines", context)!!.management!!.items.single { it.selected }
+        assertEquals("settings/test.online/packs", active.primaryAction)
+        assertEquals(active.primaryAction, active.selection!!.action)
+        assertEquals(PluginOutcome.OpenPluginPage("test.online", "packs"), plugin.execute(active.primaryAction!!, context))
         assertEquals("disable-recognition", picker.management!!.items.first { it.selected }.primaryAction)
-        assertTrue(plugin.contributions.actions.isEmpty())
         val manager = plugin.page("manager", PluginContext("", "", recognitionServiceId = plugin.descriptor.id))!!
         assertEquals("语音识别", manager.title)
         val groups = manager.blocks.filterIsInstance<PageBlock.Group>()
-        assertEquals(listOf("识别", "语音输入", "加载方式", "引擎设置"), groups.map { it.title })
+        assertEquals(listOf("识别", "语音输入", "加载方式"), groups.map { it.title })
+        assertEquals("在线", (groups.first().children.single() as PageBlock.Input).value)
         assertNull(manager.management)
         assertEquals(PluginOutcome.OpenPage("engines"), plugin.execute("engines", PluginContext("", "")))
         val slider = groups.first { it.title == "加载方式" }.children.filterIsInstance<PageBlock.Slider>().single().control
         assertEquals(5f, slider.min); assertEquals(120f, slider.max)
+    }
+
+    @Test fun missingModelCanBeConfiguredWithoutActivatingAndDoesNotRenameTheEngine() = runBlocking {
+        val broker = Broker()
+        broker.catalog = listOf(AsrProvider("engine.sensevoice", "SenseVoice 语音识别",
+            AsrInfo(availability = EngineAvailability.NEEDS_RESOURCES),
+            settingsPages = listOf(AsrSettingsPage("settings", "Resources"), AsrSettingsPage("tools", "Tools"))))
+        val plugin = plugin(broker)
+        val context = PluginContext("", "", locale = "en-US")
+        val row = plugin.page("engines", context)!!.management!!.items.last()
+        assertFalse(row.selected)
+        assertEquals("SenseVoice speech recognition", row.title)
+        assertEquals(listOf("Resources", "Tools"), row.actions.map { it.label })
+        assertEquals(PluginOutcome.OpenPluginPage(row.id, "settings"), plugin.execute(row.selection!!.action, context))
+        plugin.close()
     }
 
     @Test fun defaultUsesOnlyReadySystemRecognitionAndKeepsAnExplicitChoice() = runBlocking {

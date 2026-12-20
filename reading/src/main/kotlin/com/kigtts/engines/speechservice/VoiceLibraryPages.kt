@@ -24,6 +24,9 @@ internal class VoiceLibraryPages(private val settings: ServiceSettings, private 
                 PageBlock.Group("", listOf(PageBlock.Input(t("market_engines"), "", "market-engines", symbol = "storefront")))),
                 ManagementList("voice-packs", visible().map { entry ->
                     val pack = entry.pack; val pinned = library.pinned(entry.key, pack.metadata.pinned)
+                    val active = if (entry.provider.pluginId == SYSTEM_PROVIDER) settings.provider == null
+                        else settings.provider == entry.provider.pluginId && settings.voice in pack.voiceIds
+                    val action = packAction(if (active || !entry.provider.enabled) "pack" else "pack-use", entry)
                     val actions = mutableListOf(PageAction(packAction("pack-pin", entry), if (pinned) t("unpin") else t("pin"), PluginIcon.PIN),
                         PageAction(packAction("pack", entry), t("details"), PluginIcon.INFO))
                     if (pack.parameters.isNotEmpty() && entry.provider.enabled)
@@ -34,11 +37,10 @@ internal class VoiceLibraryPages(private val settings: ServiceSettings, private 
                         if (entry.provider.pluginId == SYSTEM_PROVIDER) t("system_synthesis") else listOfNotNull(
                             pack.metadata.remark.takeIf { it.isNotBlank() }, t("engine_disabled").takeUnless { entry.provider.enabled }).joinToString(" · "), PluginIcon.SPEAKER,
                         pack.avatarPath?.let { PluginResource(it, entry.provider.pluginId) },
-                        selected = if (entry.provider.pluginId == SYSTEM_PROVIDER) settings.provider == null
-                            else settings.provider == entry.provider.pluginId && settings.voice in pack.voiceIds,
-                        pinned = pinned, group = if (pinned) "pinned" else "normal", primaryAction = if (entry.provider.enabled) packAction("pack-use", entry) else packAction("pack", entry), actions = actions,
+                        selected = active, pinned = pinned, group = if (pinned) "pinned" else "normal",
+                        primaryAction = action, actions = actions,
                         badges = listOf(if (entry.provider.pluginId == SYSTEM_PROVIDER) t("system") else pack.providerLabel.ifBlank { entry.provider.displayName.take(32) }),
-                        selection = ManagementSelection(packAction("pack-use", entry), entry.provider.enabled))
+                        selection = ManagementSelection(action, entry.provider.enabled))
                 }, "pack-order", t("no_packs"), filters))
         }
         if (!id.startsWith("pack/")) return null

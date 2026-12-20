@@ -32,6 +32,21 @@ class SwipeListInteractionTest {
                 reorderAction = if (reorder) "order" else null), invoke = { action, _ -> calls += action })
         } } }
     }
+    @Test fun sortableRowStopsAtOneButtonAndPinsOnReleaseFromTheMiddle() {
+        show(reorder = true)
+        val row = compose.onNodeWithTag("reveal-row/2")
+        val item = compose.onNodeWithTag("managed-item/2")
+        val left = item.getUnclippedBoundsInRoot().left
+        row.performTouchInput { down(center); moveBy(Offset(width * .33f, 0f), 100) }
+        compose.waitForIdle()
+        assertTrue(calls.isEmpty())
+        assertEquals(52f, (item.getUnclippedBoundsInRoot().left - left).value, 1f)
+        assertEquals(1, pulses.count { it == HapticFeedbackType.GestureThresholdActivate })
+        row.performTouchInput { up() }
+        compose.waitForIdle()
+        assertEquals(listOf("pin"), calls)
+        assertEquals(left, item.getUnclippedBoundsInRoot().left)
+    }
     @Test fun pinRequiresFullDistanceAndPhysicalReleaseAndPulsesAtTheEdge() {
         show()
         val row = compose.onNodeWithTag("reveal-row/2")

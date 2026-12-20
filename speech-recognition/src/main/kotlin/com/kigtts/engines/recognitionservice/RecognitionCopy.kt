@@ -17,4 +17,6 @@ internal object RecognitionCopy {
         })
     }
     fun text(key: String, locale: String) = catalog.text(key, locale)
+    fun engineName(id: String, declaredName: String, locale: String) =
+        catalog.text("provider.$id", locale, fallback = declaredName)
 }

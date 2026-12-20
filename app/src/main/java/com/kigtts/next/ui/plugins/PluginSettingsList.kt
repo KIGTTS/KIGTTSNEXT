@@ -15,7 +15,7 @@ import com.kigtts.plugin.api.*
 
 /** Small declarative settings lists share the native settings components, without a new SDK type.
  * Resource collections and large voice catalogs retain the virtualized management renderer. */
-internal fun ManagementList.usesSettingsLayout() = reorderAction == null && filters.isEmpty() &&
+internal fun ManagementList.usesSettingsLayout() = id != "recognition-engines" && reorderAction == null && filters.isEmpty() &&
     items.size in 1..32 && items.all { it.actions.isEmpty() && it.badges.isEmpty() && (it.image == null || it.group.isNotBlank()) && !it.pinned }
 
 internal fun settingPosition(index: Int, count: Int) = when {

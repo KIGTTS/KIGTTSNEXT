@@ -38,6 +38,13 @@ class VoiceLibraryTest {
         assertTrue(page.management!!.items.first().selection!!.enabled)
         assertFalse(page.management!!.items.last().selection!!.enabled)
         assertEquals(page.management!!.items.first().primaryAction, page.management!!.items.first().selection!!.action)
+        assertTrue(page.management!!.items.first().primaryAction!!.startsWith("pack-use/"))
+        settings.provider = "first.engine"
+        settings.voice = "two"
+        val active = pages.page("packs")!!.management!!.items.single { it.selected }
+        assertEquals("pack/${encodeId("first.engine")}/${encodeId("pack")}", active.primaryAction)
+        assertEquals(active.primaryAction, active.selection!!.action)
+        assertNotNull(pages.page(active.primaryAction!!))
         assertEquals(2, pages.page("pack/${encodeId("first.engine")}/${encodeId("pack")}")!!.management!!.items.size)
     }
     @Test fun crossEngineReorderAndFilteredReorderPersistWithoutMovingHiddenEntries() {

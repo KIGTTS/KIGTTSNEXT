@@ -6,7 +6,7 @@ internal fun recognitionServicePage(id: String, settings: RecognitionServiceSett
     context: PluginContext, serviceId: String): PluginPage? {
     fun t(key: String) = RecognitionCopy.text(key, context.locale)
     fun name(provider: AsrProvider) = if (provider.pluginId == SYSTEM_RECOGNITION_ID) t("system")
-        else provider.settingsPages.singleOrNull()?.title?.takeIf(String::isNotBlank) ?: provider.name
+        else RecognitionCopy.engineName(provider.pluginId, provider.name, context.locale)
     val all = settings.ordered(broker.providers()); val selected = settings.current(all)
     if (id == "manager") return PluginPage(id, t("settings"), buildList {
         if (context.recognitionServiceId != serviceId) add(PageBlock.Actions(listOf(PageAction("activate", t("activate"), PluginIcon.MIC))))
@@ -17,16 +17,11 @@ internal fun recognitionServicePage(id: String, settings: RecognitionServiceSett
         add(PageBlock.Group(t("loading"), listOf(
             PageBlock.Toggle(t("keep_loaded"), settings.resident, "resident", t("keep_loaded_hint")),
             PageBlock.Slider(PluginControl.Slider(t("idle_time"), "idle-seconds", settings.idleSeconds.toFloat(), 5f, 120f, steps = 22, suffix = t("seconds"))))))
-        val entries = all.filter { it.enabled }.flatMap { provider -> provider.settingsPages.map { page ->
-            PageBlock.Input(page.title, "", "settings/${provider.pluginId}/${page.id}", icon = page.icon)
-        } }
-        add(PageBlock.Group(t("engine_settings"), entries +
-            PageBlock.Input(t("market_engines"), "", "market-engines", symbol = "storefront")))
     })
     if (id == "engines") return PluginPage(id, t("choose_engine"), listOf(PageBlock.Group("", listOf(
         PageBlock.Input(t("market_engines"), "", "market-engines", symbol = "storefront")))),
         ManagementList("recognition-engines", listOf(
-            ManagementItem("recognition-disabled", t("disable"), "", PluginIcon.CLOSE, selected = selected == null,
+            ManagementItem("recognition-disabled", t("disable"), "", PluginIcon.CLOSE, selected = selected == null, group = "routing",
                 primaryAction = "disable-recognition", selection = ManagementSelection("disable-recognition"))
         ) + all.sortedBy { it.pluginId != SYSTEM_RECOGNITION_ID }.map { provider ->
             val subtitle = when {
@@ -36,10 +31,15 @@ internal fun recognitionServicePage(id: String, settings: RecognitionServiceSett
                 provider.info.availability == EngineAvailability.READY -> t(recognitionKindKey(provider.info.streaming))
                 else -> t("needs_setup")
             }
-            ManagementItem(provider.pluginId, name(provider),
-                subtitle,
-                PluginIcon.MIC, selected = provider.pluginId == selected?.pluginId,
-                primaryAction = "select/${provider.pluginId}", selection = ManagementSelection("select/${provider.pluginId}"))
+            val active = provider.pluginId == selected?.pluginId
+            val pages = if (!provider.enabled) emptyList() else provider.settingsPages.map { page ->
+                PageAction("settings/${provider.pluginId}/${page.id}", page.title, page.icon)
+            }
+            // Unconfigured providers cannot become active until their resources are installed.
+            val openSettings = active || provider.info.availability != EngineAvailability.READY
+            val action = pages.firstOrNull()?.id?.takeIf { openSettings } ?: "select/${provider.pluginId}"
+            ManagementItem(provider.pluginId, name(provider), subtitle, PluginIcon.MIC, selected = active,
+                primaryAction = action, selection = ManagementSelection(action), actions = pages)
         }, emptyText = t("empty")))
     return null
 }

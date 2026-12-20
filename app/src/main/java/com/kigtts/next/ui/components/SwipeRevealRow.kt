@@ -62,8 +62,8 @@ private enum class RevealSide { CLOSED, START, END }
         val end = remember(endActions, slots, more) { revealVisibleActions(endActions, slots, more) }
         val startWidth = with(density) { (start.size * 52).dp.toPx() }
         val endWidth = with(density) { (end.size * 52).dp.toPx() }
-        val fullWidth = with(density) { (maxWidth - 16.dp).toPx() }.coerceAtLeast(startWidth)
-        val triggerWidth = maxOf(startWidth, fullWidth * .92f)
+        // Stop at the action rail even when the swipe starts in the middle of a wide row.
+        val triggerWidth = startWidth
         val side = when { offset > .5f -> RevealSide.START; offset < -.5f -> RevealSide.END; else -> RevealSide.CLOSED }
         LaunchedEffect(startWidth, endWidth) {
             if (target == RevealSide.END) settle(target, -endWidth)
@@ -78,14 +78,14 @@ private enum class RevealSide { CLOSED, START, END }
         fun act(action: String) { close(); latestInvoke(action) }
         // The gesture detector stays outside the translated content. Row movement cannot
         // alter the pointer's coordinate system or restart the gesture on every frame.
-        Box(Modifier.fillMaxWidth().pointerInput(id, enabled, startWidth, endWidth, fullWidth, fullSwipeStartAction) {
+        Box(Modifier.fillMaxWidth().pointerInput(id, enabled, startWidth, endWidth, fullSwipeStartAction) {
             if (enabled && (start.isNotEmpty() || end.isNotEmpty())) {
                 var edge = 0
                 detectHorizontalDragGestures(onDragStart = {
                     settling?.cancel(); latestActivate(); edge = 0
                 }, onDragEnd = {
                     val pin = fullSwipeStartAction
-                    if (pin != null && offset >= triggerWidth) latestInvoke(pin)
+                    if (pin != null && triggerWidth > 0f && offset >= triggerWidth) latestInvoke(pin)
                     when {
                         offset < 0f && -offset >= endWidth * .4f -> settle(RevealSide.END, -endWidth)
                         pin == null && offset > 0f && offset >= startWidth * .4f -> settle(RevealSide.START, startWidth)
@@ -93,9 +93,9 @@ private enum class RevealSide { CLOSED, START, END }
                     }
                 }, onDragCancel = { close() }) { change, amount ->
                     change.consume()
-                    offset = (offset + amount).coerceIn(-endWidth, if (fullSwipeStartAction != null) fullWidth else startWidth)
+                    offset = (offset + amount).coerceIn(-endWidth, startWidth)
                     val next = when {
-                        fullSwipeStartAction != null && offset >= triggerWidth -> 1
+                        fullSwipeStartAction != null && triggerWidth > 0f && offset >= triggerWidth -> 1
                         endWidth > 0f && offset <= -endWidth + 1f -> -1
                         else -> 0
                     }
